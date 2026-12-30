@@ -36,7 +36,7 @@ const catalogs={"base":{"ruleset":"base","sources_sha256":{"Base/Assets/Gameplay
 const codes={CULTURE:'C',GOLD:'G',FAITH:'F',MILITARY:'M',SCIENCE:'S',SURVIVORS:'P',DIPLOMACY:'D'};
 const alias={ONE_RELIC:'relic',ONE_CIVIC_BOOST:'civic',SMALL_GOLD:'gold',GRANT_SCOUT:'scout',GRANT_EXPERIENCE:'xp',ONE_TECH_BOOST:'tech',ADD_POP:'population',GRANT_BUILDER:'builder'};
 Object.assign(names,{gold:'小额金币',TWO_CIVIC_BOOSTS:'两项市政鼓舞',LARGE_GOLD:'大额金币',MEDIUM_GOLD:'中额金币',LARGE_FAITH:'大量信仰',MEDIUM_FAITH:'中量信仰',SMALL_FAITH:'少量信仰',GRANT_UPGRADE:'单位升级',HEAL:'治疗',ONE_TECH:'完整科技',TWO_TECH_BOOSTS:'两项尤里卡',GRANT_TRADER:'商人',GRANT_SETTLER:'开拓者',GOVERNOR_TITLE:'总督头衔',ENVOY:'使者',FAVOR:'外交支持',RESOURCES:'战略资源'});
-const settings={rules:'gs',speed:100,hurt:false,trade:false,relic:true,resource:false,techOK:true,freeTech:true,civicOK:true,canXP:true,contact:null};
+const settings={rules:'gs',speed:100,hurt:false,trade:false,relic:true,resource:false,techOK:true,freeTech:true,civicOK:true,canXP:true,contact:null,secretSocietyRoll:false};
 function audit(s){
  const c=catalogs[s.rules];
  return c.rows.map(r=>{
@@ -70,7 +70,9 @@ function roll(seed,city,h='',s={...settings,turn:1,city:city?0:-1,met:false}){
  if(!pool.length)return null;
  function choose(list){let n=list.reduce((t,e)=>t+e[1],0);if(!n)throw Error('奖励池已空');let [a,x]=draw(seed,n);seed=a;let t=0;return [list.find(e=>(t+=e[1])>x)[0],n,x]}
  const [[key,sub],n,x]=choose(pool),[{reward,id},m,y]=choose(sub);
- return {id,key,reward,n,x,m,y,seed:advance(seed,Number(['civic','tech','relic','population'].includes(reward)?1:['TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS'].includes(reward)?2:0))}
+ // Live-confirmed: ADD_POP is 0 extra RNG (1-city & 2-city); ONE_TECH is +1; secretSocietyRoll adds +1 post-reward while Voidsingers is undiscovered.
+ const extra=(['civic','tech','relic','ONE_TECH'].includes(reward)?1:['TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS'].includes(reward)?2:0)+(s.secretSocietyRoll?1:0);
+ return {id,key,reward,n,x,m,y,seed:advance(seed,extra)}
 }
 const W=11,H=8,cells=Array.from({length:W*H},(_,i)=>i);
 function dist(a,b){const r=Math.floor(a/W),s=Math.floor(b/W),x=a%W-b%W-Math.floor(r/2)+Math.floor(s/2);return Math.max(Math.abs(x),Math.abs(r-s),Math.abs(x+r-s))}

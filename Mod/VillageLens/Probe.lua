@@ -71,15 +71,27 @@ if ExposedMembers then
 end
 pcall(function() Events.PlayerTurnActivated.Add(firstObservedTurn) end)
 
+local function resolveActivePlayer(player)
+  if type(player)=="number" and player>=0 then return player end
+  if PlayerManager and PlayerManager.GetAliveIDs and Players then
+    for _,pid in ipairs(PlayerManager.GetAliveIDs()) do
+      local p=Players[pid]
+      if p and p.IsTurnActive and p:IsTurnActive() then return pid end
+    end
+  end
+  return player
+end
+
 local function recordHistory(player,groupHash)
   if not Game or not Game.SetProperty or not Game.GetProperty then return end
   firstObservedTurn()
   local gType=groupTypeByHash(groupHash)
   if not gType then return end
-  local key="VL_HIST_"..tostring(player).."_"..gType
+  local pid=resolveActivePlayer(player)
+  local key="VL_HIST_"..tostring(pid).."_"..gType
   local count=(Game.GetProperty(key) or 0)+1
   Game.SetProperty(key,count)
-  print("VL|HIST|"..tostring(player).."|"..gType.."|"..tostring(count))
+  print("VL|HIST|"..tostring(pid).."|"..gType.."|"..tostring(count))
 end
 
 local lastSeed=read()
@@ -107,9 +119,32 @@ local function track(name,onFire)
   if not ok then print("VL|missing|"..name.."|"..tostring(err)) end
 end
 
+local function logSocietyState(player,tag)
+  pcall(function()
+    local p=Players and Players[player]
+    local gov=p and p.GetGovernors and p:GetGovernors()
+    local mem=gov and gov.GetSecretSociety and gov:GetSecretSociety()
+    local memName="NONE"
+    local voidAware="NA"
+    if GameInfo and GameInfo.SecretSocieties then
+      if mem and mem~=-1 then
+        local row=GameInfo.SecretSocieties[mem]
+        if row and row.SecretSocietyType then memName=row.SecretSocietyType else memName=tostring(mem) end
+      end
+      local void=GameInfo.SecretSocieties["SECRETSOCIETY_VOIDSINGERS"]
+      if void and gov and gov.IsAwareOfSecretSociety then
+        local key=void.Hash or void.Index
+        if key~=nil then voidAware=tostring(gov:IsAwareOfSecretSociety(key)) end
+      end
+    end
+    print(table.concat({"VL","SOCIETY",tag or "check",tostring(player),tostring(Game.GetCurrentGameTurn()),memName,"voidAware="..voidAware},"|"))
+  end)
+end
+
 track("UnitMoveComplete")
 track("GoodyHutReward",function(player,unit,group,sub)
   recordHistory(player,group)
+  logSocietyState(player,"hut")
 end)
 for _,ev in ipairs({"CityAddedToMap","DiplomacyMeet","UnitPromoted","UnitDamageChanged","CombatVisBegin"}) do
   pcall(function()
@@ -122,7 +157,7 @@ for _,ev in ipairs({"CityAddedToMap","DiplomacyMeet","UnitPromoted","UnitDamageC
   end)
 end
 
--- Dump active GoodyHut ruleset fingerprint once on load for live verification.
+-- Dump active GoodyHut ruleset fingerprint & 3-mode GameConfiguration values once on load.
 pcall(function()
   if GameInfo and GameInfo.GoodyHuts and GameInfo.GoodyHutSubTypes then
     local gCount,sCount=0,0
@@ -133,6 +168,17 @@ pcall(function()
       if (r.Weight or 0)>0 then sCount=sCount+1 end
     end
     print("VL|RULES|"..tostring(gCount).."|"..tostring(sCount))
+  end
+  if GameConfiguration and GameConfiguration.GetValue then
+    local clans=tostring(GameConfiguration.GetValue("GAMEMODE_BARBARIAN_CLANS"))
+    local secret=tostring(GameConfiguration.GetValue("GAMEMODE_SECRETSOCIETIES"))
+    local mono=tostring(GameConfiguration.GetValue("GAMEMODE_MONOPOLIES"))
+    local ruleset=tostring(GameConfiguration.GetValue("RULESET"))
+    local speedHash=GameConfiguration.GetGameSpeedType and GameConfiguration.GetGameSpeedType()
+    local speedInfo=speedHash and GameInfo and GameInfo.GameSpeeds and GameInfo.GameSpeeds[speedHash]
+    local speedType=speedInfo and speedInfo.GameSpeedType or "UNKNOWN"
+    local speedMult=speedInfo and speedInfo.CostMultiplier or "NA"
+    print(table.concat({"VL","MODES","ruleset="..ruleset,"speedHash="..tostring(speedHash or "NA"),"speedType="..tostring(speedType),"costMult="..tostring(speedMult),"clans="..clans,"secret="..secret,"monopolies="..mono},"|"))
   end
 end)
 -- Temporary 100-pickup live benchmark helper (ONLY active on 24x16 VillageRange when VL_BENCH100_ENABLED=true).

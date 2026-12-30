@@ -921,7 +921,9 @@ local function predictDirect()
 end
 
 local function verify(player,unit,group,sub)
-  if player==Game.GetLocalPlayer() and GameInfo and GameInfo.GoodyHuts then
+  local localId=Game.GetLocalPlayer()
+  local isLocal=(player==localId) or (player==-1 and Players and Players[localId] and Players[localId].IsTurnActive and Players[localId]:IsTurnActive())
+  if isLocal and GameInfo and GameInfo.GoodyHuts then
     for row in GameInfo.GoodyHuts() do
       if row.Hash==group or (DB and DB.MakeHash and DB.MakeHash(row.GoodyHutType)==group) then
         history[row.GoodyHutType]=(history[row.GoodyHutType] or 0)+1
@@ -1004,7 +1006,13 @@ local function mark(code)
     if ok and reward then
       pending={key=currentKey,player=Game.GetLocalPlayer(),unit=who:GetID(),plot=target:GetIndex(),
         turn=Game.GetCurrentGameTurn(),reward=reward}
-      if st then print("VL|STATE|"..tostring(Game.GetCurrentGameTurn()).."|"..tostring(currentSeed).."|"..VLForecast.stateSummary(st)) end
+      if st then
+        print("VL|STATE|"..tostring(Game.GetCurrentGameTurn()).."|"..tostring(currentSeed).."|"..VLForecast.stateSummary(st))
+        local soc=VLForecast.inspectSociety(Players[Game.GetLocalPlayer()])
+        if soc and soc.enabled then
+          print(table.concat({"VL","UI_SOCIETY",tostring(Game.GetCurrentGameTurn()),tostring(soc.member),tostring(soc.voidAware),tostring(soc.err)},"|"))
+        end
+      end
       print("VL|BEFORE|"..currentKey.."|"..reward)
     else
       print("VL|SKIP|no_prediction")
@@ -1394,6 +1402,10 @@ local function advanceBench(dt)
       detail=pred.detail,
       stateStr=VLForecast.stateSummary(st).." xp:"..(st.canXP and "1" or "0").." n="..pred.n.." x="..pred.x.." m="..pred.m.." y="..pred.y
     }
+    local soc=VLForecast.inspectSociety(player)
+    if soc and soc.enabled then
+      print(table.concat({"VL","UI_SOCIETY",tostring(curTurn),tostring(soc.member),tostring(soc.voidAware),tostring(soc.err)},"|"))
+    end
     print(table.concat({"VL","BENCH_BEFORE",tostring(nextStep),tostring(curTurn),tostring(sNow),tostring(id),tostring(bench.scout),tostring(destPlot:GetIndex()),pred.id},"|"))
     local params={[UnitOperationTypes.PARAM_X]=bench.destX,[UnitOperationTypes.PARAM_Y]=bench.destY,
                   [UnitOperationTypes.PARAM_MODIFIERS]=UnitOperationMoveModifiers.NONE}

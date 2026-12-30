@@ -68,8 +68,10 @@ function VLForecast.groupLabel(g)
 end
 function VLForecast.extraCalls(id,secretSocieties)
   local n=0
+  -- Live-confirmed: GOODYHUT_ADD_POP is 0 extra RNG (both 1-city and 2-city);
+  -- GOODYHUT_ONE_TECH is +1 extra RNG (Choosing random tech to grant based on era).
   if id=="GOODYHUT_ONE_TECH_BOOST" or id=="GOODYHUT_ONE_CIVIC_BOOST"
-    or id=="GOODYHUT_ONE_RELIC" or id=="GOODYHUT_ADD_POP" then
+    or id=="GOODYHUT_ONE_RELIC" or id=="GOODYHUT_ONE_TECH" then
     n=1
   elseif id=="GOODYHUT_TWO_TECH_BOOSTS" or id=="GOODYHUT_TWO_CIVIC_BOOSTS" then
     n=2
@@ -134,16 +136,9 @@ local function detectTradeSlot(player,hasCity)
     local cap=trade:GetOutgoingRouteCapacity() or 0
     if cap<=0 then return false end
     local active=trade:GetNumOutgoingRoutes() or 0
-    local traders=0
-    local units=player.GetUnits and player:GetUnits()
-    if units and units.Members then
-      for _,u in units:Members() do
-        local idx=u.GetUnitType and u:GetUnitType() or (u.GetType and u:GetType())
-        local info=idx and GameInfo and GameInfo.Units and GameInfo.Units[idx]
-        if info and info.UnitType=="UNIT_TRADER" then traders=traders+1 end
-      end
-    end
-    return math.max(active,traders)<cap
+    -- Live-verified in Map2-info-clans-mono (T208, cap=1, active=0, traders=1..3 -> m=100 & 2x GRANT_TRADER):
+    -- Civ 6 checks active outgoing routes < capacity, NOT idle UNIT_TRADER count!
+    return active<cap
   end)
   if ok and found~=nil then return found end
   return false
@@ -249,14 +244,47 @@ local function detectCanXP(unit)
   return true
 end
 
-local function detectSecretSocieties()
-  local ok,v=pcall(function()
+-- UI-side Secret Societies diagnostic: returns enabled, member, voidAware (true/false/nil), err.
+-- Conservative rule: when Secret Societies is enabled and voidAware is NOT explicitly true (including nil/error),
+-- still assumes +1 discovery roll instead of assuming 0 RNG.
+function VLForecast.inspectSociety(player)
+  local enabled=false
+  pcall(function()
     if GameConfiguration and GameConfiguration.GetValue then
-      return yes(GameConfiguration.GetValue("GAMEMODE_SECRETSOCIETIES"))
+      enabled=yes(GameConfiguration.GetValue("GAMEMODE_SECRETSOCIETIES"))
     end
-    return false
   end)
-  return ok and v or false
+  if not enabled then
+    return {enabled=false,member="NONE",voidAware=nil,err="ok"}
+  end
+  local member,voidAware,errStr="NONE",nil,"ok"
+  local ok,err=pcall(function()
+    local gov=player and player.GetGovernors and player:GetGovernors()
+    if not gov then errStr="no_governors" return end
+    if gov.GetSecretSociety then
+      local m=gov:GetSecretSociety()
+      if m and m~=-1 then
+        local row=GameInfo and GameInfo.SecretSocieties and GameInfo.SecretSocieties[m]
+        member=(row and row.SecretSocietyType) or tostring(m)
+      end
+    end
+    if not gov.IsAwareOfSecretSociety then errStr="no_IsAwareOfSecretSociety" return end
+    local void=GameInfo and GameInfo.SecretSocieties and GameInfo.SecretSocieties["SECRETSOCIETY_VOIDSINGERS"]
+    if not void then errStr="no_voidsingers_row" return end
+    local key=void.Hash or void.Index
+    if key==nil then errStr="no_voidsingers_key" return end
+    voidAware=gov:IsAwareOfSecretSociety(key) and true or false
+  end)
+  if not ok then errStr=tostring(err) end
+  return {enabled=true,member=member,voidAware=voidAware,err=errStr}
+end
+
+local function detectSecretSocieties(player)
+  local info=VLForecast.inspectSociety(player)
+  if not info.enabled then return false end
+  -- Only drop +1 discovery roll when UI API explicitly confirms Voidsingers is already discovered.
+  if info.voidAware==true then return false end
+  return true
 end
 
 function VLForecast.inspect(player,unit,opts)
@@ -294,6 +322,14 @@ function VLForecast.inspect(player,unit,opts)
   local hasStrategicResource=opts.hasStrategicResource
   if hasStrategicResource==nil then hasStrategicResource=detectStrategicResource(player) end
   local tb,cb,ft=detectTechCivic(player)
+  local hasTechBoost=tb
+  if opts.hasTechBoost~=nil then hasTechBoost=opts.hasTechBoost end
+  local hasCivicBoost=cb
+  if opts.hasCivicBoost~=nil then hasCivicBoost=opts.hasCivicBoost end
+  local hasFreeTech=ft
+  if opts.hasFreeTech~=nil then hasFreeTech=opts.hasFreeTech end
+  local secretSocieties
+  if opts.secretSocieties~=nil then secretSocieties=opts.secretSocieties else secretSocieties=detectSecretSocieties(player) end
   return {
     turn=turn,
     speed=speed,
@@ -305,10 +341,10 @@ function VLForecast.inspect(player,unit,opts)
     hasTradeSlot=hasTradeSlot,
     hasMetCityState=hasMetCityState,
     hasStrategicResource=hasStrategicResource,
-    hasTechBoost=opts.hasTechBoost~=nil and opts.hasTechBoost or tb,
-    hasCivicBoost=opts.hasCivicBoost~=nil and opts.hasCivicBoost or cb,
-    hasFreeTech=opts.hasFreeTech~=nil and opts.hasFreeTech or ft,
-    secretSocieties=opts.secretSocieties~=nil and opts.secretSocieties or detectSecretSocieties(),
+    hasTechBoost=hasTechBoost,
+    hasCivicBoost=hasCivicBoost,
+    hasFreeTech=hasFreeTech,
+    secretSocieties=secretSocieties,
     history=copyHistory(opts.history)
   }
 end

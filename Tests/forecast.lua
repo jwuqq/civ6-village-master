@@ -114,6 +114,34 @@ local stPending=F.inspect(Players[0],mockExpPending,{turn=20,speed=100,hasCity=t
 local stFresh=F.inspect(Players[0],mockExpFresh,{turn=20,speed=100,hasCity=true,hasRelicSlot=false,hasTradeSlot=false,hasMetCityState=false,hasStrategicResource=false})
 assert(stPending.canXP==false and F.poolForState(stPending)[3].total==0, "Pending promotion must exclude GRANT_EXPERIENCE")
 assert(stFresh.canXP==true and F.poolForState(stFresh)[3].total==20, "Unpromoted unit must keep GRANT_EXPERIENCE")
+-- Verify explicit false overrides are NOT swallowed by Lua and/or fallback!
+local origGetVal=GameConfiguration.GetValue
+GameConfiguration.GetValue=function(k) return k=="GAMEMODE_SECRETSOCIETIES" end
+local stFalse=F.inspect(Players[0],mockExpFresh,{turn=20,speed=100,hasCity=true,hasTechBoost=false,hasCivicBoost=false,hasFreeTech=false,secretSocieties=false})
+assert(stFalse.hasTechBoost==false and stFalse.hasCivicBoost==false and stFalse.hasFreeTech==false and stFalse.secretSocieties==false, "Explicit false overrides in VLForecast.inspect must be preserved")
+-- Verify Voidsingers already-discovered stops adding +1 secretSocieties extraCalls, and ADD_POP has 0 extraCalls.
+assert(F.extraCalls("GOODYHUT_ADD_POP",false)==0 and F.extraCalls("GOODYHUT_ADD_POP",true)==1)
+assert(F.extraCalls("GOODYHUT_ONE_TECH",false)==1 and F.extraCalls("GOODYHUT_ONE_TECH",true)==2)
+-- Verify detectTradeSlot uses active < cap (does NOT exclude when idle UNIT_TRADER exists!).
+local origTrade=Players[0].GetTrade
+Players[0].GetTrade=function() return {GetOutgoingRouteCapacity=function() return 1 end,GetNumOutgoingRoutes=function() return 0 end} end
+local stTradeIdle=F.inspect(Players[0],mockExpFresh,{turn=208,speed=50,hasCity=true})
+assert(stTradeIdle.hasTradeSlot==true, "Idle trader must NOT block GOODYHUT_GRANT_TRADER when active < cap")
+Players[0].GetTrade=function() return {GetOutgoingRouteCapacity=function() return 1 end,GetNumOutgoingRoutes=function() return 1 end} end
+local stTradeFull=F.inspect(Players[0],mockExpFresh,{turn=208,speed=50,hasCity=true})
+assert(stTradeFull.hasTradeSlot==false, "Full active trade routes must exclude GOODYHUT_GRANT_TRADER")
+Players[0].GetTrade=origTrade
+GameInfo.SecretSocieties={SECRETSOCIETY_VOIDSINGERS={Hash=999,Index=2}}
+local origGov=Players[0].GetGovernors
+Players[0].GetGovernors=function() return {IsAwareOfSecretSociety=function(_,k) return k==999 end} end
+local stVoidAware=F.inspect(Players[0],mockExpFresh,{turn=20,speed=100,hasCity=true})
+assert(stVoidAware.secretSocieties==false, "Discovered Voidsingers must stop +1 extra discovery roll")
+Players[0].GetGovernors=function() return {IsAwareOfSecretSociety=function() return false end} end
+local stVoidNew=F.inspect(Players[0],mockExpFresh,{turn=20,speed=100,hasCity=true})
+assert(stVoidNew.secretSocieties==true, "Undiscovered Voidsingers must keep +1 extra discovery roll")
+Players[0].GetGovernors=origGov
+GameInfo.SecretSocieties=nil
+GameConfiguration.GetValue=origGetVal
 GameInfo.Units=nil
 
 -- Test chainHut: first hut advances seed and halves drawn group weight.
