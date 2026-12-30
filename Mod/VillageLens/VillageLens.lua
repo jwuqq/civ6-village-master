@@ -1211,9 +1211,13 @@ local function pin(p,player,id,s,selectedId)
     end
   end
   applyPinIcon(inst,icons,badge,labelText)
-  -- Explicitly start Heroic Age golden aura animation on dynamically created pin instances.
+  -- Start calm twinkling starlight particle animations on dynamically created pin instances.
   pcall(function()
-    if inst.HeroicAura and inst.HeroicAura.Play then inst.HeroicAura:Play() end
+    for i=1,8 do
+      local p,d=inst["P"..i],inst["PD"..i]
+      if p and p.Play then p:Play() end
+      if d and d.Play then d:Play() end
+    end
   end)
   inst.Ask:SetToolTipString(tipText)
   inst.Ask:RegisterCallback(Mouse.eLClick,function()

@@ -2,24 +2,61 @@
 <Context>
 <AlphaAnim ID="RangeClock" Begin="0" End="1" Cycle="Once" Stopped="1" Speed="2"/>
 <Container ID="Pins"/>
-<!-- Top-left LaunchBar circle (51x51, inner 38x38) scaled 1.2x => 64x64 metallic ring + 46x46 official icon, with Heroic Age golden aura & warm gold medallion -->
+<!-- Top-left LaunchBar circle (51x51, inner 38x38) scaled 1.2x => 64x64 seamless Heroic gold medallion + minimalist twinkling starlight particles -->
 <Instance Name="VLPin"><WorldAnchor ID="Anchor">
-<Container Anchor="C,B" Size="120,120" Offset="0,-16">
+<Container Anchor="C,B" Size="112,112" Offset="0,-16">
   <!-- Soft dark drop shadow backdrop -->
-  <Image ID="PinShadow" Anchor="C,C" Offset="2,5" Size="78,78" Texture="Controls_Glow2" Color="0,0,0,195" StretchMode="Fill"/>
-  <!-- Official Civ 6 Heroic/Golden Age swirling golden aura (ActionPanel_EffectGolden_Globe) -->
-  <FlipAnim ID="HeroicAura" Anchor="C,C" Size="120,120" FrameCount="120" Columns="11" Speed="30" Texture="ActionPanel_EffectGolden_Globe" Color="255,232,148,235" Stopped="0"/>
-  <!-- Official Heroic/Golden Age golden halo ring -->
-  <Image ID="HeroicRing" Anchor="C,C" Size="72,72" Texture="ActionPanel_AgeMeterFill_Golden" Color="255,216,112,240" StretchMode="Fill"/>
-  <!-- Clickable 1.2x circular medallion matching top-left LaunchBar metallic ring in Heroic Age gold -->
+  <Image ID="PinShadow" Anchor="C,C" Offset="2,4" Size="74,74" Texture="Controls_Glow2" Color="0,0,0,190" StretchMode="Fill"/>
+  <!-- Seamless 1.2x Heroic Age golden circular medallion -->
   <Button ID="Ask" Anchor="C,C" Size="64,64">
-    <Image ID="PinRing" Anchor="C,C" Size="64,64" Texture="Controls_CircleBacking" Color="255,218,124,255" StretchMode="Fill"/>
-    <Image ID="PinDisc" Anchor="C,C" Size="54,54" Texture="CircleBacking44" Color="74,48,14,244" StretchMode="Fill"/>
+    <Image ID="PinRing" Anchor="C,C" Size="64,64" Texture="Controls_CircleBacking" Color="255,216,120,255" StretchMode="Fill"/>
+    <Image ID="PinDisc" Anchor="C,C" Size="54,54" Texture="CircleBacking44" Color="72,46,14,244" StretchMode="Fill"/>
     <Image ID="PinRim" Anchor="C,C" Size="62,62" Texture="Controls_CircleRim40" Color="255,228,144,255" StretchMode="Fill"/>
     <Image ID="PinIcon" Anchor="C,C" Size="46,46" StretchMode="Uniform" Hidden="1"/>
     <Label ID="PinBadge" Anchor="R,B" Offset="4,2" Style="FontNormal14" Color="255,240,168,255" EffectColor="0,0,0,255" FontStyle="Stroke" Hidden="1"/>
     <Label ID="PinText" Anchor="C,C" String="?" Style="FontNormal16" Color="255,232,152,255"/>
   </Button>
+  <!-- Minimalist ambient starlight dust particles (calm asynchronous twinkle + subtle float) -->
+  <SlideAnim ID="PD1" Anchor="C,C" Start="-34,-24" End="-34,-32" Size="6,6" Cycle="Bounce" Speed="0.28" Stopped="0">
+    <AlphaAnim ID="P1" Anchor="C,C" Size="5,5" Cycle="Bounce" AlphaStart="0.08" AlphaEnd="0.95" Speed="0.65" Stopped="0">
+      <Image Anchor="C,C" Size="5,5" Texture="CircleBacking44" Color="255,250,224,255" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD2" Anchor="C,C" Start="30,-30" End="30,-37" Size="5,5" Cycle="Bounce" Speed="0.22" Stopped="0">
+    <AlphaAnim ID="P2" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.92" AlphaEnd="0.10" Speed="0.52" Stopped="0">
+      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="255,236,172,255" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD3" Anchor="C,C" Start="40,-6" End="40,-13" Size="4,4" Cycle="Bounce" Speed="0.32" Stopped="0">
+    <AlphaAnim ID="P3" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.15" AlphaEnd="0.88" Speed="0.82" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,255,242,245" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD4" Anchor="C,C" Start="-42,4" End="-42,-3" Size="4,4" Cycle="Bounce" Speed="0.25" Stopped="0">
+    <AlphaAnim ID="P4" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.85" AlphaEnd="0.06" Speed="0.74" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,244,200,245" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD5" Anchor="C,C" Start="34,26" End="34,19" Size="6,6" Cycle="Bounce" Speed="0.20" Stopped="0">
+    <AlphaAnim ID="P5" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.05" AlphaEnd="0.90" Speed="0.58" Stopped="0">
+      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="255,252,232,255" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD6" Anchor="C,C" Start="-28,31" End="-28,24" Size="5,5" Cycle="Bounce" Speed="0.30" Stopped="0">
+    <AlphaAnim ID="P6" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.88" AlphaEnd="0.12" Speed="0.68" Stopped="0">
+      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="255,232,162,250" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD7" Anchor="C,C" Start="-4,-39" End="-4,-45" Size="4,4" Cycle="Bounce" Speed="0.24" Stopped="0">
+    <AlphaAnim ID="P7" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.10" AlphaEnd="0.92" Speed="0.90" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,255,244,255" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
+  <SlideAnim ID="PD8" Anchor="C,C" Start="14,-37" End="14,-43" Size="3,3" Cycle="Bounce" Speed="0.26" Stopped="0">
+    <AlphaAnim ID="P8" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.80" AlphaEnd="0.05" Speed="0.46" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,240,184,240" StretchMode="Fill"/>
+    </AlphaAnim>
+  </SlideAnim>
 </Container>
 </WorldAnchor></Instance>
 
