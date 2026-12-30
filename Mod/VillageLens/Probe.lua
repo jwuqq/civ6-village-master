@@ -47,10 +47,33 @@ local function getHistory(player)
   end)
   return out
 end
-if ExposedMembers then ExposedMembers.VLGetHistory=getHistory end
+local function firstObservedTurn()
+  if not Game or not Game.GetProperty or not Game.SetProperty then return nil end
+  local ok,result=pcall(function()
+    local v=Game.GetProperty("VL_HIST_FIRST_OBSERVED_TURN")
+    if type(v)=="number" then return v end
+    local t=Game.GetCurrentGameTurn()
+    if type(t)=="number" and t>=0 then
+      Game.SetProperty("VL_HIST_FIRST_OBSERVED_TURN",t)
+      return t
+    end
+  end)
+  return ok and result or nil
+end
+firstObservedTurn()
+if ExposedMembers then
+  ExposedMembers.VLGetHistory=getHistory
+  ExposedMembers.VLHistoryFirstTurn=function()
+    if not Game or not Game.GetProperty then return nil end
+    local ok,v=pcall(Game.GetProperty,"VL_HIST_FIRST_OBSERVED_TURN")
+    if ok and type(v)=="number" then return v end
+  end
+end
+pcall(function() Events.PlayerTurnActivated.Add(firstObservedTurn) end)
 
 local function recordHistory(player,groupHash)
   if not Game or not Game.SetProperty or not Game.GetProperty then return end
+  firstObservedTurn()
   local gType=groupTypeByHash(groupHash)
   if not gType then return end
   local key="VL_HIST_"..tostring(player).."_"..gType

@@ -15,7 +15,7 @@ for rules,c in db.items():
    turn=rng.choice([1,14,15,19,20,29,30,39,40,49,50,59,60,100,200])
    state=State(turn,speed,**flags)
    js=dict(zip('city unit hurt met trade resource relic techOK civicOK'.split(),flags.values()))
-   js.update(city=49 if state.city else -1,rules=rules,turn=turn,speed=speed,contact=None)
+   js.update(freeTech=flags["technology_available"],city=49 if state.city else -1,rules=rules,turn=turn,speed=speed,contact=None)
    cases.append([js,[r['id'] for r in evaluate(c,state) if r['status']=='candidate']])
 code="""
 const e=require('./engine'),assert=require('assert/strict');

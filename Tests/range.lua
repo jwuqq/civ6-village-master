@@ -19,9 +19,9 @@ for i=0,4 do
  Players[i]={IsHuman=function() return i==0 end,SetStartingPlot=function(self,p) self.start=p end,
  GetStartingPlot=function(self) return self.start end}
 end
-local flag
-Game.GetProperty=function() return flag end
-Game.SetProperty=function(_,v) flag=v end
+local properties={}
+Game.GetProperty=function(k) return properties[k] end
+Game.SetProperty=function(k,v) properties[k]=v end
 local count=0
 UnitManager.InitUnit=function(id,kind,x,y)
   assert(id==0 and kind=="UNIT_SCOUT" and x==7)
@@ -48,4 +48,12 @@ Map.GetPlot(6,4).hut=8
 Events.PlayerTurnActivated.run(0)
 Events.PlayerTurnActivated.run(0)
 assert(count==3)
+assert(ExposedMembers.VLHistoryFirstTurn()==1)
+Game.GetCurrentGameTurn=function() return 12 end
+assert(ExposedMembers.VLHistoryFirstTurn()==1, "History coverage must survive turn changes")
+properties["VL_HIST_FIRST_OBSERVED_TURN"]=nil
+assert(ExposedMembers.VLHistoryFirstTurn()==nil, "Uninitialized history must remain unknown")
+Events.PlayerTurnActivated.run(0)
+assert(ExposedMembers.VLHistoryFirstTurn()==12, "Late installation must record its actual first observed turn")
+Game.GetCurrentGameTurn=function() return 1 end
 print("Map: 384 plots, 6 huts, 3 scouts; reload guard passed")

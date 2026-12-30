@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e23;color:#e1e9e3;font:14px/1.55 "Microsoft YaHei",sans-serif}main{max-width:1240px;margin:auto;padding:24px}header,.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}strong{font-size:23px}em,small{color:#99b8b6;font-style:normal}em{letter-spacing:2px;font-size:11px}h3{margin:0 0 10px;font-size:16px}button,input,select{font:inherit;border:1px solid #446068;border-radius:7px;color:inherit;background:#233c43;padding:7px 11px;cursor:pointer}button:hover,.on{background:#385b5a;border-color:#92d5bd}button:disabled{opacity:.4;cursor:default}.hot{background:#f1c578;color:#19292c;font-weight:bold}.hot:hover{background:#ffdc99}section{background:#192d33;border:1px solid #32494e;border-radius:14px;padding:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:16px}svg{width:100%;display:block;background:#12272e;border-radius:9px;margin:12px 0}g.cell{cursor:pointer}g.cell:hover polygon{stroke:white;stroke-width:3}text{text-anchor:middle;pointer-events:none;font-weight:bold}b{color:#f0c984}p{margin:6px 0;color:#afc5c3}input{width:126px}input[type=number].n{width:60px;padding:4px}label{display:flex;gap:6px;align-items:center}#routes button{display:block;width:100%;margin-top:6px;text-align:left}#events{max-height:155px;overflow:auto}summary{cursor:pointer;color:#efd29c}.split{justify-content:space-between}#msg{min-height:23px;color:#ffda90}a{color:#80cbbc}@media(max-width:890px){.grid{display:block}main{padding:10px}}
 #criteria label{display:flex;align-items:center;gap:5px}#criteria input{width:auto;accent-color:#8fd3ae}#pool table{width:100%;font-size:12px;border-collapse:collapse}#pool td{padding:5px 3px;border-bottom:1px solid #30454a}#pool td:last-child{text-align:right}#pool summary{cursor:pointer;color:#f4ca81}#pool .ok{color:#93dfbc}#pool .off{color:#a7b9bc}#pool select{max-width:100%}#at{width:76px}</style>
-<main><header><div><em>VILLAGELAB　 /　 SANDBOX　03</em><br><strong>河谷试验场</strong>　<small>离线模拟 · 三套规则集</small></div><div class="row"><button id="undo">撤销</button><button id="save">保存快照</button><button id="load">恢复快照</button><button id="reset">重置</button></div></header>
+<main><header><div><em>VILLAGELAB　 /　 SANDBOX　04</em><br><strong>河谷试验场</strong>　<small>离线模拟 · 三套规则集 · 非实机预测</small></div><div class="row"><button id="undo">撤销</button><button id="save">保存快照</button><button id="load">恢复快照</button><button id="reset">重置</button></div></header>
 <div class="grid"><div><section><div class="row split"><div class="row" id="actors"></div><button id="turn">下一回合 →</button></div>
 <svg viewBox="-3 -2 744 465" id="map"></svg>
 <div class="row split"><small>金色菱形为村庄 · 亮边为可达格 · 林地与丘陵消耗 2 点</small><label><input type="checkbox" style="width:auto" id="fog" checked>迷雾</label></div>
@@ -23,19 +23,20 @@
 <section><h3>分支寻路</h3><div class="row"><select id="target"></select><button id="go" class="hot">搜索路径</button></div><p id="stats"></p><div id="routes"></div><small>枚举本回合最多 4 步，允许不同单位配合。点击结果执行，可撤销。</small></section>
 <section><h3>实验条件</h3><div class="row"><input id="seed" type="number" value="1098262189"><button id="new">按种子开局</button></div>
 <p>每次事件额外消耗的随机数</p><div class="row" id="params"></div><p><small>揭雾按每次移动计一次。修改参数只影响未来操作。额外消耗为实验假设。</small></p><button id="demo">演示假设 · 每次移动消耗 1 次</button></section>
-<section><h3>Mixed1 对照实验</h3><p>从当前种子与回合另开平原测试图，清空历史，保留规则和资格。前两村无城，建城后再取两村，第 4 村前换回合，战士移动后取最后两村。</p><button id="mix">比较战士移动消耗 0 次与 1 次</button><div id="mixout"></div><small>其他事件额外消耗设为零。两列均为模拟，未计入实机命中率。</small></section>
+<section><h3>Mixed1 对照实验</h3><p>从当前种子与回合另开平原测试图，清空历史，保留规则和资格。前两村无城，建城后再取两村，第 4 村前换回合，战士移动后取最后两村。</p><button id="mix">比较战士移动消耗 0 次与 1 次</button><div id="mixout"></div><small>其他事件额外消耗设为零。两列均为模拟，未计入实机命中率。遗物与商路简化为单一空槽，治疗清除模拟伤势；科技/市政可用性需手动更新。</small></section>
 <section><h3>历史回放　<span id="baseline"></span></h3><p id="base"></p><small>罗马 · 无城 · 既有六次拾取记录。仅用于回归测试。</small></section></div></div></main>
 <script>
 'use strict';
 const names={tech:'科技尤里卡',xp:'经验',civic:'市政鼓舞',gold:'金币',relic:'圣遗物',population:'人口',builder:'建造者',scout:'侦察兵'};
-const units=['侦察兵','战士','开拓者'],costs={move:0,found:0,meet:0,build:0,reveal:0};
+// Live-verified sync RNG costs (saved_001 + saved_002): plain move=0, capital found=0, first CS meet=2 (quest+sub), melee combat=2, ranged=1, landmark reveal=1.
+const units=['侦察兵','战士','开拓者'],costs={move:0,found:0,meet:2,build:0,reveal:0};
 function draw(s,n){s=(Math.imul(s,1103515245)+12345)>>>0;return [s,Math.floor((s>>>16)*n/65536)]}
 function advance(s,k){while(k-->0)s=draw(s,1)[0];return s}
 const catalogs={"base":{"ruleset":"base","sources_sha256":{"Base/Assets/Gameplay/Data/GoodyHuts.xml":"ca9e6d527660353d6348685ef505550cdedeb9653b3f258c875f54cf67f85b38"},"groups":{"GOODYHUT_CULTURE":{"GoodyHutType":"GOODYHUT_CULTURE","Weight":"100"},"GOODYHUT_GOLD":{"GoodyHutType":"GOODYHUT_GOLD","Weight":"100"},"GOODYHUT_FAITH":{"GoodyHutType":"GOODYHUT_FAITH","Weight":"100"},"GOODYHUT_MILITARY":{"GoodyHutType":"GOODYHUT_MILITARY","Weight":"100"},"GOODYHUT_SCIENCE":{"GoodyHutType":"GOODYHUT_SCIENCE","Weight":"100"},"GOODYHUT_SURVIVORS":{"GoodyHutType":"GOODYHUT_SURVIVORS","Weight":"100"}},"rows":[{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_ONE_RELIC","Description":"LOC_GOODYHUT_CULTURE_RELIC_DESCRIPTION","Weight":"15","Relic":"true","MinOneCity":"true","ModifierID":"GOODY_CULTURE_GRANT_ONE_RELIC","id":"GOODYHUT_ONE_RELIC","label":"relic","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_TWO_CIVIC_BOOSTS","Description":"","Weight":"30","Turn":"30","ModifierID":"GOODY_CULTURE_GRANT_TWO_CIVIC_BOOSTS","id":"GOODYHUT_TWO_CIVIC_BOOSTS","label":"civic_boost","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_ONE_CIVIC_BOOST","Description":"","Weight":"55","ModifierID":"GOODY_CULTURE_GRANT_ONE_CIVIC_BOOST","id":"GOODYHUT_ONE_CIVIC_BOOST","label":"civic_boost","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_LARGE_GOLD","Description":"LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION","Weight":"15","Turn":"40","MinOneCity":"true","ModifierID":"GOODY_GOLD_LARGE_MODIFIER","id":"GOODYHUT_LARGE_GOLD","label":"gold","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_MEDIUM_GOLD","Description":"LOC_GOODYHUT_MEDIUM_GOLD_DESCRIPTION","Weight":"30","Turn":"20","MinOneCity":"true","ModifierID":"GOODY_GOLD_MEDIUM_MODIFIER","id":"GOODYHUT_MEDIUM_GOLD","label":"gold","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_SMALL_GOLD","Description":"LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION","Weight":"55","MinOneCity":"true","ModifierID":"GOODY_GOLD_SMALL_MODIFIER","id":"GOODYHUT_SMALL_GOLD","label":"gold","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_LARGE_FAITH","Description":"LOC_GOODYHUT_LARGE_FAITH_DESCRIPTION","Weight":"15","Turn":"60","MinOneCity":"true","ModifierID":"GOODY_FAITH_LARGE_MODIFIER","id":"GOODYHUT_LARGE_FAITH","label":"faith","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_MEDIUM_FAITH","Description":"LOC_GOODYHUT_MEDIUM_FAITH_DESCRIPTION","Weight":"30","Turn":"40","MinOneCity":"true","ModifierID":"GOODY_FAITH_MEDIUM_MODIFIER","id":"GOODYHUT_MEDIUM_FAITH","label":"faith","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_SMALL_FAITH","Description":"LOC_GOODYHUT_SMALL_FAITH_DESCRIPTION","Weight":"55","Turn":"20","MinOneCity":"true","ModifierID":"GOODY_FAITH_SMALL_MODIFIER","id":"GOODYHUT_SMALL_FAITH","label":"faith","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_SCOUT","Description":"LOC_GOODYHUT_MILITARY_GRANT_UNIT_DESCRIPTION","Weight":"40","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_SCOUT","id":"GOODYHUT_GRANT_SCOUT","label":"scout","weight":40,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_UPGRADE","Description":"LOC_GOODYHUT_MILITARY_GRANT_UPGRADE_DESCRIPTION","Weight":"0","UpgradeUnit":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_UPGRADE","id":"GOODYHUT_GRANT_UPGRADE","label":"unit_upgrade","weight":0,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_EXPERIENCE","Description":"LOC_GOODYHUT_MILITARY_GRANT_EXPERIENCE_DESCRIPTION","Weight":"30","Experience":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_EXPERIENCE","id":"GOODYHUT_GRANT_EXPERIENCE","label":"experience","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_HEAL","Description":"LOC_GOODYHUT_MILITARY_HEAL_DESCRIPTION","Weight":"30","Heal":"4","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_HEAL","id":"GOODYHUT_HEAL","label":"heal","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_ONE_TECH","Description":"LOC_GOODYHUT_SCIENCE_ONE_TECH_DESCRIPTION","Weight":"15","Turn":"50","MinOneCity":"true","ModifierID":"GOODY_SCIENCE_GRANT_ONE_TECH","id":"GOODYHUT_ONE_TECH","label":"technology","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_TWO_TECH_BOOSTS","Weight":"30","Turn":"30","ModifierID":"GOODY_SCIENCE_GRANT_TWO_TECH_BOOSTS","id":"GOODYHUT_TWO_TECH_BOOSTS","label":"tech_boost","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_ONE_TECH_BOOST","Weight":"55","ModifierID":"GOODY_SCIENCE_GRANT_ONE_TECH_BOOST","id":"GOODYHUT_ONE_TECH_BOOST","label":"tech_boost","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_ADD_POP","Description":"LOC_GOODYHUT_SURVIVORS_ADD_POP_DESCRIPTION","Weight":"40","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_ADD_POPULATION","id":"GOODYHUT_ADD_POP","label":"population","weight":40,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_BUILDER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"35","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_BUILDER","id":"GOODYHUT_GRANT_BUILDER","label":"builder","weight":35,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_TRADER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"25","MinOneCity":"true","Turn":"15","Trader":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_TRADER","id":"GOODYHUT_GRANT_TRADER","label":"trader","weight":25,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_SETTLER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"0","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_SETTLER","id":"GOODYHUT_GRANT_SETTLER","label":"settler","weight":0,"xp2":{}}],"counts":{"groups":6,"rows":20,"positive":18,"labels":12}},"rf":{"ruleset":"rf","sources_sha256":{"Base/Assets/Gameplay/Data/GoodyHuts.xml":"ca9e6d527660353d6348685ef505550cdedeb9653b3f258c875f54cf67f85b38"},"groups":{"GOODYHUT_CULTURE":{"GoodyHutType":"GOODYHUT_CULTURE","Weight":"100"},"GOODYHUT_GOLD":{"GoodyHutType":"GOODYHUT_GOLD","Weight":"100"},"GOODYHUT_FAITH":{"GoodyHutType":"GOODYHUT_FAITH","Weight":"100"},"GOODYHUT_MILITARY":{"GoodyHutType":"GOODYHUT_MILITARY","Weight":"100"},"GOODYHUT_SCIENCE":{"GoodyHutType":"GOODYHUT_SCIENCE","Weight":"100"},"GOODYHUT_SURVIVORS":{"GoodyHutType":"GOODYHUT_SURVIVORS","Weight":"100"}},"rows":[{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_ONE_RELIC","Description":"LOC_GOODYHUT_CULTURE_RELIC_DESCRIPTION","Weight":"15","Relic":"true","MinOneCity":"true","ModifierID":"GOODY_CULTURE_GRANT_ONE_RELIC","id":"GOODYHUT_ONE_RELIC","label":"relic","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_TWO_CIVIC_BOOSTS","Description":"","Weight":"30","Turn":"30","ModifierID":"GOODY_CULTURE_GRANT_TWO_CIVIC_BOOSTS","id":"GOODYHUT_TWO_CIVIC_BOOSTS","label":"civic_boost","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_ONE_CIVIC_BOOST","Description":"","Weight":"55","ModifierID":"GOODY_CULTURE_GRANT_ONE_CIVIC_BOOST","id":"GOODYHUT_ONE_CIVIC_BOOST","label":"civic_boost","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_LARGE_GOLD","Description":"LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION","Weight":"15","Turn":"40","MinOneCity":"true","ModifierID":"GOODY_GOLD_LARGE_MODIFIER","id":"GOODYHUT_LARGE_GOLD","label":"gold","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_MEDIUM_GOLD","Description":"LOC_GOODYHUT_MEDIUM_GOLD_DESCRIPTION","Weight":"30","Turn":"20","MinOneCity":"true","ModifierID":"GOODY_GOLD_MEDIUM_MODIFIER","id":"GOODYHUT_MEDIUM_GOLD","label":"gold","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_SMALL_GOLD","Description":"LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION","Weight":"55","MinOneCity":"true","ModifierID":"GOODY_GOLD_SMALL_MODIFIER","id":"GOODYHUT_SMALL_GOLD","label":"gold","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_LARGE_FAITH","Description":"LOC_GOODYHUT_LARGE_FAITH_DESCRIPTION","Weight":"15","Turn":"60","MinOneCity":"true","ModifierID":"GOODY_FAITH_LARGE_MODIFIER","id":"GOODYHUT_LARGE_FAITH","label":"faith","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_MEDIUM_FAITH","Description":"LOC_GOODYHUT_MEDIUM_FAITH_DESCRIPTION","Weight":"30","Turn":"40","MinOneCity":"true","ModifierID":"GOODY_FAITH_MEDIUM_MODIFIER","id":"GOODYHUT_MEDIUM_FAITH","label":"faith","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_SMALL_FAITH","Description":"LOC_GOODYHUT_SMALL_FAITH_DESCRIPTION","Weight":"55","Turn":"20","MinOneCity":"true","ModifierID":"GOODY_FAITH_SMALL_MODIFIER","id":"GOODYHUT_SMALL_FAITH","label":"faith","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_SCOUT","Description":"LOC_GOODYHUT_MILITARY_GRANT_UNIT_DESCRIPTION","Weight":"40","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_SCOUT","id":"GOODYHUT_GRANT_SCOUT","label":"scout","weight":40,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_UPGRADE","Description":"LOC_GOODYHUT_MILITARY_GRANT_UPGRADE_DESCRIPTION","Weight":"0","UpgradeUnit":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_UPGRADE","id":"GOODYHUT_GRANT_UPGRADE","label":"unit_upgrade","weight":0,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_EXPERIENCE","Description":"LOC_GOODYHUT_MILITARY_GRANT_EXPERIENCE_DESCRIPTION","Weight":"30","Experience":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_EXPERIENCE","id":"GOODYHUT_GRANT_EXPERIENCE","label":"experience","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_HEAL","Description":"LOC_GOODYHUT_MILITARY_HEAL_DESCRIPTION","Weight":"30","Heal":"4","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_HEAL","id":"GOODYHUT_HEAL","label":"heal","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_ONE_TECH","Description":"LOC_GOODYHUT_SCIENCE_ONE_TECH_DESCRIPTION","Weight":"15","Turn":"50","MinOneCity":"true","ModifierID":"GOODY_SCIENCE_GRANT_ONE_TECH","id":"GOODYHUT_ONE_TECH","label":"technology","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_TWO_TECH_BOOSTS","Weight":"30","Turn":"30","ModifierID":"GOODY_SCIENCE_GRANT_TWO_TECH_BOOSTS","id":"GOODYHUT_TWO_TECH_BOOSTS","label":"tech_boost","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_ONE_TECH_BOOST","Weight":"55","ModifierID":"GOODY_SCIENCE_GRANT_ONE_TECH_BOOST","id":"GOODYHUT_ONE_TECH_BOOST","label":"tech_boost","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_ADD_POP","Description":"LOC_GOODYHUT_SURVIVORS_ADD_POP_DESCRIPTION","Weight":"40","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_ADD_POPULATION","id":"GOODYHUT_ADD_POP","label":"population","weight":40,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_BUILDER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"35","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_BUILDER","id":"GOODYHUT_GRANT_BUILDER","label":"builder","weight":35,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_TRADER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"25","MinOneCity":"true","Turn":"15","Trader":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_TRADER","id":"GOODYHUT_GRANT_TRADER","label":"trader","weight":25,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_SETTLER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"0","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_SETTLER","id":"GOODYHUT_GRANT_SETTLER","label":"settler","weight":0,"xp2":{}}],"counts":{"groups":6,"rows":20,"positive":18,"labels":12}},"gs":{"ruleset":"gs","sources_sha256":{"Base/Assets/Gameplay/Data/GoodyHuts.xml":"ca9e6d527660353d6348685ef505550cdedeb9653b3f258c875f54cf67f85b38","DLC/Expansion2/Data/Expansion2_GoodyHuts.xml":"d6186f1c5d32e5bb7b861d317153fef09bb0406945537eb32009e656637c3869"},"groups":{"GOODYHUT_CULTURE":{"GoodyHutType":"GOODYHUT_CULTURE","Weight":"100"},"GOODYHUT_GOLD":{"GoodyHutType":"GOODYHUT_GOLD","Weight":"100"},"GOODYHUT_FAITH":{"GoodyHutType":"GOODYHUT_FAITH","Weight":"100"},"GOODYHUT_MILITARY":{"GoodyHutType":"GOODYHUT_MILITARY","Weight":"100"},"GOODYHUT_SCIENCE":{"GoodyHutType":"GOODYHUT_SCIENCE","Weight":"100"},"GOODYHUT_SURVIVORS":{"GoodyHutType":"GOODYHUT_SURVIVORS","Weight":"100"},"GOODYHUT_DIPLOMACY":{"GoodyHutType":"GOODYHUT_DIPLOMACY","Weight":"100"}},"rows":[{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_ONE_RELIC","Description":"LOC_GOODYHUT_CULTURE_RELIC_DESCRIPTION","Weight":"15","Relic":"true","MinOneCity":"true","ModifierID":"GOODY_CULTURE_GRANT_ONE_RELIC","id":"GOODYHUT_ONE_RELIC","label":"relic","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_TWO_CIVIC_BOOSTS","Description":"","Weight":"30","Turn":"30","ModifierID":"GOODY_CULTURE_GRANT_TWO_CIVIC_BOOSTS","id":"GOODYHUT_TWO_CIVIC_BOOSTS","label":"civic_boost","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_CULTURE","SubTypeGoodyHut":"GOODYHUT_ONE_CIVIC_BOOST","Description":"","Weight":"55","ModifierID":"GOODY_CULTURE_GRANT_ONE_CIVIC_BOOST","id":"GOODYHUT_ONE_CIVIC_BOOST","label":"civic_boost","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_LARGE_GOLD","Description":"LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION","Weight":"15","Turn":"40","MinOneCity":"true","ModifierID":"GOODY_GOLD_LARGE_MODIFIER","id":"GOODYHUT_LARGE_GOLD","label":"gold","weight":15,"xp2":{"SubTypeGoodyHut":"GOODYHUT_LARGE_GOLD"}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_MEDIUM_GOLD","Description":"LOC_GOODYHUT_MEDIUM_GOLD_DESCRIPTION","Weight":"30","Turn":"20","MinOneCity":"true","ModifierID":"GOODY_GOLD_MEDIUM_MODIFIER","id":"GOODYHUT_MEDIUM_GOLD","label":"gold","weight":30,"xp2":{"SubTypeGoodyHut":"GOODYHUT_MEDIUM_GOLD"}},{"GoodyHut":"GOODYHUT_GOLD","SubTypeGoodyHut":"GOODYHUT_SMALL_GOLD","Description":"LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION","Weight":"55","MinOneCity":"true","ModifierID":"GOODY_GOLD_SMALL_MODIFIER","id":"GOODYHUT_SMALL_GOLD","label":"gold","weight":55,"xp2":{"SubTypeGoodyHut":"GOODYHUT_SMALL_GOLD"}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_LARGE_FAITH","Description":"LOC_GOODYHUT_LARGE_FAITH_DESCRIPTION","Weight":"15","Turn":"60","MinOneCity":"true","ModifierID":"GOODY_FAITH_LARGE_MODIFIER","id":"GOODYHUT_LARGE_FAITH","label":"faith","weight":15,"xp2":{"SubTypeGoodyHut":"GOODYHUT_LARGE_FAITH"}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_MEDIUM_FAITH","Description":"LOC_GOODYHUT_MEDIUM_FAITH_DESCRIPTION","Weight":"30","Turn":"40","MinOneCity":"true","ModifierID":"GOODY_FAITH_MEDIUM_MODIFIER","id":"GOODYHUT_MEDIUM_FAITH","label":"faith","weight":30,"xp2":{"SubTypeGoodyHut":"GOODYHUT_MEDIUM_FAITH"}},{"GoodyHut":"GOODYHUT_FAITH","SubTypeGoodyHut":"GOODYHUT_SMALL_FAITH","Description":"LOC_GOODYHUT_SMALL_FAITH_DESCRIPTION","Weight":"55","Turn":"20","MinOneCity":"true","ModifierID":"GOODY_FAITH_SMALL_MODIFIER","id":"GOODYHUT_SMALL_FAITH","label":"faith","weight":55,"xp2":{"SubTypeGoodyHut":"GOODYHUT_SMALL_FAITH"}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_SCOUT","Description":"LOC_GOODYHUT_MILITARY_GRANT_UNIT_DESCRIPTION","Weight":"35","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_SCOUT","id":"GOODYHUT_GRANT_SCOUT","label":"scout","weight":35,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_UPGRADE","Description":"LOC_GOODYHUT_MILITARY_GRANT_UPGRADE_DESCRIPTION","Weight":"0","UpgradeUnit":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_UPGRADE","id":"GOODYHUT_GRANT_UPGRADE","label":"unit_upgrade","weight":0,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_GRANT_EXPERIENCE","Description":"LOC_GOODYHUT_MILITARY_GRANT_EXPERIENCE_DESCRIPTION","Weight":"20","Experience":"true","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_GRANT_EXPERIENCE","id":"GOODYHUT_GRANT_EXPERIENCE","label":"experience","weight":20,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_HEAL","Description":"LOC_GOODYHUT_MILITARY_HEAL_DESCRIPTION","Weight":"25","Heal":"4","RequiresUnit":"true","ModifierID":"GOODY_MILITARY_HEAL","id":"GOODYHUT_HEAL","label":"heal","weight":25,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_ONE_TECH","Description":"LOC_GOODYHUT_SCIENCE_ONE_TECH_DESCRIPTION","Weight":"15","Turn":"50","MinOneCity":"true","ModifierID":"GOODY_SCIENCE_GRANT_ONE_TECH","id":"GOODYHUT_ONE_TECH","label":"technology","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_TWO_TECH_BOOSTS","Weight":"30","Turn":"30","ModifierID":"GOODY_SCIENCE_GRANT_TWO_TECH_BOOSTS","id":"GOODYHUT_TWO_TECH_BOOSTS","label":"tech_boost","weight":30,"xp2":{}},{"GoodyHut":"GOODYHUT_SCIENCE","SubTypeGoodyHut":"GOODYHUT_ONE_TECH_BOOST","Weight":"55","ModifierID":"GOODY_SCIENCE_GRANT_ONE_TECH_BOOST","id":"GOODYHUT_ONE_TECH_BOOST","label":"tech_boost","weight":55,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_ADD_POP","Description":"LOC_GOODYHUT_SURVIVORS_ADD_POP_DESCRIPTION","Weight":"40","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_ADD_POPULATION","id":"GOODYHUT_ADD_POP","label":"population","weight":40,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_BUILDER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"35","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_BUILDER","id":"GOODYHUT_GRANT_BUILDER","label":"builder","weight":35,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_TRADER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"25","MinOneCity":"true","Turn":"15","Trader":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_TRADER","id":"GOODYHUT_GRANT_TRADER","label":"trader","weight":25,"xp2":{}},{"GoodyHut":"GOODYHUT_SURVIVORS","SubTypeGoodyHut":"GOODYHUT_GRANT_SETTLER","Description":"LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION","Weight":"0","MinOneCity":"true","RequiresUnit":"true","ModifierID":"GOODY_SURVIVORS_GRANT_SETTLER","id":"GOODYHUT_GRANT_SETTLER","label":"settler","weight":0,"xp2":{}},{"GoodyHut":"GOODYHUT_DIPLOMACY","SubTypeGoodyHut":"GOODYHUT_GOVERNOR_TITLE","Description":"LOC_GOODYHUT_DIPLOMACY_GOVERNOR_TITLE_DESCRIPTION","Weight":"15","Turn":"30","ModifierID":"GOODY_DIPLOMACY_GRANT_GOVERNOR_TITLE","id":"GOODYHUT_GOVERNOR_TITLE","label":"governor","weight":15,"xp2":{}},{"GoodyHut":"GOODYHUT_DIPLOMACY","SubTypeGoodyHut":"GOODYHUT_ENVOY","Description":"LOC_GOODYHUT_DIPLOMACY_ENVOY_DESCRIPTION","Weight":"40","ModifierID":"GOODY_DIPLOMACY_GRANT_ENVOY","id":"GOODYHUT_ENVOY","label":"envoy","weight":40,"xp2":{"SubTypeGoodyHut":"GOODYHUT_ENVOY","CityState":"true"}},{"GoodyHut":"GOODYHUT_DIPLOMACY","SubTypeGoodyHut":"GOODYHUT_FAVOR","Description":"LOC_GOODYHUT_DIPLOMACY_FAVOR_DESCRIPTION","Weight":"45","Turn":"30","ModifierID":"GOODY_DIPLOMACY_GRANT_FAVOR","id":"GOODYHUT_FAVOR","label":"favor","weight":45,"xp2":{}},{"GoodyHut":"GOODYHUT_MILITARY","SubTypeGoodyHut":"GOODYHUT_RESOURCES","Description":"LOC_GOODYHUT_MILITARY_RESOURCES_DESCRIPTION","Weight":"20","ModifierID":"GOODY_MILITARY_ADJUST_STRATEGIC_RESOURCES","id":"GOODYHUT_RESOURCES","label":"strategic_resource","weight":20,"xp2":{"SubTypeGoodyHut":"GOODYHUT_RESOURCES","StrategicResources":"true"}}],"counts":{"groups":7,"rows":24,"positive":22,"labels":16}}};
 const codes={CULTURE:'C',GOLD:'G',FAITH:'F',MILITARY:'M',SCIENCE:'S',SURVIVORS:'P',DIPLOMACY:'D'};
 const alias={ONE_RELIC:'relic',ONE_CIVIC_BOOST:'civic',SMALL_GOLD:'gold',GRANT_SCOUT:'scout',GRANT_EXPERIENCE:'xp',ONE_TECH_BOOST:'tech',ADD_POP:'population',GRANT_BUILDER:'builder'};
 Object.assign(names,{gold:'小额金币',TWO_CIVIC_BOOSTS:'两项市政鼓舞',LARGE_GOLD:'大额金币',MEDIUM_GOLD:'中额金币',LARGE_FAITH:'大量信仰',MEDIUM_FAITH:'中量信仰',SMALL_FAITH:'少量信仰',GRANT_UPGRADE:'单位升级',HEAL:'治疗',ONE_TECH:'完整科技',TWO_TECH_BOOSTS:'两项尤里卡',GRANT_TRADER:'商人',GRANT_SETTLER:'开拓者',GOVERNOR_TITLE:'总督头衔',ENVOY:'使者',FAVOR:'外交支持',RESOURCES:'战略资源'});
-const settings={rules:'gs',speed:100,hurt:false,trade:false,relic:true,resource:false,techOK:true,civicOK:true,contact:null};
+const settings={rules:'gs',speed:100,hurt:false,trade:false,relic:true,resource:false,techOK:true,freeTech:true,civicOK:true,canXP:true,contact:null};
 function audit(s){
  const c=catalogs[s.rules];
  return c.rows.map(r=>{
@@ -50,9 +51,11 @@ function audit(s){
   need(yes(r.Relic),s.relic,'遗物槽');
   need(yes(r.Trader),s.trade,'商路容量');
   need(+r.Heal>0,s.hurt,'伤势');
+  need(yes(r.Experience),s.canXP!==false,'可获经验');
   need(yes(r.xp2.CityState),s.contact??s.met,'城邦接触');
   need(yes(r.xp2.StrategicResources),s.resource,'资源资格');
-  need(['technology','tech_boost'].includes(r.label),s.techOK,'可用科技');
+  need(r.label==='technology',s.freeTech??s.techOK,'可用完整科技');
+  need(r.label==='tech_boost',s.techOK,'可用科技鼓舞');
   need(r.label==='civic_boost',s.civicOK,'可用市政');
   return {id:r.id,group:r.GoodyHut,reward,weight:r.weight,why};
  });
@@ -61,13 +64,13 @@ function roll(seed,city,h='',s={...settings,turn:1,city:city?0:-1,met:false}){
  const rows=audit(s),pool=[];
  for(const [group,g] of Object.entries(catalogs[s.rules].groups)){
   const k=codes[group.slice(9)],v=rows.filter(r=>r.group===group&&!r.why.length).map(r=>[r,r.weight]);
-  const w=Math.floor(+g.Weight*8/2**(h.split(k).length-1));
+  const w=g.Weight>0&&v.length?Math.max(1,Math.floor(+g.Weight*8/2**(h.split(k).length-1)+0.5)):0;
   if(v.length&&w)pool.push([[k,v],w]);
  }
  if(!pool.length)return null;
  function choose(list){let n=list.reduce((t,e)=>t+e[1],0);if(!n)throw Error('奖励池已空');let [a,x]=draw(seed,n);seed=a;let t=0;return [list.find(e=>(t+=e[1])>x)[0],n,x]}
  const [[key,sub],n,x]=choose(pool),[{reward,id},m,y]=choose(sub);
- return {id,key,reward,n,x,m,y,seed:advance(seed,Number(['civic','tech'].includes(reward)?1:['TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS'].includes(reward)?2:0))}
+ return {id,key,reward,n,x,m,y,seed:advance(seed,Number(['civic','tech','relic','population'].includes(reward)?1:['TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS'].includes(reward)?2:0))}
 }
 const W=11,H=8,cells=Array.from({length:W*H},(_,i)=>i);
 function dist(a,b){const r=Math.floor(a/W),s=Math.floor(b/W),x=a%W-b%W-Math.floor(r/2)+Math.floor(s/2);return Math.max(Math.abs(x),Math.abs(r-s),Math.abs(x+r-s))}
@@ -98,7 +101,12 @@ function play(src,a,fast=false){
  const fresh=vision[j].filter(p=>!s.seen.includes(p));
  if(fresh.length){s.seen=s.seen.concat(fresh);event('reveal');note('新发现 '+fresh.length+' 格')}
  if(!s.met&&vision[j].includes(s.minor)){s.met=true;event('meet');note('首次接触城邦')}
- if(s.huts.includes(j)){result=roll(s.seed,s.city>=0,s.h,s);if(!result){if(fast)return {s:null,result:null};throw Error("候选池为空，请检查实验条件")}s.h+=result.key;s.seed=result.seed;s.huts=s.huts.filter(p=>p!==j);note('村庄 · '+names[result.reward]+'  ['+result.x+'/'+result.n+' · '+result.y+'/'+result.m+']')}
+ if(s.huts.includes(j)){result=roll(s.seed,s.city>=0,s.h,s);if(!result){if(fast)return {s:null,result:null};throw Error("候选池为空，请检查实验条件")}s.h+=result.key;s.seed=result.seed;s.huts=s.huts.filter(p=>p!==j);
+ if(result.reward==='HEAL')s.hurt=false;
+ if(result.reward==='relic')s.relic=false; // sandbox's single-slot abstraction
+ if(result.reward==='GRANT_TRADER')s.trade=false; // single free route abstraction
+ if(['civic','tech','TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS','ONE_TECH'].includes(result.reward))note('科技/市政可用性需手动更新（简化模型）');
+ note('村庄 · '+names[result.reward]+'  ['+result.x+'/'+result.n+' · '+result.y+'/'+result.m+']')}
  }
  return {s,result}
 }
@@ -131,37 +139,126 @@ function mixed(input,offset=0){
 if(typeof module!=='undefined')module.exports={mixed,audit,settings,draw,roll,start,search,actions,play,dist,advance,names};
 
 
-function verify(data){
- let mode=false,run=false,rows=[],c,done='',events=[],shifts=[];
- for(let l of data.split(/\r?\n/)){
- if(!l.includes('VL|'))continue;
- let p=l.split('VL|')[1].trim().split('|'),[tag,a,b,d]=p;
- if(tag==='UI ready'){mode=a==='mixed1';run=false;rows=[];events=[];done='';c=null}
- if(!mode)continue;
- if(tag==='AUTO'&&a==='start'&&b==='mixed'){run=true;rows=[];events=[];shifts=[];c=null;done='';continue}
- if(!run)continue;
- if(tag==='AUTO'&&a!=='tick'){done=p.slice(1).join('|');run=false}
- if(tag==='CITY'||tag==='DETOUR')events.push(tag+rows.length);
- if(tag==='CITY'||tag==='DETOUR'){
- const [from,to]=p.slice(-2);let delta='无法确定';
- if([from,to].every(v=>/^-?\d+$/.test(v))){
- let state=Number(from)>>>0;
- for(let i=0;i<=256;i++){
- if(state===(Number(to)>>>0)){delta=i+' 步';break}
- state=(Math.imul(state,1103515245)+12345)>>>0
- }}
- shifts.push((tag==='CITY'?'建城':'战士移动')+'前后 RNG 状态间隔 · '+delta)
+const verify=(()=>{
+const conditions=['no_city','no_city','city','city','after_warrior','after_warrior'];
+const coordinates=[[6,8],[8,8],[6,12],[8,12],[6,4],[8,4]];
+const int=x=>/^\d+$/.test(x||'')&&Number.isSafeInteger(+x);
+const seed=x=>/^-?\d+$/.test(x||'')&&+x>=-2147483648&&+x<=4294967295;
+const normalized=x=>(+x)>>>0;
+function strict(log){
+ const positive=new Set((typeof module!=="undefined"?require("../test_area/reward_catalog.json").catalogs.gs:catalogs.gs).rows.filter(r=>r.weight>0).map(r=>r.id));
+ let active=false, mode=false, done=null, cases=[], changes=[], errors=[], c=null, setup=null;
+ let keys=new Set(), units=[], player=null;
+ const error=x=>errors.push(x);
+ function reset(){done=null;cases=[];changes=[];errors=[];c=null;setup=null;keys=new Set();units=[];player=null;}
+ for(const l of log.split(/\r?\n/)){
+  if(!l.includes('VL|'))continue;
+  const p=l.split('VL|')[1].trim().split('|'), [tag,a,b]=p;
+  if(tag==='UI ready'){reset();mode=a==='mixed1';active=false;continue}
+  if(!mode)continue;
+  if(tag==='AUTO'&&a==='start'&&b==='mixed'){reset();active=true;continue}
+  if(!active)continue;
+  if(tag==='SETUP'){
+   if(setup||cases.length||p.length!==4||!int(a)||!seed(b)||!int(p[3]))error('SETUP missing/malformed/late');
+   else{setup=p;player=a;}continue
+  }
+  if(tag==='CITY'||tag==='DETOUR'){
+   const expected=tag==='CITY'?2:4;
+   if(c||cases.length!==expected||p.length!==(tag==='CITY'?3:6)||!seed(p.at(-2))||!seed(p.at(-1))||
+      (tag==='DETOUR'&&!p.slice(1,4).every(int)))error('Invalid or out-of-order '+tag);
+   if(changes.includes(tag))error('Duplicate '+tag);
+   changes.push(tag);continue
+  }
+  if(tag==='CASE'){
+   if(c)error('Unpaired previous CASE');
+   const i=cases.length, xy=coordinates[i], key=p[9]||'', k=key.split('/');
+   if(!setup||p.length!==10||a!==String(i+1)||b!==conditions[i]||!xy||
+      +p[3]!==xy[0]||+p[4]!==xy[1]||+p[5]!== (i%2===0?1:2)||
+      !int(p[6])||!int(p[7])||+p[7]<+p[5]||!seed(p[8]))error('Invalid CASE '+a);
+   if(!xy||k.length!==6||k[0]!=='1'||k[1]!==player||!int(k[2])||+k[2]!==xy[0]+24*xy[1]||
+      !int(k[3])||!seed(k[4])||!seed(p[8])||normalized(k[4])!==normalized(p[8])||!k[5])error('CASE key does not bind to the initial state');
+   if(keys.has(key))error('Duplicate CASE key');keys.add(key);
+   if(i%2===0){if(units.includes(k[3]))error('Scout reused across pairs');units.push(k[3]);}
+   else if(k[3]!==units.at(-1))error('Different scout within pair');
+   if(i>=2&&!changes.includes('CITY'))error('Missing CITY before case '+a);
+   if(i>=4&&!changes.includes('DETOUR'))error('Missing DETOUR before case '+a);
+   c={key,step:a,mark:false,before:null,actual:null};cases.push(c);continue
+  }
+  if(tag==='MARK'){
+   if(!c||c.key!==a||b!=='D'||p.length!==3||c.mark||c.before)error('Invalid MARK');
+   else c.mark=true;continue
+  }
+  if(tag==='BEFORE'){
+   if(!c||c.key!==a||!c.mark||c.before||p.length!==3||!positive.has(b))error('Invalid or repeated BEFORE');
+   else c.before=b;continue
+  }
+  if(tag==='CHECK'){
+   if(!c||c.key!==a||!c.before||p.length!==5||b!==c.before||!positive.has(p[3])||p[4]!== (b===p[3]?'hit':'miss'))error('Invalid CHECK or hit/miss flag');
+   else c.actual=p[3];
+   c=null;continue
+  }
+  if(tag==='SKIP'&&c){error('Skipped CASE '+c.step);c=null;continue}
+  if(tag==='AUTO'&&a!=='tick'){done=p.slice(1);active=false;}
  }
- if(tag==='CASE'){c={key:p[9],step:a,type:b,xy:p[3]+','+p[4]};rows.push(c)}
- if(c&&c.key===a&&tag==='BEFORE')c.guess=b;
- if(c&&c.key===a&&tag==='CHECK'&&b&&b===c.guess&&d){c.actual=d;c=null}
- if(tag==='SKIP')c=null
- }
- if(!rows.length)return '没有找到最新 Mixed1 会话的拾取记录';
- let scored=rows.filter(r=>r.actual),hit=scored.filter(r=>r.guess===r.actual).length;
- let valid=done==='complete|6|'+hit&&scored.length===6&&rows.length===6&&events.join()==='CITY2,DETOUR4'&&new Set(rows.map(r=>r.xy)).size===6&&rows.every((r,i)=>r.step==i+1&&r.type===['no_city','city','after_warrior'][i>>1]);
- return [(valid?'完整实验':'不完整或条件不符')+' · 配对命中 '+hit+'/'+scored.length,...shifts,...rows.map(r=>r.step+' '+r.type+' '+(r.guess||'?')+' → '+(r.actual||'未配对'))].join('\n')
+ const scored=cases.filter(x=>x.before&&x.actual), hits=scored.filter(x=>x.before===x.actual).length;
+ if(!done||done.join('|')!=='complete|6|'+hits||cases.length!==6||scored.length!==6||changes.join(',')!=='CITY,DETOUR')error('Incomplete run or count mismatch');
+ return {accepted:errors.length===0,hits,scored:scored.length,errors,cases};
 }
+
+function benchAudit(data){
+ let run=null,runCount=0;
+ const positives=new Set((typeof module!=="undefined"?require("../test_area/reward_catalog.json").catalogs.gs:catalogs.gs).rows.filter(r=>r.weight>0).map(r=>r.id));
+ for(const l of data.split(/\r?\n/)){
+  if(!l.includes('VL|'))continue;
+  const p=l.split('VL|')[1].trim().split('|'),tag=p[0];
+  if(tag==='BENCH_START'){runCount++;run={target:Number(p[1]),before:new Map(),rows:new Map(),errors:[],done:null};continue}
+  if(!run)continue;
+  if(tag==='BENCH_BEFORE'){
+   const k=Number(p[1]);
+   if(run.done||p.length!==8||!int(p[1])||!int(p[2])||!seed(p[3])||!p.slice(4,7).every(int)||!positives.has(p[7])||run.before.has(k))run.errors.push('无效或重复BENCH_BEFORE '+k);
+   else run.before.set(k,p);
+  }
+  if(tag==='BENCH'){
+   const k=Number(p[1]);
+   if(run.done||p.length!==9||!int(p[1])||!int(p[2])||!seed(p[3])||!positives.has(p[5])||!positives.has(p[7])||p[8]!== (p[5]===p[7]?'hit':'miss')||run.rows.has(k)||k!==run.rows.size+1)run.errors.push('无效或重复BENCH '+k);
+   else{
+    const b=run.before.get(k);
+    if(b&&(b[2]!==p[2]||normalized(b[3])!==normalized(p[3])||b[7]!==p[5]))run.errors.push('预先记录与实际配对不一致 '+k);
+    run.rows.set(k,{p,pre:!!b});
+   }
+  }
+  if(tag==='BENCH_DONE'){if(run.done)run.errors.push('重复BENCH_DONE');run.done=p}
+ }
+ if(!run)return null;
+ const rows=[...run.rows.values()],hits=rows.filter(x=>x.p[5]===x.p[7]).length,pre=rows.filter(x=>x.pre).length;
+ const complete=!!run.done&&run.target===100&&run.done[1]==='complete'&&Number(run.done[2])===run.target&&rows.length===run.target&&Number(run.done[3])===hits&&Number(run.done[4])===rows.length-hits;
+ const uniqueSeeds=new Set(rows.map(x=>normalized(x.p[3]))).size;
+ if(run.before.size!==0&&run.before.size!==rows.length)run.errors.push('预先记录数量与结果不符');
+ return {runs:runCount,rows:rows.length,hits,pre,uniqueSeeds,complete:complete&&!run.errors.length,fullyPaired:complete&&!run.errors.length&&pre===rows.length,errors:run.errors};
+}
+function verify(data){
+ const result=strict(data);
+ const bench=benchAudit(data);
+ const benchLine=bench?('\nBench100：'+bench.hits+'/'+bench.rows+'；'+(bench.complete?'受控批次完成':'未完成或无效')+'；预先独立记录 '+bench.pre+'/'+bench.rows+'；'+(bench.fullyPaired?'新格式配对通过':'旧格式/缺失预先记录，不能当作严格配对证明')+(bench.errors.length?'；'+bench.errors.join('；'):'') ):'';
+ if(!result.cases.length)return '没有找到最新 Mixed1 会话的拾取记录'+benchLine;
+ const shifts=[];
+ for(const l of data.split(/\r?\n/)){
+  if(!l.includes('VL|'))continue;
+  const p=l.split('VL|')[1].trim().split('|');
+  if(p[0]==='AUTO'&&p[1]==='start'&&p[2]==='mixed')shifts.length=0;
+  if(p[0]!=='CITY'&&p[0]!=='DETOUR')continue;
+  const [a,b]=p.slice(-2);
+  let delta='无法确定';
+  if(seed(a)&&seed(b)){let n=normalized(a);for(let k=0;k<=256;k++){
+   if(n===normalized(b)){delta=k+' 步';break}n=(Math.imul(n,1103515245)+12345)>>>0;
+  }}
+  shifts.push((p[0]==='CITY'?'建城':'战士移动')+'前后 RNG 状态间隔 · '+delta);
+ }
+ return [(result.accepted?'完整实验':'不完整或条件不符')+' · 配对命中 '+result.hits+'/'+result.scored,
+  ...result.errors,...shifts,...result.cases.map(r=>r.step+' '+(r.before||'?')+' → '+(r.actual||'未配对'))].join('\n')+benchLine;
+}
+verify.strict=strict;verify.benchAudit=benchAudit;return verify;
+})();
 if(typeof module!=='undefined')module.exports=verify;
 
 'use strict';
@@ -247,7 +344,7 @@ const archive={"sync":652,"invalid":0,"pairs":6,"events":[],"rewards":[{"turn":1
 const $=id=>document.getElementById(id);
 let s=start(),actor=0,stack=[],snap=null;
 const coords=i=>[35+62*(i%W)+31*(Math.floor(i/W)%2),37+54*Math.floor(i/W)];
-const flags={hurt:'拾取者受伤',trade:'空闲商路',relic:'遗物槽',resource:'资源资格',techOK:'可用科技',civicOK:'可用市政'};
+const flags={hurt:'拾取者受伤',trade:'空闲商路',relic:'遗物槽',resource:'资源资格',techOK:'可用科技鼓舞',freeTech:'可用完整科技',civicOK:'可用市政',canXP:'可获经验'};
 for(const [k,title] of Object.entries(flags)){
  const label=document.createElement('label'),input=document.createElement('input');
  input.type='checkbox';input.id='flag_'+k;input.onchange=()=>change({...s,[k]:input.checked});

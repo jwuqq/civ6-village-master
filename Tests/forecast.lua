@@ -118,7 +118,12 @@ GameInfo.Units=nil
 
 -- Test chainHut: first hut advances seed and halves drawn group weight.
 local r1,r2=F.chainHut(stFull,stFull,1098262189)
-assert(r1 and r2 and r2.n==2800) -- 3200 - 400 (first group halved from 800 to 400)
+assert(r1 and not r2, "Reusing the same picker state must require refresh")
+assert(F.chainEligibilityKnown("GOODYHUT_SMALL_GOLD",false))
+assert(not F.chainEligibilityKnown("GOODYHUT_ONE_RELIC",false))
+assert(not F.chainEligibilityKnown("GOODYHUT_ONE_TECH_BOOST",false))
+assert(not F.chainEligibilityKnown("GOODYHUT_SMALL_GOLD",true))
+assert(Controls.Status.text:find("历史",1,true), "Unknown history must be visible")
 -- Test scanOffsets finds distinct rewards within 16 steps.
 local baseScan,uniq=F.scanOffsets(pFull,1098262189,16,false)
 assert(baseScan and #uniq>=2)
@@ -194,16 +199,16 @@ tick(1)
 pin.Ask.click()
 assert(Controls.Title.text:find("行动力不足",1,true) and Controls.Direct.text:find("少量金币",1,true), "Zero-MP unit 1 ring away must still show prediction! got: "..tostring(Controls.Title.text).." | "..tostring(Controls.Direct.text))
 assert(Controls.TurnSummary.text:find("行动力不足",1,true), "TurnSummary should note low MP")
-assert(Controls.Alt.text:find("确定方案",1,true))
+assert(Controls.Alt.text:find("当前方案",1,true))
 Players[0].GetUnits=origUnitsGetter
 tick(1)
 pin.Ask.click()
-assert(Controls.TurnSummary.text:find("1/2 确定可得",1,true), "Page 1 should show guaranteed summary")
+assert(Controls.TurnSummary.text:find("1/2 当前预测",1,true), "Page 1 should show guaranteed summary")
 -- Test right-flipping to Page 2 (Possible via Unit Movement) and back to Page 1!
 Controls.PageBtn.click()
-assert(Controls.TurnSummary.text:find("2/2 移动可能",1,true) and Controls.LblPageBtn.text:find("确定可得",1,true), "Page 2 flip failed")
+assert(Controls.TurnSummary.text:find("2/2 移动可能",1,true) and Controls.LblPageBtn.text:find("当前预测",1,true), "Page 2 flip failed")
 Controls.PageBtn.click()
-assert(Controls.TurnSummary.text:find("1/2 确定可得",1,true) and Controls.LblPageBtn.text:find("移动可能",1,true), "Page 1 flip back failed")
+assert(Controls.TurnSummary.text:find("1/2 当前预测",1,true) and Controls.LblPageBtn.text:find("移动可能",1,true), "Page 1 flip back failed")
 
 DB={MakeHash=function(x) return x end}
 UnitManager.GetUnit=function() return obj(3) end

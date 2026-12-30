@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e23;color:#e1e9e3;font:14px/1.55 "Microsoft YaHei",sans-serif}main{max-width:1240px;margin:auto;padding:24px}header,.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}strong{font-size:23px}em,small{color:#99b8b6;font-style:normal}em{letter-spacing:2px;font-size:11px}h3{margin:0 0 10px;font-size:16px}button,input,select{font:inherit;border:1px solid #446068;border-radius:7px;color:inherit;background:#233c43;padding:7px 11px;cursor:pointer}button:hover,.on{background:#385b5a;border-color:#92d5bd}button:disabled{opacity:.4;cursor:default}.hot{background:#f1c578;color:#19292c;font-weight:bold}.hot:hover{background:#ffdc99}section{background:#192d33;border:1px solid #32494e;border-radius:14px;padding:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:16px}svg{width:100%;display:block;background:#12272e;border-radius:9px;margin:12px 0}g.cell{cursor:pointer}g.cell:hover polygon{stroke:white;stroke-width:3}text{text-anchor:middle;pointer-events:none;font-weight:bold}b{color:#f0c984}p{margin:6px 0;color:#afc5c3}input{width:126px}input[type=number].n{width:60px;padding:4px}label{display:flex;gap:6px;align-items:center}#routes button{display:block;width:100%;margin-top:6px;text-align:left}#events{max-height:155px;overflow:auto}summary{cursor:pointer;color:#efd29c}.split{justify-content:space-between}#msg{min-height:23px;color:#ffda90}a{color:#80cbbc}@media(max-width:890px){.grid{display:block}main{padding:10px}}
 #criteria label{display:flex;align-items:center;gap:5px}#criteria input{width:auto;accent-color:#8fd3ae}#pool table{width:100%;font-size:12px;border-collapse:collapse}#pool td{padding:5px 3px;border-bottom:1px solid #30454a}#pool td:last-child{text-align:right}#pool summary{cursor:pointer;color:#f4ca81}#pool .ok{color:#93dfbc}#pool .off{color:#a7b9bc}#pool select{max-width:100%}#at{width:76px}</style>
-<main><header><div><em>VILLAGELAB　 /　 SANDBOX　03</em><br><strong>河谷试验场</strong>　<small>离线模拟 · 三套规则集</small></div><div class="row"><button id="undo">撤销</button><button id="save">保存快照</button><button id="load">恢复快照</button><button id="reset">重置</button></div></header>
+<main><header><div><em>VILLAGELAB　 /　 SANDBOX　04</em><br><strong>河谷试验场</strong>　<small>离线模拟 · 三套规则集 · 非实机预测</small></div><div class="row"><button id="undo">撤销</button><button id="save">保存快照</button><button id="load">恢复快照</button><button id="reset">重置</button></div></header>
 <div class="grid"><div><section><div class="row split"><div class="row" id="actors"></div><button id="turn">下一回合 →</button></div>
 <svg viewBox="-3 -2 744 465" id="map"></svg>
 <div class="row split"><small>金色菱形为村庄 · 亮边为可达格 · 林地与丘陵消耗 2 点</small><label><input type="checkbox" style="width:auto" id="fog" checked>迷雾</label></div>
@@ -23,14 +23,14 @@
 <section><h3>分支寻路</h3><div class="row"><select id="target"></select><button id="go" class="hot">搜索路径</button></div><p id="stats"></p><div id="routes"></div><small>枚举本回合最多 4 步，允许不同单位配合。点击结果执行，可撤销。</small></section>
 <section><h3>实验条件</h3><div class="row"><input id="seed" type="number" value="1098262189"><button id="new">按种子开局</button></div>
 <p>每次事件额外消耗的随机数</p><div class="row" id="params"></div><p><small>揭雾按每次移动计一次。修改参数只影响未来操作。额外消耗为实验假设。</small></p><button id="demo">演示假设 · 每次移动消耗 1 次</button></section>
-<section><h3>Mixed1 对照实验</h3><p>从当前种子与回合另开平原测试图，清空历史，保留规则和资格。前两村无城，建城后再取两村，第 4 村前换回合，战士移动后取最后两村。</p><button id="mix">比较战士移动消耗 0 次与 1 次</button><div id="mixout"></div><small>其他事件额外消耗设为零。两列均为模拟，未计入实机命中率。</small></section>
+<section><h3>Mixed1 对照实验</h3><p>从当前种子与回合另开平原测试图，清空历史，保留规则和资格。前两村无城，建城后再取两村，第 4 村前换回合，战士移动后取最后两村。</p><button id="mix">比较战士移动消耗 0 次与 1 次</button><div id="mixout"></div><small>其他事件额外消耗设为零。两列均为模拟，未计入实机命中率。遗物与商路简化为单一空槽，治疗清除模拟伤势；科技/市政可用性需手动更新。</small></section>
 <section><h3>历史回放　<span id="baseline"></span></h3><p id="base"></p><small>罗马 · 无城 · 既有六次拾取记录。仅用于回归测试。</small></section></div></div></main>
 <script>
 //ENGINE
 const $=id=>document.getElementById(id);
 let s=start(),actor=0,stack=[],snap=null;
 const coords=i=>[35+62*(i%W)+31*(Math.floor(i/W)%2),37+54*Math.floor(i/W)];
-const flags={hurt:'拾取者受伤',trade:'空闲商路',relic:'遗物槽',resource:'资源资格',techOK:'可用科技',civicOK:'可用市政'};
+const flags={hurt:'拾取者受伤',trade:'空闲商路',relic:'遗物槽',resource:'资源资格',techOK:'可用科技鼓舞',freeTech:'可用完整科技',civicOK:'可用市政',canXP:'可获经验'};
 for(const [k,title] of Object.entries(flags)){
  const label=document.createElement('label'),input=document.createElement('input');
  input.type='checkbox';input.id='flag_'+k;input.onchange=()=>change({...s,[k]:input.checked});

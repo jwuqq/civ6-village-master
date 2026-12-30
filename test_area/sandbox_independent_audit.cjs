@@ -69,7 +69,7 @@ function strict(log){
  return {accepted:errors.length===0,hits,scored:scored.length,errors};
 }
 function fixture(){
- const rows=['VL|UI ready|mixed1','VL|AUTO|start|mixed','VL|SETUP|0|GAMESPEED_STANDARD|0'];
+ const rows=['VL|UI ready|mixed1','VL|AUTO|start|mixed','VL|SETUP|0|123|0'];
  for(let i=0;i<6;i++){
   if(i===2)rows.push('VL|CITY|1|1103527590');
   if(i===4)rows.push('VL|DETOUR|10|3|4|2|2207042835');
@@ -88,12 +88,12 @@ function runAudit(){
  const wrongFlag=good.replace('|hit','|miss');
  const missingMark=good.split('\n').filter(l=>!l.startsWith('VL|MARK|')).join('\n');
  for(const [name,log] of [['duplicate_key',bad],['malformed_city',malformed],['wrong_hit_flag',wrongFlag],['missing_mark',missingMark]]){
-  assert(legacy(log).startsWith('完整实验'));assert.equal(strict(log).accepted,false);
+  assert(!legacy(log).startsWith('完整实验'));assert.equal(strict(log).accepted,false);
   console.log(name,JSON.stringify({legacy:legacy(log).split('\n')[0],strict:strict(log)}));
  }
  const state=e.start(),simTurns=e.mixed(state).map(r=>r.turn);
  assert.deepEqual(simTurns,[1,1,1,2,2,2]);console.log('scenario_turns',simTurns,'actual mod fixed turn: 1');
- const configured={...state,rules:'gs',turn:100,city:49,hurt:false,trade:true,resource:true,relic:false,techOK:false,civicOK:false,contact:true};
+ const configured={...state,rules:'gs',turn:100,city:49,hurt:false,trade:true,resource:true,relic:false,techOK:false,freeTech:false,civicOK:false,contact:true};
  const js=e.audit(configured).filter(r=>!r.why.length).map(r=>r.id);
  const yes=x=>['true','1'].includes(String(x).toLowerCase());
  // Direct transcription of VLForecast.pool filters with speed present and at least one minor.
@@ -102,9 +102,9 @@ function runAudit(){
  console.log('candidate_divergence',JSON.stringify({jsCount:js.length,luaCount:lua.length,onlySandbox:js.filter(x=>!lua.includes(x)),onlyLua:lua.filter(x=>!js.includes(x))}));
  assert.notDeepEqual(js,lua);
  const h={...e.start(1),turn:100,hurt:true};const heal=e.play(h,[0,38]);
- assert.equal(heal.result.reward,'HEAL');assert.equal(heal.s.hurt,true);
- console.log('effect_not_modeled',JSON.stringify({reward:heal.result.reward,before:h.hurt,after:heal.s.hurt}));
- console.log('Independent audit: reproduced limitations; strict parser rejects four malformed fixtures. No real game sample was generated.');
+ assert.equal(heal.result.reward,'HEAL');assert.equal(heal.s.hurt,false);
+ console.log('healing_state_fixed',JSON.stringify({reward:heal.result.reward,before:h.hurt,after:heal.s.hurt}));
+ console.log('Independent regression: both parsers reject malformed fixtures; healing now updates state. Candidate divergence comparison is historical, not current Lua.');
 }
 if(require.main===module){
  if(process.argv[2]){const r=strict(fs.readFileSync(process.argv[2],'utf8'));console.log(JSON.stringify(r,null,2));process.exitCode=r.accepted?0:2;}

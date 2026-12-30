@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 *.bak
 backup_pre_planner/
+ANTIGRAVITY_HANDOFF.md
 Mixed1-status.log
 snapshot/AutoSave_*.Civ6Save
 snapshot/saved_001.Civ6Save

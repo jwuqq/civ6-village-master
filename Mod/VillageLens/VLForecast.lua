@@ -668,10 +668,22 @@ function VLForecast.candidateRewards(st,opts)
   return list
 end
 
+-- A chained forecast is only modelled when the previous reward does not alter
+-- the later picker's eligibility or the global candidate pool. Never invent the
+-- exact remaining relic slots or boost lists after a reward.
+local neutralChainRewards={
+  GOODYHUT_SMALL_GOLD=true,GOODYHUT_MEDIUM_GOLD=true,GOODYHUT_LARGE_GOLD=true,
+  GOODYHUT_SMALL_FAITH=true,GOODYHUT_MEDIUM_FAITH=true,GOODYHUT_LARGE_FAITH=true,
+  GOODYHUT_GRANT_EXPERIENCE=true,GOODYHUT_HEAL=true
+}
+function VLForecast.chainEligibilityKnown(reward,secretSocieties)
+  return not secretSocieties and neutralChainRewards[reward]==true
+end
 function VLForecast.chainHut(stateFirst,stateSecond,seed,player)
   local p1=VLForecast.poolForState(stateFirst)
   local r1=VLForecast.rollDetailed(p1,seed,stateFirst.secretSocieties,player,stateFirst.speed)
   if not r1 then return nil end
+  if not VLForecast.chainEligibilityKnown(r1.id,stateFirst.secretSocieties) or stateFirst==stateSecond then return r1,nil,"refresh_required" end
   local h2=copyHistory(stateSecond.history)
   h2[r1.group]=(h2[r1.group] or 0)+1
   local s2={}
@@ -684,7 +696,9 @@ end
 
 function VLForecast.chainTwoHuts(stateH1,stateH2,stateTarget,seed,player)
   local r1,r2=VLForecast.chainHut(stateH1,stateH2,seed,player)
-  if not r1 or not r2 then return nil end
+  if not r1 then return nil end
+  if not r2 then return r1,nil,nil,"refresh_required" end
+  if not VLForecast.chainEligibilityKnown(r2.id,stateH2.secretSocieties) or stateH2==stateTarget or stateH1==stateTarget then return r1,r2,nil,"refresh_required" end
   local h3=copyHistory(stateTarget.history)
   h3[r1.group]=(h3[r1.group] or 0)+1
   h3[r2.group]=(h3[r2.group] or 0)+1

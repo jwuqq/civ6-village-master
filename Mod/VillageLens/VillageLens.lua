@@ -130,6 +130,18 @@ local function currentHistory(id)
   return out
 end
 
+local function historyCoverage()
+  local ok,t=pcall(function()
+    return ExposedMembers and ExposedMembers.VLHistoryFirstTurn and ExposedMembers.VLHistoryFirstTurn()
+  end)
+  if ok and type(t)=="number" and t<=1 then
+    return "首回合起记录（此前采集未知）"
+  elseif ok and type(t)=="number" then
+    return "历史不完整：第"..t.."回合起记录"
+  end
+  return "历史覆盖未证实"
+end
+
 local function hasRules()
   return GameInfo and GameInfo.GoodyHuts and GameInfo.GoodyHutSubTypes
 end
@@ -188,10 +200,10 @@ local function selectRow()
   -- Update page flip button & Card 1 header/icon for current page.
   pcall(function()
     if Controls.LblPageBtn then
-      Controls.LblPageBtn:SetText(page==1 and "移动可能 ▶" or "◀ 确定可得")
+      Controls.LblPageBtn:SetText(page==1 and "移动可能 ▶" or "◀ 当前预测")
     end
     if Controls.LblNext then
-      Controls.LblNext:SetText(page==1 and "下一个确定方案" or "下一个可能奖励")
+      Controls.LblNext:SetText(page==1 and "下一个当前方案" or "下一个可能奖励")
     end
   end)
   local r=rows[at]
@@ -213,13 +225,13 @@ local function selectRow()
   end
 
   if not r then
-    Controls.Alt:SetText(page==1 and "本回合暂无其他确定方案" or "本回合暂无其他移动可能")
+    Controls.Alt:SetText(page==1 and "本回合暂无其他当前方案" or "本回合暂无其他已建模可能")
     Controls.Step:SetText("当前无可配合改结果的单位动作")
     Controls.Hint:SetText("可直接进村，或等下一回合刷新随机数")
     return
   end
   if r.step1 then
-    local prefix=page==1 and "确定方案 " or "可能奖励 "
+    local prefix=page==1 and "当前方案 " or "可能奖励 "
     local badge=r.rewardLabel and ("可得「"..r.rewardLabel.."」") or ""
     local kindTag=r.tag and ("【"..r.tag.."】") or ""
     Controls.Alt:SetText(prefix..at.."/"..#rows.." · "..badge..kindTag)
@@ -335,7 +347,7 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
   local enterDir=unitMoveText(who,target)
   local enterSuffix=meta.reachable and "" or (meta.dist==1 and "（行动力不足，下回合进村）" or ("（距"..meta.dist.."格）"))
 
-  -- Collect discrete 100%-certain pre-actions by non-picker units (capped at 7 actions).
+  -- Candidate pre-actions; only direct/swap live-state forecasts go on page 1.
   local actions={}
   local seenAct={}
   if not st.hasCity and settler then
@@ -380,17 +392,17 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
     if rWho then
       if cur.depth==0 then
         addPlan(certainByReward,rWho.id,{
-          tag="★ 直接命中",shortTag="直踩",
-          step1="★ 无需其他单位变动，直接进村即得「"..rWho.detail.."」",
+          tag="当前状态预测",shortTag="直踩",
+          step1="按当前状态预测，若途中无额外事件可得「"..rWho.detail.."」",
           step2="让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix,
           p=target,code="DIRECT@"..rWho.id,res=rWho,depth=0
         })
       else
         local comboShort=table.concat(cur.shorts,"+")
-        addPlan(certainByReward,rWho.id,{
-          tag="100%确定 · "..comboShort,shortTag=comboShort,
+        addPlan(fogByReward,rWho.id,{
+          tag="条件推演 · "..comboShort,shortTag=comboShort,
           step1="1. "..table.concat(cur.steps," → "),
-          step2="2. 再让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix.." → 得「"..rWho.detail.."」",
+          step2="2. 执行前置动作后刷新；若预测仍一致，再让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix.." → 得「"..rWho.detail.."」",
           p=cur.firstPlot or target,code="COMBO@"..table.concat(cur.codes,"_"),res=rWho,depth=cur.depth
         })
       end
@@ -406,12 +418,12 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
           local r2=VLForecast.rollDetailed(VLForecast.poolForState(st2),cur.seed,st2.secretSocieties,player,st2.speed)
           if r2 and (not rWho or r2.id~=rWho.id) then
             local sTag=cur.depth==0 and ("换"..shortName(u2)) or (table.concat(cur.shorts,"+").."+换"..shortName(u2))
-            addPlan(certainByReward,r2.id,{
-              tag="100%确定 · "..sTag,shortTag=sTag,
+            addPlan(cur.depth==0 and certainByReward or fogByReward,r2.id,{
+              tag="条件推演 · "..sTag,shortTag=sTag,
               step1=cur.depth==0 and ("1. 改派 "..name(u2).."（"..(st2.hurt and "受伤" or "满血").."）"..unitMoveText(u2,target).."进村 "..xy(target))
                 or ("1. "..table.concat(cur.steps," → ")),
               step2=cur.depth==0 and ("2. 无需改随机数 → 得「"..r2.detail.."」")
-                or ("2. 改派 "..name(u2).." "..unitMoveText(u2,target).." 进村 → 得「"..r2.detail.."」"),
+                or ("2. 前置动作后刷新，再改派 "..name(u2).." "..unitMoveText(u2,target).." 进村 → 得「"..r2.detail.."」"),
               p=cur.firstPlot or Map.GetPlot(u2:GetX(),u2:GetY()),
               code="SWAP@"..uid2.."@"..table.concat(cur.codes,"_"),res=r2,depth=cur.depth+1
             })
@@ -432,7 +444,8 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
           elseif act.kind=="hut" then
             local hSt=cloneState(act.st,{hasCity=cur.st.hasCity,hasRelicSlot=cur.st.hasRelicSlot,history=cur.st.history})
             local r1=VLForecast.rollDetailed(VLForecast.poolForState(hSt),cur.seed,hSt.secretSocieties,player,hSt.speed)
-            if not r1 then okAct=false
+            if not r1 or not VLForecast.chainEligibilityKnown(r1.id,hSt.secretSocieties) then
+              okAct=false -- state-changing reward: refresh after this action instead of guessing the next pool
             else
               nSeed=r1.afterSeed
               nSt=cloneState(cur.st,nil,r1.group)
@@ -508,7 +521,7 @@ end
     if not directRes then return out end
     local added={}
     for _,rid in ipairs(allCand) do
-      if rid~=directRes.id and fogByReward[rid] then
+      if rid~=directRes.id and fogByReward[rid] and not certainByReward[rid] then
         local p0=fogByReward[rid][1]
         p0.rewardLabel=p0.res.detail
         p0.tag="可能 · "..p0.shortTag
@@ -550,7 +563,7 @@ end
     return out
   end
 
-  -- Collect Page 1 (ONLY 100%-certain executable plans this turn!).
+  -- Page 1: direct and alternative reachable units at the current state.
   local function buildExecutableList(player,id,s,st,directRes,book,allTrials,certainByReward,fogByReward,allCand)
     local out={}
     if not directRes then
@@ -597,24 +610,24 @@ end
       end
       return out
     end
-    -- 1. ONLY 100%-certain executable combinations (never promise uncertain empty-fog moves!).
+    -- Current-state alternatives; multi-action scenarios are on page 2.
     local added={}
     for _,rid in ipairs(allCand) do
       if rid~=directRes.id and certainByReward[rid] then
         local p0=certainByReward[rid][1]
         p0.rewardLabel=p0.res.detail
-        p0.tag="100%确定 · "..p0.shortTag
+        p0.tag="条件推演 · "..p0.shortTag
         out[#out+1]=p0
         added[rid]=true
       end
     end
-    -- 2. Always include the direct pickup plan (at front if no guaranteed alternatives exist, otherwise last).
+    -- Always include the direct pickup plan.
     if certainByReward[directRes.id] then
       local pDir=certainByReward[directRes.id][1]
       pDir.rewardLabel=pDir.res.detail
       pDir.tag="直接进村"
       if #out==0 then
-        pDir.step2="让 "..name(who).." "..unitMoveText(who,target).." 进村 "..xy(target).."（本回合无其他确定改命动作；空雾/纯走位不改随机数，想换奖励请下回合或战斗/首遇城邦后刷新）"
+        pDir.step2="让 "..name(who).." "..unitMoveText(who,target).." 进村 "..xy(target).."（本回合无其他已建模方案；空雾/纯走位不改随机数，想换奖励请下回合或战斗/首遇城邦后刷新）"
         out[1]=pDir
       else
         out[#out+1]=pDir
@@ -728,9 +741,9 @@ local function show(prefer,keep,keepWant)
     Controls.Title:SetText("村庄 "..xy(target).."  |  6环内暂无己方单位")
   end
   Controls.Status:SetText("RNG "..tostring(s or "不可用").."  偏移 "..tostring(delta or "-"))
-  if Controls.TurnSummary then Controls.TurnSummary:SetText("本回合确定可得：暂无数据") end
+  if Controls.TurnSummary then Controls.TurnSummary:SetText("本回合当前预测：暂无数据") end
   if Controls.FogSummary then Controls.FogSummary:SetText("本回合揭雾可博：暂无数据") end
-  Controls.Hint:SetText("提示：可见平地移动消耗 0 RNG；换单位/踩他村/建城/战斗/揭雾可改结果")
+  Controls.Hint:SetText("提示：历史与途中事件影响奖励；组合动作后重新刷新预测")
   Controls.Forecast:SetText("暂无可用推算")
   if not who then
     Controls.Direct:SetText("6 环以内未检测到己方单位")
@@ -763,7 +776,7 @@ local function show(prefer,keep,keepWant)
     end)
     if ok and res then
       directRes=res
-      lastPreview[idx]={turn=Game.GetCurrentGameTurn(),seed=s,reward=res.id,detail=res.detail}
+      lastPreview[idx]={turn=Game.GetCurrentGameTurn(),seed=s,reward=res.id,detail=res.detail,unit=who:GetID()}
     elseif not ok then
       print("VL|forecast_error|"..tostring(res))
     end
@@ -782,7 +795,7 @@ local function show(prefer,keep,keepWant)
   if directRes then
     local extraNote=book.D and (" · 同档 "..book.D) or ""
     Controls.Direct:SetText("直接进村 → "..directRes.detail..extraNote)
-    Controls.Status:SetText("RNG "..tostring(s).." (偏"..tostring(delta or "-")..") | "..VLForecast.stateSummary(st))
+    Controls.Status:SetText("RNG "..tostring(s).." (偏"..tostring(delta or "-")..") | "..VLForecast.stateSummary(st).." | "..historyCoverage())
     setCard1Icon(directRes)
 
     local meleeTargets,rangedTargets=scanCombatOptions(player,id,who:GetID())
@@ -801,9 +814,9 @@ local function show(prefer,keep,keepWant)
           addedSum[rid]=true
         end
       end
-      page1Summary="【1/2 确定可得 · "..#summaryParts.."种】"..table.concat(summaryParts," | ")
+      page1Summary="【1/2 当前预测 · "..#summaryParts.."种】"..table.concat(summaryParts," | ")
     else
-      page1Summary="【1/2 确定】当前单位行动力不足或未到达，仅作参考"
+      page1Summary="【1/2 当前预测】当前单位行动力不足或未到达，仅作参考"
     end
     wantList=allCand
     wantId=allCand[1]
@@ -933,7 +946,9 @@ local function verify(player,unit,group,sub)
       local pv=pIdx and lastPreview[pIdx]
       if pv and pv.turn==Game.GetCurrentGameTurn() then
         lastPreview[pIdx]=nil
-        print(table.concat({"VL","PASSIVE_CHECK",tostring(pv.turn),tostring(pv.seed),pv.reward,actual,actual==pv.reward and "hit" or "miss"},"|"))
+        -- A tooltip preview is not a committed before-action observation.
+        -- Preserve it separately; never treat it as a scored pair.
+        print(table.concat({"VL","PASSIVE_UNPAIRED",tostring(pv.turn),tostring(pv.seed),tostring(seed() or "NA"),tostring(pv.unit or "NA"),tostring(unit),pv.reward,actual},"|"))
       end
     end
     return
@@ -1206,8 +1221,8 @@ local function pin(p,player,id,s,selectedId)
       labelText=res.short
       icons=res.icons
       badge=res.badge or ""
-      tipText="直接进村 → "..res.detail.."（"..name(u).." "..unitMoveText(u,p).."）[NEWLINE]点击查看本回合单位组合可得奖励"
-      lastPreview[p:GetIndex()]={turn=Game.GetCurrentGameTurn(),seed=s,reward=res.id,detail=res.detail}
+      tipText="当前预测 → "..res.detail.."（"..name(u).." "..unitMoveText(u,p).."）[NEWLINE]"..historyCoverage().."；途中事件可能改变结果"
+      lastPreview[p:GetIndex()]={turn=Game.GetCurrentGameTurn(),seed=s,reward=res.id,detail=res.detail,unit=u:GetID()}
     end
   end
   applyPinIcon(inst,icons,badge,labelText)
@@ -1271,7 +1286,7 @@ for _,e in ipairs({"UnitMoveComplete","UnitSelectionChanged","CityAddedToMap","D
 end
 pcall(function()
   Controls.LblPageBtn:SetText("移动可能 ▶")
-  Controls.LblNext:SetText("下一个确定方案")
+  Controls.LblNext:SetText("下一个当前方案")
   Controls.LblLocate:SetText("定位第一步")
   Controls.LblSwitch:SetText("切换拾取者")
   Controls.LblClose:SetText("关闭")
@@ -1379,6 +1394,7 @@ local function advanceBench(dt)
       detail=pred.detail,
       stateStr=VLForecast.stateSummary(st).." xp:"..(st.canXP and "1" or "0").." n="..pred.n.." x="..pred.x.." m="..pred.m.." y="..pred.y
     }
+    print(table.concat({"VL","BENCH_BEFORE",tostring(nextStep),tostring(curTurn),tostring(sNow),tostring(id),tostring(bench.scout),tostring(destPlot:GetIndex()),pred.id},"|"))
     local params={[UnitOperationTypes.PARAM_X]=bench.destX,[UnitOperationTypes.PARAM_Y]=bench.destY,
                   [UnitOperationTypes.PARAM_MODIFIERS]=UnitOperationMoveModifiers.NONE}
     bench.phase="moving"

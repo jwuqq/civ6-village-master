@@ -8,7 +8,7 @@ const catalogs=require('../test_area/reward_catalog.json').catalogs;
 const codes={CULTURE:'C',GOLD:'G',FAITH:'F',MILITARY:'M',SCIENCE:'S',SURVIVORS:'P',DIPLOMACY:'D'};
 const alias={ONE_RELIC:'relic',ONE_CIVIC_BOOST:'civic',SMALL_GOLD:'gold',GRANT_SCOUT:'scout',GRANT_EXPERIENCE:'xp',ONE_TECH_BOOST:'tech',ADD_POP:'population',GRANT_BUILDER:'builder'};
 Object.assign(names,{gold:'小额金币',TWO_CIVIC_BOOSTS:'两项市政鼓舞',LARGE_GOLD:'大额金币',MEDIUM_GOLD:'中额金币',LARGE_FAITH:'大量信仰',MEDIUM_FAITH:'中量信仰',SMALL_FAITH:'少量信仰',GRANT_UPGRADE:'单位升级',HEAL:'治疗',ONE_TECH:'完整科技',TWO_TECH_BOOSTS:'两项尤里卡',GRANT_TRADER:'商人',GRANT_SETTLER:'开拓者',GOVERNOR_TITLE:'总督头衔',ENVOY:'使者',FAVOR:'外交支持',RESOURCES:'战略资源'});
-const settings={rules:'gs',speed:100,hurt:false,trade:false,relic:true,resource:false,techOK:true,civicOK:true,contact:null};
+const settings={rules:'gs',speed:100,hurt:false,trade:false,relic:true,resource:false,techOK:true,freeTech:true,civicOK:true,canXP:true,contact:null};
 function audit(s){
  const c=catalogs[s.rules];
  return c.rows.map(r=>{
@@ -23,9 +23,11 @@ function audit(s){
   need(yes(r.Relic),s.relic,'遗物槽');
   need(yes(r.Trader),s.trade,'商路容量');
   need(+r.Heal>0,s.hurt,'伤势');
+  need(yes(r.Experience),s.canXP!==false,'可获经验');
   need(yes(r.xp2.CityState),s.contact??s.met,'城邦接触');
   need(yes(r.xp2.StrategicResources),s.resource,'资源资格');
-  need(['technology','tech_boost'].includes(r.label),s.techOK,'可用科技');
+  need(r.label==='technology',s.freeTech??s.techOK,'可用完整科技');
+  need(r.label==='tech_boost',s.techOK,'可用科技鼓舞');
   need(r.label==='civic_boost',s.civicOK,'可用市政');
   return {id:r.id,group:r.GoodyHut,reward,weight:r.weight,why};
  });
@@ -34,13 +36,13 @@ function roll(seed,city,h='',s={...settings,turn:1,city:city?0:-1,met:false}){
  const rows=audit(s),pool=[];
  for(const [group,g] of Object.entries(catalogs[s.rules].groups)){
   const k=codes[group.slice(9)],v=rows.filter(r=>r.group===group&&!r.why.length).map(r=>[r,r.weight]);
-  const w=Math.floor(+g.Weight*8/2**(h.split(k).length-1));
+  const w=g.Weight>0&&v.length?Math.max(1,Math.floor(+g.Weight*8/2**(h.split(k).length-1)+0.5)):0;
   if(v.length&&w)pool.push([[k,v],w]);
  }
  if(!pool.length)return null;
  function choose(list){let n=list.reduce((t,e)=>t+e[1],0);if(!n)throw Error('奖励池已空');let [a,x]=draw(seed,n);seed=a;let t=0;return [list.find(e=>(t+=e[1])>x)[0],n,x]}
  const [[key,sub],n,x]=choose(pool),[{reward,id},m,y]=choose(sub);
- return {id,key,reward,n,x,m,y,seed:advance(seed,Number(['civic','tech'].includes(reward)?1:['TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS'].includes(reward)?2:0))}
+ return {id,key,reward,n,x,m,y,seed:advance(seed,Number(['civic','tech','relic','population'].includes(reward)?1:['TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS'].includes(reward)?2:0))}
 }
 const W=11,H=8,cells=Array.from({length:W*H},(_,i)=>i);
 function dist(a,b){const r=Math.floor(a/W),s=Math.floor(b/W),x=a%W-b%W-Math.floor(r/2)+Math.floor(s/2);return Math.max(Math.abs(x),Math.abs(r-s),Math.abs(x+r-s))}
@@ -71,7 +73,12 @@ function play(src,a,fast=false){
  const fresh=vision[j].filter(p=>!s.seen.includes(p));
  if(fresh.length){s.seen=s.seen.concat(fresh);event('reveal');note('新发现 '+fresh.length+' 格')}
  if(!s.met&&vision[j].includes(s.minor)){s.met=true;event('meet');note('首次接触城邦')}
- if(s.huts.includes(j)){result=roll(s.seed,s.city>=0,s.h,s);if(!result){if(fast)return {s:null,result:null};throw Error("候选池为空，请检查实验条件")}s.h+=result.key;s.seed=result.seed;s.huts=s.huts.filter(p=>p!==j);note('村庄 · '+names[result.reward]+'  ['+result.x+'/'+result.n+' · '+result.y+'/'+result.m+']')}
+ if(s.huts.includes(j)){result=roll(s.seed,s.city>=0,s.h,s);if(!result){if(fast)return {s:null,result:null};throw Error("候选池为空，请检查实验条件")}s.h+=result.key;s.seed=result.seed;s.huts=s.huts.filter(p=>p!==j);
+ if(result.reward==='HEAL')s.hurt=false;
+ if(result.reward==='relic')s.relic=false; // sandbox's single-slot abstraction
+ if(result.reward==='GRANT_TRADER')s.trade=false; // single free route abstraction
+ if(['civic','tech','TWO_CIVIC_BOOSTS','TWO_TECH_BOOSTS','ONE_TECH'].includes(result.reward))note('科技/市政可用性需手动更新（简化模型）');
+ note('村庄 · '+names[result.reward]+'  ['+result.x+'/'+result.n+' · '+result.y+'/'+result.m+']')}
  }
  return {s,result}
 }

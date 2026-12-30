@@ -12,10 +12,30 @@ const v=e.start();v.minor=17;v.cost.meet=1;let w=e.play(v,[0,27]).s;assert(w.met
 let hist='',seed=1098262189;
 for(const [n,x,m,y,reward,next] of [[2400,1705,55,18,'tech',376278064],[2000,1081,20,0,'xp',58684974],[1600,655,55,32,'civic',1868725861],[1200,1005,55,15,'tech',-204820152],[1000,957,55,27,'tech',1873567687],[900,606,20,14,'xp',-1122298595]]){
  const r=e.roll(seed,false,hist);assert.deepEqual([r.n,r.x,r.m,r.y,r.reward,r.seed],[n,x,m,y,reward,next>>>0]);hist+=r.key;seed=r.seed}
-let logs=['UI ready|mixed1','AUTO|start|mixed'];for(let i=1;i<=6;i++){if(i===3)logs.push('CITY');if(i===5)logs.push('DETOUR');logs.push('CASE|'+i+'|'+(i<3?'no_city':i<5?'city':'after_warrior')+'|'+i+'|2|1|0|2|12|K'+i,'BEFORE|K'+i+'|xp','CHECK|K'+i+'|xp|'+(i===2?'tech':'xp')+'|hit')}
-logs.push('AUTO|complete|6|5');let log=logs.map(l=>'VL|'+l).join('\n');assert(verify(log).startsWith('完整实验 · 配对命中 5/6'));assert(verify(log.replace('BEFORE|K2','BEFORE|Z')).startsWith('不完整'));assert(!verify(log+'\nVL|UI ready|mixed1').includes('5/6'));
-console.log('PASS: six archived reward pairs and states, route replay, immutability, movement, fog, contact, production, log isolation');
-assert(verify(log.replace('VL|CITY','VL|CITY|0|12345')).includes('1 步'))
+const log=fs.readFileSync('../snapshot/Mixed1-saved001-run2/Lua.log','utf8');
+assert(verify(log).startsWith('完整实验 · 配对命中 6/6'));
+assert(!verify(log+'\nVL|UI ready|mixed1').includes('6/6'));
+const start=log.lastIndexOf('VL|AUTO|start|mixed');
+const tail='VL|UI ready|mixed1\n'+log.slice(start);
+const badCity=tail.replace(/VL\|CITY\|[^\r\n]+/,'VL|CITY');
+const badFlag=tail.replace('|hit','|miss');
+const noMark=tail.split(/\r?\n/).filter(l=>!l.includes('VL|MARK|')).join('\n');
+const dupKey=tail.match(/VL\|CASE\|[^\r\n]+/g)[0].split('|').at(-1);
+const badKey=tail.replace(/(VL\|CASE\|[^\r\n]+\|)[^|\r\n]+/g,'$1'+dupKey);
+for(const bad of [badCity,badFlag,noMark,badKey])assert(!verify.strict(bad).accepted);
+assert(verify.strict(tail).accepted);
+const weighted=e.roll(123,true,'C'.repeat(80)+'G'.repeat(80)+'F'.repeat(80)+'M'.repeat(80)+'S'.repeat(80)+'P'.repeat(80)+'D'.repeat(80),{...e.start(),city:49,turn:100});
+assert(weighted && weighted.n>0, 'positive groups retain weight floor of one');
+assert(e.audit({...e.start(),canXP:false}).find(r=>r.id==='GOODYHUT_GRANT_EXPERIENCE').why.length>0);
+const historicBench=verify.benchAudit(fs.readFileSync('../snapshot/Bench100-saved001-run2/Lua.log','utf8'));
+assert.equal(historicBench.hits,100);assert.equal(historicBench.rows,100);assert.equal(historicBench.pre,0);assert(historicBench.complete&&!historicBench.fullyPaired);
+const bench=['VL|BENCH_START|100|speed=67'];
+for(let i=1;i<=100;i++){const id='GOODYHUT_SMALL_GOLD';bench.push('VL|BENCH_BEFORE|'+[i,1,i,0,1,5,id].join('|'),'VL|BENCH|'+[i,1,i,'test',id,'test',id,'hit'].join('|'))}
+bench.push('VL|BENCH_DONE|complete|100|100|0');
+assert(verify.benchAudit(bench.join('\n')).fullyPaired);
+assert(!verify.benchAudit(bench.join('\n').replace('BENCH_BEFORE|1|1|1|','BENCH_BEFORE|1|1|2|')).fullyPaired);
+assert(!verify.benchAudit(bench.join('\n').replace('|hit','|miss')).complete);
+console.log('PASS: strict real Mixed1 + four malformed fixtures, Bench100 before/result cases, positive weight floor and XP filter');
 for(const rules of ['base','rf','gs']){
  let diff=[0,0,0,0,0,0];
  for(let i=0;i<1024;i++){
