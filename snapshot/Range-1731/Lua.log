@@ -1,0 +1,122 @@
+DebugHotloadCache: GameDebug initialized!
+Test: Test.LUA loaded!
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+Mods: Failed to create mods browser search context!
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+AdvancedSetup: There are 6 participating players.
+AdvancedSetup: Building Game Setup
+AdvancedSetup: Player Count Changed
+AdvancedSetup: There are 6 participating players.
+AdvancedSetup: Player Count Changed
+AdvancedSetup: There are 6 participating players.
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+AdvancedSetup: Player Count Changed
+AdvancedSetup: There are 2 participating players.
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+AdvancedSetup: Hiding Game Setup
+LoadScreen: true
+LoadScreen: false
+LoadScreen: true
+LoadScreen: true
+GenerateRandomMap: Map Seed = -2097177792
+Map Script: VL|RANGE|generated|24x16|0
+DoublePantheon_Gameplay: Double Pantheon gameplay script loaded
+Probe: VL|probe|-1603031252
+WorldCongress: Initializing World Congress Lua
+FCAC_Diagnostic: [FCAC] Diagnostic script loaded (v2)
+MapLabelManager: 地中海 (-nan, -nan)
+MapPinManager: DMT_MapPinManager Loading mappinmanager.lua as base file
+MapSearchPanel: Created SearchContext 'MapSearch_Primary'
+MapSearchPanel: Created SearchContext 'MapSearch_Suggestions'
+TradeOverview: Initializing BTS Trade Overview
+TradeOverview: Initializing BTS Trade Support Tracker
+TradeOverview: No running route data was found, on load.
+ReportsList: Loading ReportsListLoader.lua from ReportsList Loader 1.1
+ReportsList: OK loaded ReportsListLoader.lua from ReportsList Loader
+GreatPeoplePopup: Loading GreatPeoplePopup.lua from RGP Mod, version 5.0
+GreatPeoplePopup: OK loaded GreatPeoplePopup.lua from RGP Mod
+ReportScreen: Loading ReportScreen.lua from Better Report Screen version 7.0
+ReportScreen: Rise & Fall    :	YES
+ReportScreen: Gathering Storm:	YES
+ReportScreen: Monopolies     :	no
+ReportScreen: BRS: Loaded file BRSPage_Yields.lua
+ReportScreen: BRS: Loaded file BRSPage_Resources.lua
+ReportScreen: BRS: Loaded file BRSPage_Gossip.lua
+ReportScreen: BRS: Loaded file BRSPage_CityStatus.lua
+ReportScreen: BRS: Loaded file BRSPage_Units.lua
+ReportScreen: BRS: Loaded file BRSPage_Deals.lua
+ReportScreen: BRS: Loaded file BRSPage_Policy.lua
+ReportScreen: BRS: Loaded file BRSPage_Minor.lua
+ReportScreen: BRS: Loaded file BRSPage_Cities2.lua
+ReportScreen: OK loaded ReportScreen.lua from Better Report Screen
+TradeRouteChooser: Initializing BTS Trade Route Chooser
+TradeRouteChooser: Initializing BTS Trade Support Automater
+TradeRouteChooser: No running route data was found, on load.
+TradeOriginChooser: Initializing BTS Trade Origin Chooser
+MapPinPopup: initializing MapTacks.IconOptions(0)
+MapPinPopup: Selected 16 columns
+MapPinPopup: DMT_MapPinPopup Loading mappinpopup.lua as base file
+DiplomacyActionView: QD_DiplomacyActionView loading DiplomacyActionView_Expansion2.lua as base file
+CivilopediaScreen: Loading CivilopediaPage_GreatPerson.lua from RGP Mod, version 5.0
+CivilopediaScreen: OK loaded CivilopediaPage_GreatPerson.lua from RGP Mod
+CivilopediaScreen: Loading CivilopediaPage_GreatPerson.lua from RGP Mod, version 5.0
+CivilopediaScreen: OK loaded CivilopediaPage_GreatPerson.lua from RGP Mod
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3685869799/AWASE_MOD_0315_13_00
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3755368190/AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES
+AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES: AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES loaded.
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2794603014/UI/Additions/DetailedWonderReminder_Button
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2794603014/UI/Additions/DetailedWonderReminder_Panel
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2428969051/ui/dmt_yieldcalculator
+dmt_yieldcalculator: Loading DMT_YieldCalculator.lua
+dmt_yieldcalculator: Loading DMT_ModifierCalculator.lua
+dmt_yieldcalculator: Loading DMT_ModifierRequirementChecker.lua
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_dealpopup
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_launchbutton
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_offerautomator
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_exchange
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_purchase
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_sale
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/1312585482/RealModifierAnalysis
+RealModifierAnalysis: Loading Real Modifier Analysis.lua from Better Report Screen version 7.0
+RealModifierAnalysis: OK loaded Real Modifier Analysis.lua from Better Report Screen
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3736676129/UI/AWASE0530_RANGE_DISPLAY
+InGame: Loading InGame UI - C:/Users/23989/Documents/My Games/Sid Meier's Civilization VI/Mods/VillageLens/VillageLens
+VillageLens: VL|UI ready
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/DedicationPopup
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/DisloyalCityChooser
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/EraProgressPanel
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/EraReviewPopup
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/ExpansionIntro
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/GovernorAssignmentChooser
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/GovernorPanel
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/HistoricMoments
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/WorldCrisisPopup
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/873246701/Settings/BTS_SettingsPanel
+BTS_SettingsPanel: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+BTS_SettingsPanel:           BTS Settings Panel
+BTS_SettingsPanel: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TradeOverview: Trade Support: BTS settings changed
+TradeOverview: Trade Overview: BTS settings changed
+TradeRouteChooser: Trade Route Chooser: BTS settings changed
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3801661732/DoublePantheon_ActionButton
+DoublePantheon_ActionButton: [DoublePantheon] Action button UI loaded
+TutorialUIRoot: Tutorial: Firaxis in game tutorial prompts.
+TutorialUIRoot: Version: 1
+TutorialUIRoot: Loading bank of items for tutorial scenario: 'BASE'
+MapLabelManager: 地中海 (317.56335449219, -27.692640304565)
+LoadScreen: OnLoadGameViewStateDone
+FCAC_Diagnostic: [FCAC] Diagnostic error: D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:47: function expected instead of nil
+stack traceback:
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:47: in function '(anonymous)'
+	[C]: in function 'pcall'
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:26: in function 'FCAC_Report'
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:99: in function '(anonymous)'
+RangeStart: VL|RANGE|scout|4|196610
+RangeStart: VL|RANGE|scout|8|262147
+RangeStart: VL|RANGE|scout|12|327684
+TradeRouteChooser: No running route data was found, on load.

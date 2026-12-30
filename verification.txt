@@ -1,0 +1,15 @@
+Segment,turns with start-seed match
+4736 [18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+turn,save_match,offset_from_first_sync,range1,value1,range2,value2,next_event
+4,False,29,4000,1042,55,22,Rolling for chance to discover a Secret Society
+4,False,37,4000,3668,75,31,Rolling for chance to discover a Secret Society
+5,False,39,4800,4187,40,12,Rolling for chance to discover a Secret Society
+6,False,19,4400,1816,55,24,Rolling for chance to discover a Secret Society
+10,False,86,4000,1620,55,15,Rolling for chance to discover a Secret Society
+13,False,22,5200,4880,40,7,Rolling for chance to discover a Secret Society
+13,False,27,5600,470,70,9,Choosing a Relic
+18,True,8,800,599,100,14,Rolling for chance to discover a Secret Society
+20,True,32,5200,33,85,20,Choosing random civic boost to grant based on era
+21,True,77,5200,1961,55,38,Rolling for chance to discover a Secret Society
+25,True,30,4800,4200,75,26,Choosing a Citizen Name
+26,True,6,5600,3802,85,48,Choosing random tech boost to grant based on era

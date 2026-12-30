@@ -1,0 +1,212 @@
+{
+  "method": "LCG modular offset; historical trace and marked events are separate evidence",
+  "same_session_declared": true,
+  "trace": {
+    "sync_rows": 48,
+    "valid_rows": 48,
+    "rejected_rows": 0,
+    "other_stream_rows": 0,
+    "seed_discontinuities": 1,
+    "turn_boundaries": 0,
+    "distinct_labels": 5,
+    "top_labels": {
+      "Generating a random new Great Person": 18,
+      "Choosing a Goody Hut Type": 12,
+      "Choosing a Sub Type": 12,
+      "Choosing random tech boost to grant based on era": 4,
+      "Choosing random civic boost to grant based on era": 2
+    },
+    "village_group_calls": 12,
+    "village_sub_calls": 12,
+    "verified_adjacent_pairs": 12,
+    "village_group_ranges": {
+      "2400": 2,
+      "2000": 2,
+      "3200": 2,
+      "2800": 2,
+      "2600": 2,
+      "2200": 2
+    },
+    "following_contiguous_count": 12,
+    "following_labels": {
+      "Choosing random tech boost to grant based on era": 4,
+      "Choosing a Goody Hut Type": 6,
+      "Choosing random civic boost to grant based on era": 2
+    },
+    "village_pairs": [
+      {
+        "turn": 1,
+        "group_range": 2400,
+        "sub_range": 55,
+        "group_roll": 1705,
+        "sub_roll": 18,
+        "line": 11,
+        "following": "Choosing random tech boost to grant based on era",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2000,
+        "sub_range": 20,
+        "group_roll": 1081,
+        "sub_roll": 0,
+        "line": 14,
+        "following": "Choosing a Goody Hut Type",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 3200,
+        "sub_range": 55,
+        "group_roll": 1310,
+        "sub_roll": 32,
+        "line": 16,
+        "following": "Choosing a Goody Hut Type",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2800,
+        "sub_range": 55,
+        "group_roll": 1218,
+        "sub_roll": 46,
+        "line": 18,
+        "following": "Choosing a Goody Hut Type",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2600,
+        "sub_range": 70,
+        "group_roll": 743,
+        "sub_roll": 66,
+        "line": 20,
+        "following": "Choosing random civic boost to grant based on era",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2200,
+        "sub_range": 55,
+        "group_roll": 1101,
+        "sub_roll": 23,
+        "line": 23,
+        "following": "Choosing random tech boost to grant based on era",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2400,
+        "sub_range": 55,
+        "group_roll": 1705,
+        "sub_roll": 18,
+        "line": 35,
+        "following": "Choosing random tech boost to grant based on era",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2000,
+        "sub_range": 20,
+        "group_roll": 1081,
+        "sub_roll": 0,
+        "line": 38,
+        "following": "Choosing a Goody Hut Type",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 3200,
+        "sub_range": 55,
+        "group_roll": 1310,
+        "sub_roll": 32,
+        "line": 40,
+        "following": "Choosing a Goody Hut Type",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2800,
+        "sub_range": 55,
+        "group_roll": 1218,
+        "sub_roll": 46,
+        "line": 42,
+        "following": "Choosing a Goody Hut Type",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2600,
+        "sub_range": 70,
+        "group_roll": 743,
+        "sub_roll": 66,
+        "line": 44,
+        "following": "Choosing random civic boost to grant based on era",
+        "following_contiguous": true
+      },
+      {
+        "turn": 1,
+        "group_range": 2200,
+        "sub_range": 55,
+        "group_roll": 1101,
+        "sub_roll": 23,
+        "line": 47,
+        "following": "Choosing random tech boost to grant based on era",
+        "following_contiguous": true
+      }
+    ]
+  },
+  "mixed1": {
+    "runs_started": 2,
+    "finished": [
+      {
+        "run": 1,
+        "status": "complete",
+        "line": 167
+      },
+      {
+        "run": 2,
+        "status": "complete",
+        "line": 340
+      }
+    ],
+    "event_offsets": [
+      {
+        "run": 1,
+        "line": 128,
+        "event": "found_city",
+        "before": 58684974,
+        "after": 58684974,
+        "delta": 0,
+        "status": "same_seed_no_observed_delta"
+      },
+      {
+        "run": 1,
+        "line": 148,
+        "event": "warrior_detour",
+        "before": 3599812410,
+        "after": 3599812410,
+        "delta": 0,
+        "status": "same_seed_no_observed_delta"
+      },
+      {
+        "run": 2,
+        "line": 301,
+        "event": "found_city",
+        "before": 58684974,
+        "after": 58684974,
+        "delta": 0,
+        "status": "same_seed_no_observed_delta"
+      },
+      {
+        "run": 2,
+        "line": 321,
+        "event": "warrior_detour",
+        "before": 3599812410,
+        "after": 3599812410,
+        "delta": 0,
+        "status": "same_seed_no_observed_delta"
+      }
+    ]
+  }
+}

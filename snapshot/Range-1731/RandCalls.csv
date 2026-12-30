@@ -1,0 +1,619 @@
+Game Turn, Range, Value, Seed, Type, Location
+1, 50, 36, 2197789503, sync, Choose random civilization
+1, 1, 0, 3118234636, sync, Choose random civilization/leader combo
+1, 48, 13, 1307879765, sync, Unknown
+1, 47, 25, 1233268586, sync, Unknown
+1, 46, 28, 2363272283, sync, Unknown
+1, 45, 17, 2681949432, sync, Unknown
+1, 44, 42, 1638106577, sync, Unknown
+1, 43, 13, 4127971382, sync, Unknown
+1, 42, 25, 1320137527, sync, Unknown
+1, 41, 36, 2633253028, sync, Unknown
+1, 40, 12, 3800673805, sync, Unknown
+1, 39, 21, 1387610562, sync, Unknown
+1, 38, 15, 2403486675, sync, Unknown
+1, 37, 12, 1787216656, sync, Unknown
+1, 36, 5, 1496325641, sync, Unknown
+1, 35, 6, 647608334, sync, Unknown
+1, 34, 7, 777769519, sync, Unknown
+1, 33, 23, 914161724, sync, Unknown
+1, 32, 31, 3014889925, sync, Unknown
+1, 31, 2, 4248651546, sync, Unknown
+1, 30, 7, 383607371, sync, Unknown
+1, 29, 12, 1094181928, sync, Unknown
+1, 28, 24, 1799390529, sync, Unknown
+1, 27, 5, 3831020262, sync, Unknown
+1, 26, 11, 916314151, sync, Unknown
+1, 25, 13, 1849367252, sync, Unknown
+1, 24, 5, 2236560509, sync, Unknown
+1, 23, 2, 979738482, sync, Unknown
+1, 22, 4, 403034051, sync, Unknown
+1, 21, 8, 865669184, sync, Unknown
+1, 20, 17, 1822399353, sync, Unknown
+1, 19, 9, 3656007870, sync, Unknown
+1, 18, 1, 2037097759, sync, Unknown
+1, 17, 6, 337571948, sync, Unknown
+1, 16, 10, 1576367669, sync, Unknown
+1, 15, 14, 2911218378, sync, Unknown
+1, 14, 7, 4264522811, sync, Unknown
+1, 13, 11, 2420156248, sync, Unknown
+1, 12, 5, 3834921137, sync, Unknown
+1, 11, 9, 2025564566, sync, Unknown
+1, 10, 2, 3583449367, sync, Unknown
+1, 9, 5, 969203972, sync, Unknown
+1, 8, 3, 2725983981, sync, Unknown
+1, 7, 6, 1635830050, sync, Unknown
+1, 6, 2, 4083822515, sync, Unknown
+1, 5, 1, 1446054256, sync, Unknown
+1, 4, 2, 1616991465, sync, Unknown
+1, 3, 0, 2256950638, sync, Unknown
+1, 2, 0, 911086607, sync, Unknown
+1, 1, 0, 1005931676, sync, Unknown
+1, 2, 1, 561075877, sync, Choosing a random cost for a civic to have
+1, 2, 1, 2923846266, sync, Choosing a random cost for a civic to have
+1, 2, 0, 2548163115, sync, Choosing a random cost for a civic to have
+1, 2, 1, 1448646280, sync, Choosing a random cost for a civic to have
+1, 2, 1, 3066411041, sync, Choosing a random cost for a civic to have
+1, 1, 0, 3671041094, sync, Choosing how many prerequisites for a civic to have
+1, 100, 48, 1117419015, sync, Choosing a random prerequisite for a civic to have
+1, 1, 0, 2082771764, sync, Choosing how many prerequisites for a civic to have
+1, 100, 30, 245675357, sync, Choosing a random prerequisite for a civic to have
+1, 1, 0, 1313980114, sync, Choosing how many prerequisites for a civic to have
+1, 1, 0, 694053795, sync, Choosing a random prerequisite for a civic to have
+1, 1, 0, 85044896, sync, Choosing how many prerequisites for a civic to have
+1, 1, 0, 998001241, sync, Choosing a random prerequisite for a civic to have
+1, 1, 0, 1281947166, sync, Choosing how many prerequisites for a civic to have
+1, 1, 0, 2095193855, sync, Choosing a random prerequisite for a civic to have
+1, 4, 3, 3388150988, sync, Choosing how many prerequisites for a civic to have
+1, 400, 256, 4003345173, sync, Choosing a random prerequisite for a civic to have
+1, 301, 31, 2754237994, sync, Choosing a random prerequisite for a civic to have
+1, 202, 198, 449031195, sync, Choosing a random prerequisite for a civic to have
+1, 103, 91, 4221743544, sync, Choosing a random prerequisite for a civic to have
+1, 2, 1, 3803966353, sync, Choosing a random cost for a tech to have
+1, 2, 1, 3471813366, sync, Choosing a random cost for a tech to have
+1, 2, 0, 3529961207, sync, Choosing a random cost for a tech to have
+1, 2, 0, 2091725156, sync, Choosing a random cost for a tech to have
+1, 2, 0, 1914875853, sync, Choosing a random cost for a tech to have
+1, 2, 0, 803438722, sync, Choosing a random cost for a tech to have
+1, 1, 0, 462521235, sync, Choosing how many prerequisites for a tech to have
+1, 300, 99, 700317648, sync, Choosing a random prerequisite for a tech to have
+1, 1, 0, 1421310921, sync, Choosing how many prerequisites for a tech to have
+1, 201, 121, 3226280654, sync, Choosing a random prerequisite for a tech to have
+1, 1, 0, 2596718063, sync, Choosing how many prerequisites for a tech to have
+1, 102, 26, 1019955452, sync, Choosing a random prerequisite for a tech to have
+1, 1, 0, 1102252933, sync, Choosing how many prerequisites for a tech to have
+1, 3, 1, 882679258, sync, Choosing a random prerequisite for a tech to have
+1, 2, 1, 2405683723, sync, Choosing how many prerequisites for a tech to have
+1, 400, 376, 3070359784, sync, Choosing a random prerequisite for a tech to have
+1, 301, 120, 4045265665, sync, Choosing a random prerequisite for a tech to have
+1, 2, 0, 1714863526, sync, Choosing how many prerequisites for a tech to have
+1, 202, 98, 125535207, sync, Choosing a random prerequisite for a tech to have
+1, 2, 1, 2104605588, sync, Choosing how many prerequisites for a tech to have
+1, 200, 110, 3104581181, sync, Choosing a random prerequisite for a tech to have
+1, 101, 46, 2382433842, sync, Choosing a random prerequisite for a tech to have
+1, 1, 0, 1970435971, sync, Choosing how many prerequisites for a tech to have
+1, 100, 76, 2490957056, sync, Choosing a random prerequisite for a tech to have
+1, 100, 60, 3264866617, sync, Random Diplomatic Value
+1, 100, 1, 2611862398, sync, Random Diplomatic Value
+1, 100, 64, 56297695, sync, Random Diplomatic Value
+1, 100, 57, 2784028972, sync, Random Diplomatic Value
+1, 100, 71, 2460409845, sync, Random Diplomatic Value
+1, 100, 75, 3049795978, sync, Random Diplomatic Value
+1, 100, 74, 3222361083, sync, Random Diplomatic Value
+1, 100, 38, 3189337112, sync, Random Diplomatic Value
+1, 100, 68, 1649575537, sync, Random Diplomatic Value
+1, 100, 50, 2927615062, sync, Random Diplomatic Value
+1, 100, 91, 2182558935, sync, Random Diplomatic Value
+1, 100, 51, 3947180484, sync, Random Diplomatic Value
+1, 100, 97, 2201491629, sync, Random Diplomatic Value
+1, 100, 11, 4181026786, sync, Random Diplomatic Value
+1, 100, 17, 472926067, sync, Random Diplomatic Value
+1, 100, 79, 742762032, sync, Random Diplomatic Value
+1, 100, 42, 3412759209, sync, Random Diplomatic Value
+1, 100, 24, 1824923694, sync, Random Diplomatic Value
+1, 100, 84, 1069410255, sync, Random Diplomatic Value
+1, 100, 77, 3650549084, sync, Random Diplomatic Value
+1, 100, 86, 3308302437, sync, Random Diplomatic Value
+1, 100, 15, 3734507834, sync, Random Diplomatic Value
+1, 100, 45, 685453803, sync, Random Diplomatic Value
+1, 100, 11, 1967917896, sync, Random Diplomatic Value
+1, 100, 38, 511765985, sync, Random Diplomatic Value
+1, 100, 93, 1650853638, sync, Random Diplomatic Value
+1, 100, 55, 4030267847, sync, Random Diplomatic Value
+1, 100, 57, 2377815028, sync, Random Diplomatic Value
+1, 100, 72, 2487060253, sync, Random Diplomatic Value
+1, 100, 12, 3133902226, sync, Random Diplomatic Value
+1, 100, 12, 515502947, sync, Random Diplomatic Value
+1, 100, 33, 518454112, sync, Random Diplomatic Value
+1, 100, 27, 1429239833, sync, Random Diplomatic Value
+1, 100, 87, 1183903966, sync, Random Diplomatic Value
+1, 100, 61, 3738067647, sync, Random Diplomatic Value
+1, 100, 59, 2662362508, sync, Random Diplomatic Value
+1, 100, 46, 2563210453, sync, Random Diplomatic Value
+1, 100, 90, 1991720170, sync, Random Diplomatic Value
+1, 100, 62, 3885001691, sync, Random Diplomatic Value
+1, 100, 89, 2679953016, sync, Random Diplomatic Value
+1, 100, 59, 3851424081, sync, Random Diplomatic Value
+1, 100, 99, 2571386294, sync, Random Diplomatic Value
+1, 100, 71, 4255115959, sync, Random Diplomatic Value
+1, 100, 26, 3072647716, sync, Random Diplomatic Value
+1, 100, 51, 1131639181, sync, Random Diplomatic Value
+1, 100, 64, 2228125506, sync, Random Diplomatic Value
+1, 100, 6, 2780724051, sync, Random Diplomatic Value
+1, 100, 33, 283114640, sync, Random Diplomatic Value
+1, 100, 44, 1437768073, sync, Random Diplomatic Value
+1, 100, 39, 1892240782, sync, Random Diplomatic Value
+1, 100, 87, 1697348015, sync, Random Diplomatic Value
+1, 100, 9, 3740291516, sync, Random Diplomatic Value
+1, 100, 2, 413287749, sync, Random Diplomatic Value
+1, 100, 67, 110146714, sync, Random Diplomatic Value
+1, 100, 55, 2881487307, sync, Random Diplomatic Value
+1, 100, 74, 2404306344, sync, Random Diplomatic Value
+1, 100, 46, 3207000257, sync, Random Diplomatic Value
+1, 100, 26, 1999994982, sync, Random Diplomatic Value
+1, 100, 45, 1137373095, sync, Random Diplomatic Value
+1, 100, 92, 1956060244, sync, Random Diplomatic Value
+1, 100, 13, 3958429693, sync, Random Diplomatic Value
+1, 100, 88, 571030770, sync, Random Diplomatic Value
+1, 100, 30, 3819757379, sync, Random Diplomatic Value
+1, 100, 25, 1299425728, sync, Random Diplomatic Value
+1, 100, 9, 1115158265, sync, Random Diplomatic Value
+1, 100, 23, 401225278, sync, Random Diplomatic Value
+1, 100, 83, 1026829471, sync, Random Diplomatic Value
+1, 100, 4, 3603538412, sync, Random Diplomatic Value
+1, 100, 52, 196610485, sync, Random Diplomatic Value
+1, 100, 65, 2270132298, sync, Random Diplomatic Value
+1, 100, 33, 2797138875, sync, Random Diplomatic Value
+1, 100, 41, 1420095704, sync, Random Diplomatic Value
+1, 100, 86, 1789692977, sync, Random Diplomatic Value
+1, 100, 22, 3709128470, sync, Random Diplomatic Value
+1, 100, 74, 972624023, sync, Random Diplomatic Value
+1, 100, 36, 3185853060, sync, Random Diplomatic Value
+1, 100, 14, 1552726637, sync, Random Diplomatic Value
+1, 100, 1, 637978274, sync, Random Diplomatic Value
+1, 100, 96, 78913331, sync, Random Diplomatic Value
+1, 100, 50, 4138009328, sync, Random Diplomatic Value
+1, 100, 98, 2160562281, sync, Random Diplomatic Value
+1, 100, 65, 4247694062, sync, Random Diplomatic Value
+1, 100, 27, 2802285455, sync, Random Diplomatic Value
+1, 100, 39, 1164926492, sync, Random Diplomatic Value
+1, 100, 7, 1690290725, sync, Random Diplomatic Value
+1, 100, 48, 316573690, sync, Random Diplomatic Value
+1, 100, 93, 2072658347, sync, Random Diplomatic Value
+1, 100, 80, 4011999240, sync, Random Diplomatic Value
+1, 100, 9, 3477595041, sync, Random Diplomatic Value
+1, 100, 14, 410855878, sync, Random Diplomatic Value
+1, 100, 64, 623463815, sync, Random Diplomatic Value
+1, 100, 28, 2778682548, sync, Random Diplomatic Value
+1, 100, 61, 1205737693, sync, Random Diplomatic Value
+1, 100, 12, 2635209810, sync, Random Diplomatic Value
+1, 100, 20, 516111139, sync, Random Diplomatic Value
+1, 100, 83, 892799008, sync, Random Diplomatic Value
+1, 100, 15, 3584583129, sync, Random Diplomatic Value
+1, 100, 65, 647080862, sync, Random Diplomatic Value
+1, 100, 61, 2827249279, sync, Random Diplomatic Value
+1, 100, 69, 2631173708, sync, Random Diplomatic Value
+1, 100, 57, 2989524629, sync, Random Diplomatic Value
+1, 100, 18, 2481513386, sync, Random Diplomatic Value
+1, 100, 48, 788720539, sync, Random Diplomatic Value
+1, 100, 42, 2095692600, sync, Random Diplomatic Value
+1, 100, 57, 1809839889, sync, Random Diplomatic Value
+1, 100, 3, 2479460470, sync, Random Diplomatic Value
+1, 100, 53, 135964279, sync, Random Diplomatic Value
+1, 100, 70, 2300269284, sync, Random Diplomatic Value
+1, 100, 73, 3023827789, sync, Random Diplomatic Value
+1, 100, 13, 3157671426, sync, Random Diplomatic Value
+1, 100, 40, 562639635, sync, Random Diplomatic Value
+1, 100, 83, 1756150096, sync, Random Diplomatic Value
+1, 100, 55, 3588323145, sync, Random Diplomatic Value
+1, 100, 98, 2395879502, sync, Random Diplomatic Value
+1, 100, 19, 4249480559, sync, Random Diplomatic Value
+1, 100, 55, 833362556, sync, Random Diplomatic Value
+1, 100, 46, 2386640645, sync, Random Diplomatic Value
+1, 100, 9, 1977191258, sync, Random Diplomatic Value
+1, 100, 41, 397537675, sync, Random Diplomatic Value
+1, 100, 77, 1792959080, sync, Random Diplomatic Value
+1, 100, 52, 3340486273, sync, Random Diplomatic Value
+1, 100, 57, 2249524006, sync, Random Diplomatic Value
+1, 100, 25, 2471238503, sync, Random Diplomatic Value
+1, 100, 42, 1080769812, sync, Random Diplomatic Value
+1, 100, 56, 1807567293, sync, Random Diplomatic Value
+1, 100, 77, 2436770738, sync, Random Diplomatic Value
+1, 100, 34, 3329558275, sync, Random Diplomatic Value
+1, 100, 33, 1464407680, sync, Random Diplomatic Value
+1, 100, 83, 1442432185, sync, Random Diplomatic Value
+1, 100, 2, 3579793662, sync, Random Diplomatic Value
+1, 100, 41, 112660575, sync, Random Diplomatic Value
+1, 100, 5, 1802050220, sync, Random Diplomatic Value
+1, 100, 33, 250147701, sync, Random Diplomatic Value
+1, 100, 80, 1423671050, sync, Random Diplomatic Value
+1, 100, 64, 3454423931, sync, Random Diplomatic Value
+1, 100, 87, 2762159512, sync, Random Diplomatic Value
+1, 100, 63, 3747762673, sync, Random Diplomatic Value
+1, 100, 8, 2738520534, sync, Random Diplomatic Value
+1, 100, 30, 352103511, sync, Random Diplomatic Value
+1, 100, 42, 1315050308, sync, Random Diplomatic Value
+1, 100, 69, 1815682093, sync, Random Diplomatic Value
+1, 100, 50, 2998199650, sync, Random Diplomatic Value
+1, 100, 36, 2159392499, sync, Random Diplomatic Value
+1, 100, 85, 1578049456, sync, Random Diplomatic Value
+1, 100, 93, 3661123113, sync, Random Diplomatic Value
+1, 100, 73, 4001363374, sync, Random Diplomatic Value
+1, 100, 95, 3152727887, sync, Random Diplomatic Value
+1, 100, 21, 4097738460, sync, Random Diplomatic Value
+1, 100, 67, 903783397, sync, Random Diplomatic Value
+1, 100, 10, 2916728506, sync, Random Diplomatic Value
+1, 100, 76, 464458091, sync, Random Diplomatic Value
+1, 100, 60, 3298505928, sync, Random Diplomatic Value
+1, 100, 79, 2598017377, sync, Random Diplomatic Value
+1, 100, 41, 3419737222, sync, Random Diplomatic Value
+1, 100, 6, 1764448583, sync, Random Diplomatic Value
+1, 100, 34, 278058356, sync, Random Diplomatic Value
+1, 100, 93, 1464232605, sync, Random Diplomatic Value
+1, 100, 42, 4024789778, sync, Random Diplomatic Value
+1, 100, 62, 1832534755, sync, Random Diplomatic Value
+1, 100, 2, 2697057504, sync, Random Diplomatic Value
+1, 100, 82, 111416217, sync, Random Diplomatic Value
+1, 100, 60, 3542820446, sync, Random Diplomatic Value
+1, 100, 91, 2579769919, sync, Random Diplomatic Value
+1, 100, 37, 3911147276, sync, Random Diplomatic Value
+1, 100, 55, 1620660309, sync, Random Diplomatic Value
+1, 100, 92, 2390706794, sync, Random Diplomatic Value
+1, 100, 26, 3973786459, sync, Random Diplomatic Value
+1, 100, 21, 1139367928, sync, Random Diplomatic Value
+1, 100, 73, 929799377, sync, Random Diplomatic Value
+1, 100, 91, 3175064374, sync, Random Diplomatic Value
+1, 100, 93, 3918996023, sync, Random Diplomatic Value
+1, 100, 88, 4015031204, sync, Random Diplomatic Value
+1, 100, 0, 3795596557, sync, Random Diplomatic Value
+1, 100, 26, 14335170, sync, Random Diplomatic Value
+1, 100, 22, 1118939859, sync, Random Diplomatic Value
+1, 100, 5, 971257360, sync, Random Diplomatic Value
+1, 100, 19, 251925769, sync, Random Diplomatic Value
+1, 100, 57, 823911182, sync, Random Diplomatic Value
+1, 100, 3, 2464293167, sync, Random Diplomatic Value
+1, 100, 71, 163488572, sync, Random Diplomatic Value
+1, 100, 27, 3092248773, sync, Random Diplomatic Value
+1, 100, 24, 1161241114, sync, Random Diplomatic Value
+1, 100, 66, 1056547147, sync, Random Diplomatic Value
+1, 100, 72, 2859513640, sync, Random Diplomatic Value
+1, 100, 75, 3132906561, sync, Random Diplomatic Value
+1, 100, 36, 3247785446, sync, Random Diplomatic Value
+1, 100, 55, 1572800295, sync, Random Diplomatic Value
+1, 100, 27, 2376998356, sync, Random Diplomatic Value
+1, 100, 21, 1177647997, sync, Random Diplomatic Value
+1, 100, 25, 912251506, sync, Random Diplomatic Value
+1, 100, 41, 1099624131, sync, Random Diplomatic Value
+1, 100, 15, 1790526272, sync, Random Diplomatic Value
+1, 100, 10, 652169849, sync, Random Diplomatic Value
+1, 100, 99, 449653694, sync, Random Diplomatic Value
+1, 100, 90, 4288918559, sync, Random Diplomatic Value
+1, 100, 63, 3901707116, sync, Random Diplomatic Value
+1, 100, 6, 2717490485, sync, Random Diplomatic Value
+1, 100, 6, 288114122, sync, Random Diplomatic Value
+1, 100, 74, 291074875, sync, Random Diplomatic Value
+1, 100, 38, 3201579608, sync, Random Diplomatic Value
+1, 100, 37, 1647564721, sync, Random Diplomatic Value
+1, 100, 91, 1605432470, sync, Random Diplomatic Value
+1, 100, 97, 3940681751, sync, Random Diplomatic Value
+1, 100, 68, 4185826308, sync, Random Diplomatic Value
+1, 100, 16, 2952609261, sync, Random Diplomatic Value
+1, 100, 14, 704627746, sync, Random Diplomatic Value
+1, 100, 79, 603262643, sync, Random Diplomatic Value
+1, 100, 94, 3410230384, sync, Random Diplomatic Value
+1, 100, 71, 4051487721, sync, Random Diplomatic Value
+1, 100, 55, 3078226030, sync, Random Diplomatic Value
+1, 100, 10, 2384978703, sync, Random Diplomatic Value
+1, 100, 18, 449081244, sync, Random Diplomatic Value
+1, 100, 82, 776813989, sync, Random Diplomatic Value
+1, 100, 33, 3528045946, sync, Random Diplomatic Value
+1, 100, 71, 1426694443, sync, Random Diplomatic Value
+1, 100, 7, 3061246344, sync, Random Diplomatic Value
+1, 100, 4, 318312225, sync, Random Diplomatic Value
+1, 100, 1, 187543366, sync, Random Diplomatic Value
+1, 100, 85, 67052807, sync, Random Diplomatic Value
+1, 100, 68, 3679786548, sync, Random Diplomatic Value
+1, 100, 42, 2956360797, sync, Random Diplomatic Value
+1, 100, 5, 1845852626, sync, Random Diplomatic Value
+1, 100, 47, 232721059, sync, Random Diplomatic Value
+1, 100, 94, 2051498400, sync, Random Diplomatic Value
+1, 100, 94, 4058218841, sync, Random Diplomatic Value
+1, 100, 19, 4078788894, sync, Random Diplomatic Value
+1, 100, 40, 843951615, sync, Random Diplomatic Value
+1, 100, 53, 1750136780, sync, Random Diplomatic Value
+1, 100, 72, 2311182869, sync, Random Diplomatic Value
+1, 100, 86, 3107615018, sync, Random Diplomatic Value
+1, 100, 39, 3705219867, sync, Random Diplomatic Value
+1, 100, 78, 1702610104, sync, Random Diplomatic Value
+1, 100, 82, 3388146321, sync, Random Diplomatic Value
+1, 100, 35, 3563484662, sync, Random Diplomatic Value
+1, 100, 65, 1507155447, sync, Random Diplomatic Value
+1, 100, 66, 2793698404, sync, Random Diplomatic Value
+1, 100, 24, 2872325837, sync, Random Diplomatic Value
+1, 100, 48, 1031535490, sync, Random Diplomatic Value
+1, 100, 30, 2096620179, sync, Random Diplomatic Value
+1, 100, 97, 1296462544, sync, Random Diplomatic Value
+1, 100, 18, 4208620233, sync, Random Diplomatic Value
+1, 100, 8, 779242958, sync, Random Diplomatic Value
+1, 100, 98, 364123375, sync, Random Diplomatic Value
+1, 100, 42, 4226280444, sync, Random Diplomatic Value
+1, 100, 96, 1821274757, sync, Random Diplomatic Value
+1, 100, 30, 4150884570, sync, Random Diplomatic Value
+1, 100, 43, 1297551627, sync, Random Diplomatic Value
+1, 100, 4, 1858456552, sync, Random Diplomatic Value
+1, 100, 9, 197702145, sync, Random Diplomatic Value
+1, 100, 79, 410405030, sync, Random Diplomatic Value
+1, 100, 78, 3403920103, sync, Random Diplomatic Value
+1, 100, 28, 3374300820, sync, Random Diplomatic Value
+1, 100, 17, 1225616701, sync, Random Diplomatic Value
+1, 100, 22, 741230898, sync, Random Diplomatic Value
+1, 100, 0, 950965891, sync, Random Diplomatic Value
+1, 100, 62, 8663040, sync, Random Diplomatic Value
+1, 100, 93, 2666045497, sync, Random Diplomatic Value
+1, 100, 53, 4008953470, sync, Random Diplomatic Value
+1, 100, 57, 2277119967, sync, Random Diplomatic Value
+1, 100, 54, 2466008108, sync, Random Diplomatic Value
+1, 100, 43, 2326398709, sync, Random Diplomatic Value
+1, 100, 5, 1862388874, sync, Random Diplomatic Value
+1, 100, 45, 215110395, sync, Random Diplomatic Value
+1, 100, 33, 1945632536, sync, Random Diplomatic Value
+1, 100, 19, 1424039281, sync, Random Diplomatic Value
+1, 100, 32, 825763670, sync, Random Diplomatic Value
+1, 100, 85, 1399399383, sync, Random Diplomatic Value
+1, 100, 89, 3690591428, sync, Random Diplomatic Value
+1, 100, 83, 3852017581, sync, Random Diplomatic Value
+1, 100, 25, 3601294050, sync, Random Diplomatic Value
+1, 100, 40, 1110582899, sync, Random Diplomatic Value
+1, 100, 62, 1728289072, sync, Random Diplomatic Value
+1, 100, 55, 2689927593, sync, Random Diplomatic Value
+1, 100, 92, 2396834606, sync, Random Diplomatic Value
+1, 100, 67, 3984504527, sync, Random Diplomatic Value
+1, 100, 1, 2915113052, sync, Random Diplomatic Value
+1, 100, 38, 63674213, sync, Random Diplomatic Value
+1, 100, 20, 1659792442, sync, Random Diplomatic Value
+1, 100, 27, 861532395, sync, Random Diplomatic Value
+1, 100, 53, 1165319752, sync, Random Diplomatic Value
+1, 100, 14, 2304984289, sync, Random Diplomatic Value
+1, 100, 98, 625414662, sync, Random Diplomatic Value
+1, 100, 82, 4251234503, sync, Random Diplomatic Value
+1, 100, 0, 3534100212, sync, Random Diplomatic Value
+1, 100, 57, 7228957, sync, Random Diplomatic Value
+1, 100, 76, 2452768914, sync, Random Diplomatic Value
+1, 100, 60, 3295777379, sync, Random Diplomatic Value
+1, 100, 37, 2592583264, sync, Random Diplomatic Value
+1, 100, 92, 1629925145, sync, Random Diplomatic Value
+1, 100, 69, 3978845150, sync, Random Diplomatic Value
+1, 100, 74, 2984309183, sync, Random Diplomatic Value
+1, 100, 82, 3207155852, sync, Random Diplomatic Value
+1, 100, 15, 3546948565, sync, Random Diplomatic Value
+1, 100, 47, 651843562, sync, Random Diplomatic Value
+1, 100, 7, 2059201243, sync, Random Diplomatic Value
+1, 100, 39, 308341112, sync, Random Diplomatic Value
+1, 100, 34, 1698048081, sync, Random Diplomatic Value
+1, 100, 81, 1476266166, sync, Random Diplomatic Value
+1, 100, 16, 3499448759, sync, Random Diplomatic Value
+1, 100, 67, 729228580, sync, Random Diplomatic Value
+1, 100, 11, 2900621453, sync, Random Diplomatic Value
+1, 100, 1, 484047426, sync, Random Diplomatic Value
+1, 100, 17, 68934227, sync, Random Diplomatic Value
+1, 100, 32, 731082640, sync, Random Diplomatic Value
+1, 100, 11, 1394905225, sync, Random Diplomatic Value
+1, 100, 20, 496072846, sync, Random Diplomatic Value
+1, 100, 36, 897566895, sync, Random Diplomatic Value
+1, 100, 25, 1558705340, sync, Random Diplomatic Value
+1, 100, 80, 1086106693, sync, Random Diplomatic Value
+1, 100, 18, 3476066202, sync, Random Diplomatic Value
+1, 100, 59, 780812491, sync, Random Diplomatic Value
+1, 100, 92, 2560467112, sync, Random Diplomatic Value
+1, 100, 22, 3959474113, sync, Random Diplomatic Value
+1, 100, 75, 964168550, sync, Random Diplomatic Value
+1, 100, 12, 3262783143, sync, Random Diplomatic Value
+1, 100, 0, 528490324, sync, Random Diplomatic Value
+1, 100, 30, 34676477, sync, Random Diplomatic Value
+1, 100, 31, 1298757618, sync, Random Diplomatic Value
+1, 100, 31, 1335885379, sync, Random Diplomatic Value
+1, 100, 40, 1365892288, sync, Random Diplomatic Value
+1, 100, 9, 1742056953, sync, Random Diplomatic Value
+1, 100, 74, 412295486, sync, Random Diplomatic Value
+1, 100, 43, 3199875999, sync, Random Diplomatic Value
+1, 100, 30, 1869612268, sync, Random Diplomatic Value
+1, 100, 87, 1320825013, sync, Random Diplomatic Value
+1, 100, 10, 3776713546, sync, Random Diplomatic Value
+1, 100, 33, 470872763, sync, Random Diplomatic Value
+1, 100, 84, 1422820312, sync, Random Diplomatic Value
+1, 100, 96, 3643417393, sync, Random Diplomatic Value
+1, 100, 64, 4136638998, sync, Random Diplomatic Value
+1, 100, 82, 2790391703, sync, Random Diplomatic Value
+1, 100, 54, 3532916100, sync, Random Diplomatic Value
+1, 100, 76, 2328674669, sync, Random Diplomatic Value
+1, 100, 93, 3278619042, sync, Random Diplomatic Value
+1, 100, 10, 4012703283, sync, Random Diplomatic Value
+1, 100, 50, 437122544, sync, Random Diplomatic Value
+1, 100, 41, 2155939689, sync, Random Diplomatic Value
+1, 100, 41, 1801999854, sync, Random Diplomatic Value
+1, 100, 38, 1773095567, sync, Random Diplomatic Value
+1, 100, 17, 1643413788, sync, Random Diplomatic Value
+1, 100, 0, 739881253, sync, Random Diplomatic Value
+1, 100, 50, 42459898, sync, Random Diplomatic Value
+1, 100, 69, 2187329707, sync, Random Diplomatic Value
+1, 100, 6, 2992018184, sync, Random Diplomatic Value
+1, 100, 15, 265894561, sync, Random Diplomatic Value
+1, 100, 11, 685847750, sync, Random Diplomatic Value
+1, 100, 51, 488373383, sync, Random Diplomatic Value
+1, 100, 70, 2202392500, sync, Random Diplomatic Value
+1, 100, 59, 3048071133, sync, Random Diplomatic Value
+1, 100, 8, 2536232786, sync, Random Diplomatic Value
+1, 100, 60, 347200035, sync, Random Diplomatic Value
+1, 100, 86, 2588064544, sync, Random Diplomatic Value
+1, 100, 90, 3727531225, sync, Random Diplomatic Value
+1, 100, 9, 3893106334, sync, Random Diplomatic Value
+1, 100, 32, 406713727, sync, Random Diplomatic Value
+1, 100, 63, 1382574412, sync, Random Diplomatic Value
+1, 100, 66, 2740071829, sync, Random Diplomatic Value
+1, 100, 0, 2854157994, sync, Random Diplomatic Value
+1, 100, 23, 38169243, sync, Random Diplomatic Value
+1, 100, 4, 995675704, sync, Random Diplomatic Value
+1, 100, 52, 183832081, sync, Random Diplomatic Value
+1, 100, 52, 2261146486, sync, Random Diplomatic Value
+1, 100, 73, 2241271159, sync, Random Diplomatic Value
+1, 100, 26, 3135804900, sync, Random Diplomatic Value
+1, 100, 3, 1158380109, sync, Random Diplomatic Value
+1, 100, 79, 162838786, sync, Random Diplomatic Value
+1, 100, 11, 3420295699, sync, Random Diplomatic Value
+1, 100, 56, 495660112, sync, Random Diplomatic Value
+1, 100, 33, 2443341385, sync, Random Diplomatic Value
+1, 100, 38, 1429824334, sync, Random Diplomatic Value
+1, 100, 25, 1644510319, sync, Random Diplomatic Value
+1, 100, 54, 1098825084, sync, Random Diplomatic Value
+1, 100, 80, 2325390853, sync, Random Diplomatic Value
+1, 100, 55, 3477890650, sync, Random Diplomatic Value
+1, 100, 78, 2387816587, sync, Random Diplomatic Value
+1, 100, 30, 3367515496, sync, Random Diplomatic Value
+1, 100, 57, 1294245249, sync, Random Diplomatic Value
+1, 100, 92, 2472185382, sync, Random Diplomatic Value
+1, 100, 49, 3963767399, sync, Random Diplomatic Value
+1, 100, 74, 2106540052, sync, Random Diplomatic Value
+1, 100, 20, 3204223165, sync, Random Diplomatic Value
+1, 100, 91, 886138546, sync, Random Diplomatic Value
+1, 100, 33, 3927909891, sync, Random Diplomatic Value
+1, 100, 91, 1445611904, sync, Random Diplomatic Value
+1, 100, 11, 3949362105, sync, Random Diplomatic Value
+1, 100, 51, 510344190, sync, Random Diplomatic Value
+1, 100, 26, 2221154143, sync, Random Diplomatic Value
+1, 100, 20, 1118469548, sync, Random Diplomatic Value
+1, 100, 60, 870980213, sync, Random Diplomatic Value
+1, 100, 35, 2587564554, sync, Random Diplomatic Value
+1, 100, 69, 1523929723, sync, Random Diplomatic Value
+1, 100, 81, 2987903128, sync, Random Diplomatic Value
+1, 100, 30, 3503220977, sync, Random Diplomatic Value
+1, 100, 98, 1316539606, sync, Random Diplomatic Value
+1, 100, 47, 4217150295, sync, Random Diplomatic Value
+1, 100, 86, 2047661636, sync, Random Diplomatic Value
+1, 100, 73, 3713540909, sync, Random Diplomatic Value
+1, 100, 99, 3138183266, sync, Random Diplomatic Value
+1, 100, 55, 4272264691, sync, Random Diplomatic Value
+1, 100, 92, 2367886000, sync, Random Diplomatic Value
+1, 100, 1, 3955279145, sync, Random Diplomatic Value
+1, 100, 32, 64790702, sync, Random Diplomatic Value
+1, 100, 67, 1383702095, sync, Random Diplomatic Value
+1, 100, 86, 2887690716, sync, Random Diplomatic Value
+1, 100, 7, 3707210469, sync, Random Diplomatic Value
+1, 100, 80, 332798394, sync, Random Diplomatic Value
+1, 100, 99, 3453735019, sync, Random Diplomatic Value
+1, 100, 46, 4258957256, sync, Random Diplomatic Value
+1, 100, 89, 2015031393, sync, Random Diplomatic Value
+1, 100, 91, 3837532038, sync, Random Diplomatic Value
+1, 100, 22, 3940878407, sync, Random Diplomatic Value
+1, 100, 99, 972314740, sync, Random Diplomatic Value
+1, 100, 46, 4256510365, sync, Random Diplomatic Value
+1, 100, 25, 2008163858, sync, Random Diplomatic Value
+1, 100, 82, 1113580003, sync, Random Diplomatic Value
+1, 100, 69, 3526920160, sync, Random Diplomatic Value
+1, 100, 79, 2998422169, sync, Random Diplomatic Value
+1, 100, 14, 3397947742, sync, Random Diplomatic Value
+1, 100, 27, 623163711, sync, Random Diplomatic Value
+1, 100, 12, 1187922444, sync, Random Diplomatic Value
+1, 100, 83, 523892565, sync, Random Diplomatic Value
+1, 100, 43, 3586680170, sync, Random Diplomatic Value
+1, 100, 56, 1865787995, sync, Random Diplomatic Value
+1, 100, 48, 2435019512, sync, Random Diplomatic Value
+1, 100, 37, 2096083921, sync, Random Diplomatic Value
+1, 100, 43, 1602186806, sync, Random Diplomatic Value
+1, 100, 31, 1889177911, sync, Random Diplomatic Value
+1, 100, 56, 1368966820, sync, Random Diplomatic Value
+1, 100, 18, 2439691277, sync, Random Diplomatic Value
+1, 100, 53, 785135554, sync, Random Diplomatic Value
+1, 100, 17, 2281507283, sync, Random Diplomatic Value
+1, 100, 93, 736995600, sync, Random Diplomatic Value
+1, 100, 92, 4027845641, sync, Random Diplomatic Value
+1, 100, 79, 3962179086, sync, Random Diplomatic Value
+1, 100, 49, 3406065711, sync, Random Diplomatic Value
+1, 100, 37, 2121025084, sync, Random Diplomatic Value
+1, 100, 72, 1609064389, sync, Random Diplomatic Value
+1, 100, 84, 3128753434, sync, Random Diplomatic Value
+1, 100, 37, 3631341643, sync, Random Diplomatic Value
+1, 100, 87, 1607830056, sync, Random Diplomatic Value
+1, 100, 33, 3774100289, sync, Random Diplomatic Value
+1, 100, 68, 1423823078, sync, Random Diplomatic Value
+1, 100, 56, 2952541735, sync, Random Diplomatic Value
+1, 100, 55, 2416779476, sync, Random Diplomatic Value
+1, 100, 23, 2375008893, sync, Random Diplomatic Value
+1, 100, 17, 1025906034, sync, Random Diplomatic Value
+1, 100, 77, 736890307, sync, Random Diplomatic Value
+1, 100, 32, 3347412544, sync, Random Diplomatic Value
+1, 100, 27, 1398475129, sync, Random Diplomatic Value
+1, 100, 47, 1195120318, sync, Random Diplomatic Value
+1, 100, 56, 2021114655, sync, Random Diplomatic Value
+1, 100, 24, 2439755372, sync, Random Diplomatic Value
+1, 100, 55, 1073333301, sync, Random Diplomatic Value
+1, 100, 64, 2367611082, sync, Random Diplomatic Value
+1, 100, 61, 2766107195, sync, Random Diplomatic Value
+1, 100, 86, 2626932056, sync, Random Diplomatic Value
+1, 100, 59, 3717164721, sync, Random Diplomatic Value
+1, 100, 16, 2545041302, sync, Random Diplomatic Value
+1, 100, 18, 709424919, sync, Random Diplomatic Value
+1, 100, 85, 790914820, sync, Random Diplomatic Value
+1, 100, 28, 3673900269, sync, Random Diplomatic Value
+1, 100, 1, 1212858146, sync, Random Diplomatic Value
+1, 100, 16, 73133491, sync, Random Diplomatic Value
+1, 100, 98, 688058224, sync, Random Diplomatic Value
+1, 100, 80, 4224991977, sync, Random Diplomatic Value
+1, 100, 71, 3472468846, sync, Random Diplomatic Value
+1, 100, 75, 3080565263, sync, Random Diplomatic Value
+1, 100, 4, 3237974684, sync, Random Diplomatic Value
+1, 100, 72, 203760805, sync, Random Diplomatic Value
+1, 100, 38, 3113816186, sync, Random Diplomatic Value
+1, 100, 90, 1636655147, sync, Random Diplomatic Value
+1, 100, 32, 3904978056, sync, Random Diplomatic Value
+1, 100, 90, 1407739425, sync, Random Diplomatic Value
+1, 100, 68, 3885480518, sync, Random Diplomatic Value
+1, 100, 1, 2927612935, sync, Random Diplomatic Value
+1, 100, 77, 57776436, sync, Random Diplomatic Value
+1, 100, 93, 3326362461, sync, Random Diplomatic Value
+1, 100, 31, 4001707218, sync, Random Diplomatic Value
+1, 100, 35, 1362864547, sync, Random Diplomatic Value
+1, 100, 90, 1529418912, sync, Random Diplomatic Value
+1, 100, 23, 3901143129, sync, Random Diplomatic Value
+1, 100, 34, 996002846, sync, Random Diplomatic Value
+1, 100, 50, 1481981183, sync, Random Diplomatic Value
+1, 100, 17, 2166020812, sync, Random Diplomatic Value
+1, 100, 98, 752976149, sync, Random Diplomatic Value
+1, 100, 48, 4237724714, sync, Random Diplomatic Value
+1, 100, 51, 2102045211, sync, Random Diplomatic Value
+1, 100, 23, 2223036344, sync, Random Diplomatic Value
+1, 100, 62, 1021712785, sync, Random Diplomatic Value
+1, 100, 28, 2699641078, sync, Random Diplomatic Value
+1, 100, 67, 1231015159, sync, Random Diplomatic Value
+1, 100, 43, 2890381156, sync, Random Diplomatic Value
+1, 100, 46, 1874968013, sync, Random Diplomatic Value
+1, 100, 67, 1994421890, sync, Random Diplomatic Value
+1, 100, 12, 2889499027, sync, Random Diplomatic Value
+1, 100, 40, 528147920, sync, Random Diplomatic Value
+1, 100, 72, 1748593097, sync, Random Diplomatic Value
+1, 100, 37, 3106109646, sync, Random Diplomatic Value
+1, 100, 65, 1614636015, sync, Random Diplomatic Value
+1, 100, 58, 2825948924, sync, Random Diplomatic Value
+1, 100, 7, 2523257221, sync, Random Diplomatic Value
+1, 100, 22, 327308250, sync, Random Diplomatic Value
+1, 100, 49, 950423563, sync, Random Diplomatic Value
+1, 100, 9, 2125831912, sync, Random Diplomatic Value
+1, 100, 42, 422545665, sync, Random Diplomatic Value
+1, 100, 20, 1824641958, sync, Random Diplomatic Value
+1, 100, 76, 896000487, sync, Random Diplomatic Value
+1, 100, 23, 3283730836, sync, Random Diplomatic Value
+1, 100, 50, 998945853, sync, Random Diplomatic Value
+1, 100, 97, 2166850610, sync, Random Diplomatic Value
+1, 100, 11, 4173772163, sync, Random Diplomatic Value
+1, 100, 53, 507208448, sync, Random Diplomatic Value
+1, 20, 12, 2306037561, sync, Choose random agenda
+1, 20, 19, 2579870078, sync, Choose random agenda
+1, 5, 3, 4206175967, sync, Random Sea
+1, 4, 0, 2691936044, sync, Generating a random new Great Person
+1, 4, 1, 950611445, sync, Generating a random new Great Person
+1, 4, 2, 1820813194, sync, Generating a random new Great Person
+1, 3, 2, 2515489275, sync, Generating a random new Great Person
+1, 6, 2, 3842150936, sync, Generating a random new Great Person
+1, 4, 3, 1630254193, sync, Generating a random new Great Person
+1, 5, 3, 4043076182, sync, Generating a random new Great Person
+1, 5, 0, 3403092695, sync, Generating a random new Great Person
+1, 6, 1, 245020612, sync, Generating a random new Great Person

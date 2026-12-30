@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="fe087db7-77b6-4577-9b99-3f875fa841d0" version="5">
+<Properties><Name>村庄路线实验室 v0.5</Name><Teaser>Village Lens</Teaser><Description>单人测试，村庄标记、路线对照与随机数采样</Description><Authors>Village Lab</Authors><CompatibleVersions>2.0</CompatibleVersions></Properties>
+<FrontEndActions>
+<UpdateDatabase id="VLRangeConfig"><File>RangeConfig.xml</File></UpdateDatabase>
+<ImportFiles id="VLFrontMap"><File>VillageRange.lua</File></ImportFiles>
+</FrontEndActions>
+<InGameActions>
+<AddGameplayScripts id="VLRangeStart"><File>RangeStart.lua</File></AddGameplayScripts>
+<ImportFiles id="VLFiles"><File>VillageRange.lua</File><File>VLMath.lua</File><File>VLForecast.lua</File><File>VLBook.lua</File><File>VillageLens.lua</File></ImportFiles>
+<AddGameplayScripts id="VLProbe"><File>Probe.lua</File></AddGameplayScripts>
+<AddUserInterfaces id="VLLens"><Properties><Context>InGame</Context></Properties><File>VillageLens.xml</File></AddUserInterfaces>
+</InGameActions>
+<Files><File>VillageRange.lua</File><File>RangeConfig.xml</File><File>RangeStart.lua</File><File>VLMath.lua</File><File>VLForecast.lua</File><File>VLBook.lua</File><File>Probe.lua</File><File>VillageLens.lua</File><File>VillageLens.xml</File></Files>
+</Mod>

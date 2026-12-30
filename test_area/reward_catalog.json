@@ -1,0 +1,1603 @@
+{
+  "validation": {
+    "base": {
+      "groups": 6,
+      "rows": 20,
+      "positive": 18,
+      "labels": 12
+    },
+    "rf": {
+      "groups": 6,
+      "rows": 20,
+      "positive": 18,
+      "labels": 12
+    },
+    "gs": {
+      "groups": 7,
+      "rows": 24,
+      "positive": 22,
+      "labels": 16
+    },
+    "tests": "PASS",
+    "scope": "XML merge and conservative eligibility only; not engine validation"
+  },
+  "catalogs": {
+    "base": {
+      "ruleset": "base",
+      "sources_sha256": {
+        "Base/Assets/Gameplay/Data/GoodyHuts.xml": "ca9e6d527660353d6348685ef505550cdedeb9653b3f258c875f54cf67f85b38"
+      },
+      "groups": {
+        "GOODYHUT_CULTURE": {
+          "GoodyHutType": "GOODYHUT_CULTURE",
+          "Weight": "100"
+        },
+        "GOODYHUT_GOLD": {
+          "GoodyHutType": "GOODYHUT_GOLD",
+          "Weight": "100"
+        },
+        "GOODYHUT_FAITH": {
+          "GoodyHutType": "GOODYHUT_FAITH",
+          "Weight": "100"
+        },
+        "GOODYHUT_MILITARY": {
+          "GoodyHutType": "GOODYHUT_MILITARY",
+          "Weight": "100"
+        },
+        "GOODYHUT_SCIENCE": {
+          "GoodyHutType": "GOODYHUT_SCIENCE",
+          "Weight": "100"
+        },
+        "GOODYHUT_SURVIVORS": {
+          "GoodyHutType": "GOODYHUT_SURVIVORS",
+          "Weight": "100"
+        }
+      },
+      "rows": [
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_RELIC",
+          "Description": "LOC_GOODYHUT_CULTURE_RELIC_DESCRIPTION",
+          "Weight": "15",
+          "Relic": "true",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_CULTURE_GRANT_ONE_RELIC",
+          "id": "GOODYHUT_ONE_RELIC",
+          "label": "relic",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_TWO_CIVIC_BOOSTS",
+          "Description": "",
+          "Weight": "30",
+          "Turn": "30",
+          "ModifierID": "GOODY_CULTURE_GRANT_TWO_CIVIC_BOOSTS",
+          "id": "GOODYHUT_TWO_CIVIC_BOOSTS",
+          "label": "civic_boost",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_CIVIC_BOOST",
+          "Description": "",
+          "Weight": "55",
+          "ModifierID": "GOODY_CULTURE_GRANT_ONE_CIVIC_BOOST",
+          "id": "GOODYHUT_ONE_CIVIC_BOOST",
+          "label": "civic_boost",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_LARGE_GOLD",
+          "Description": "LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "40",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_LARGE_MODIFIER",
+          "id": "GOODYHUT_LARGE_GOLD",
+          "label": "gold",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_MEDIUM_GOLD",
+          "Description": "LOC_GOODYHUT_MEDIUM_GOLD_DESCRIPTION",
+          "Weight": "30",
+          "Turn": "20",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_MEDIUM_MODIFIER",
+          "id": "GOODYHUT_MEDIUM_GOLD",
+          "label": "gold",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_SMALL_GOLD",
+          "Description": "LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION",
+          "Weight": "55",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_SMALL_MODIFIER",
+          "id": "GOODYHUT_SMALL_GOLD",
+          "label": "gold",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_LARGE_FAITH",
+          "Description": "LOC_GOODYHUT_LARGE_FAITH_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "60",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_LARGE_MODIFIER",
+          "id": "GOODYHUT_LARGE_FAITH",
+          "label": "faith",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_MEDIUM_FAITH",
+          "Description": "LOC_GOODYHUT_MEDIUM_FAITH_DESCRIPTION",
+          "Weight": "30",
+          "Turn": "40",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_MEDIUM_MODIFIER",
+          "id": "GOODYHUT_MEDIUM_FAITH",
+          "label": "faith",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_SMALL_FAITH",
+          "Description": "LOC_GOODYHUT_SMALL_FAITH_DESCRIPTION",
+          "Weight": "55",
+          "Turn": "20",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_SMALL_MODIFIER",
+          "id": "GOODYHUT_SMALL_FAITH",
+          "label": "faith",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_SCOUT",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_UNIT_DESCRIPTION",
+          "Weight": "40",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_SCOUT",
+          "id": "GOODYHUT_GRANT_SCOUT",
+          "label": "scout",
+          "weight": 40,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_UPGRADE",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_UPGRADE_DESCRIPTION",
+          "Weight": "0",
+          "UpgradeUnit": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_UPGRADE",
+          "id": "GOODYHUT_GRANT_UPGRADE",
+          "label": "unit_upgrade",
+          "weight": 0,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_EXPERIENCE",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_EXPERIENCE_DESCRIPTION",
+          "Weight": "30",
+          "Experience": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_EXPERIENCE",
+          "id": "GOODYHUT_GRANT_EXPERIENCE",
+          "label": "experience",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_HEAL",
+          "Description": "LOC_GOODYHUT_MILITARY_HEAL_DESCRIPTION",
+          "Weight": "30",
+          "Heal": "4",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_HEAL",
+          "id": "GOODYHUT_HEAL",
+          "label": "heal",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_TECH",
+          "Description": "LOC_GOODYHUT_SCIENCE_ONE_TECH_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "50",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_SCIENCE_GRANT_ONE_TECH",
+          "id": "GOODYHUT_ONE_TECH",
+          "label": "technology",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_TWO_TECH_BOOSTS",
+          "Weight": "30",
+          "Turn": "30",
+          "ModifierID": "GOODY_SCIENCE_GRANT_TWO_TECH_BOOSTS",
+          "id": "GOODYHUT_TWO_TECH_BOOSTS",
+          "label": "tech_boost",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_TECH_BOOST",
+          "Weight": "55",
+          "ModifierID": "GOODY_SCIENCE_GRANT_ONE_TECH_BOOST",
+          "id": "GOODYHUT_ONE_TECH_BOOST",
+          "label": "tech_boost",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_ADD_POP",
+          "Description": "LOC_GOODYHUT_SURVIVORS_ADD_POP_DESCRIPTION",
+          "Weight": "40",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_ADD_POPULATION",
+          "id": "GOODYHUT_ADD_POP",
+          "label": "population",
+          "weight": 40,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_BUILDER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "35",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_BUILDER",
+          "id": "GOODYHUT_GRANT_BUILDER",
+          "label": "builder",
+          "weight": 35,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_TRADER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "25",
+          "MinOneCity": "true",
+          "Turn": "15",
+          "Trader": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_TRADER",
+          "id": "GOODYHUT_GRANT_TRADER",
+          "label": "trader",
+          "weight": 25,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_SETTLER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "0",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_SETTLER",
+          "id": "GOODYHUT_GRANT_SETTLER",
+          "label": "settler",
+          "weight": 0,
+          "xp2": {}
+        }
+      ],
+      "counts": {
+        "groups": 6,
+        "rows": 20,
+        "positive": 18,
+        "labels": 12
+      }
+    },
+    "rf": {
+      "ruleset": "rf",
+      "sources_sha256": {
+        "Base/Assets/Gameplay/Data/GoodyHuts.xml": "ca9e6d527660353d6348685ef505550cdedeb9653b3f258c875f54cf67f85b38"
+      },
+      "groups": {
+        "GOODYHUT_CULTURE": {
+          "GoodyHutType": "GOODYHUT_CULTURE",
+          "Weight": "100"
+        },
+        "GOODYHUT_GOLD": {
+          "GoodyHutType": "GOODYHUT_GOLD",
+          "Weight": "100"
+        },
+        "GOODYHUT_FAITH": {
+          "GoodyHutType": "GOODYHUT_FAITH",
+          "Weight": "100"
+        },
+        "GOODYHUT_MILITARY": {
+          "GoodyHutType": "GOODYHUT_MILITARY",
+          "Weight": "100"
+        },
+        "GOODYHUT_SCIENCE": {
+          "GoodyHutType": "GOODYHUT_SCIENCE",
+          "Weight": "100"
+        },
+        "GOODYHUT_SURVIVORS": {
+          "GoodyHutType": "GOODYHUT_SURVIVORS",
+          "Weight": "100"
+        }
+      },
+      "rows": [
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_RELIC",
+          "Description": "LOC_GOODYHUT_CULTURE_RELIC_DESCRIPTION",
+          "Weight": "15",
+          "Relic": "true",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_CULTURE_GRANT_ONE_RELIC",
+          "id": "GOODYHUT_ONE_RELIC",
+          "label": "relic",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_TWO_CIVIC_BOOSTS",
+          "Description": "",
+          "Weight": "30",
+          "Turn": "30",
+          "ModifierID": "GOODY_CULTURE_GRANT_TWO_CIVIC_BOOSTS",
+          "id": "GOODYHUT_TWO_CIVIC_BOOSTS",
+          "label": "civic_boost",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_CIVIC_BOOST",
+          "Description": "",
+          "Weight": "55",
+          "ModifierID": "GOODY_CULTURE_GRANT_ONE_CIVIC_BOOST",
+          "id": "GOODYHUT_ONE_CIVIC_BOOST",
+          "label": "civic_boost",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_LARGE_GOLD",
+          "Description": "LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "40",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_LARGE_MODIFIER",
+          "id": "GOODYHUT_LARGE_GOLD",
+          "label": "gold",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_MEDIUM_GOLD",
+          "Description": "LOC_GOODYHUT_MEDIUM_GOLD_DESCRIPTION",
+          "Weight": "30",
+          "Turn": "20",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_MEDIUM_MODIFIER",
+          "id": "GOODYHUT_MEDIUM_GOLD",
+          "label": "gold",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_SMALL_GOLD",
+          "Description": "LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION",
+          "Weight": "55",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_SMALL_MODIFIER",
+          "id": "GOODYHUT_SMALL_GOLD",
+          "label": "gold",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_LARGE_FAITH",
+          "Description": "LOC_GOODYHUT_LARGE_FAITH_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "60",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_LARGE_MODIFIER",
+          "id": "GOODYHUT_LARGE_FAITH",
+          "label": "faith",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_MEDIUM_FAITH",
+          "Description": "LOC_GOODYHUT_MEDIUM_FAITH_DESCRIPTION",
+          "Weight": "30",
+          "Turn": "40",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_MEDIUM_MODIFIER",
+          "id": "GOODYHUT_MEDIUM_FAITH",
+          "label": "faith",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_SMALL_FAITH",
+          "Description": "LOC_GOODYHUT_SMALL_FAITH_DESCRIPTION",
+          "Weight": "55",
+          "Turn": "20",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_SMALL_MODIFIER",
+          "id": "GOODYHUT_SMALL_FAITH",
+          "label": "faith",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_SCOUT",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_UNIT_DESCRIPTION",
+          "Weight": "40",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_SCOUT",
+          "id": "GOODYHUT_GRANT_SCOUT",
+          "label": "scout",
+          "weight": 40,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_UPGRADE",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_UPGRADE_DESCRIPTION",
+          "Weight": "0",
+          "UpgradeUnit": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_UPGRADE",
+          "id": "GOODYHUT_GRANT_UPGRADE",
+          "label": "unit_upgrade",
+          "weight": 0,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_EXPERIENCE",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_EXPERIENCE_DESCRIPTION",
+          "Weight": "30",
+          "Experience": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_EXPERIENCE",
+          "id": "GOODYHUT_GRANT_EXPERIENCE",
+          "label": "experience",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_HEAL",
+          "Description": "LOC_GOODYHUT_MILITARY_HEAL_DESCRIPTION",
+          "Weight": "30",
+          "Heal": "4",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_HEAL",
+          "id": "GOODYHUT_HEAL",
+          "label": "heal",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_TECH",
+          "Description": "LOC_GOODYHUT_SCIENCE_ONE_TECH_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "50",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_SCIENCE_GRANT_ONE_TECH",
+          "id": "GOODYHUT_ONE_TECH",
+          "label": "technology",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_TWO_TECH_BOOSTS",
+          "Weight": "30",
+          "Turn": "30",
+          "ModifierID": "GOODY_SCIENCE_GRANT_TWO_TECH_BOOSTS",
+          "id": "GOODYHUT_TWO_TECH_BOOSTS",
+          "label": "tech_boost",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_TECH_BOOST",
+          "Weight": "55",
+          "ModifierID": "GOODY_SCIENCE_GRANT_ONE_TECH_BOOST",
+          "id": "GOODYHUT_ONE_TECH_BOOST",
+          "label": "tech_boost",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_ADD_POP",
+          "Description": "LOC_GOODYHUT_SURVIVORS_ADD_POP_DESCRIPTION",
+          "Weight": "40",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_ADD_POPULATION",
+          "id": "GOODYHUT_ADD_POP",
+          "label": "population",
+          "weight": 40,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_BUILDER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "35",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_BUILDER",
+          "id": "GOODYHUT_GRANT_BUILDER",
+          "label": "builder",
+          "weight": 35,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_TRADER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "25",
+          "MinOneCity": "true",
+          "Turn": "15",
+          "Trader": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_TRADER",
+          "id": "GOODYHUT_GRANT_TRADER",
+          "label": "trader",
+          "weight": 25,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_SETTLER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "0",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_SETTLER",
+          "id": "GOODYHUT_GRANT_SETTLER",
+          "label": "settler",
+          "weight": 0,
+          "xp2": {}
+        }
+      ],
+      "counts": {
+        "groups": 6,
+        "rows": 20,
+        "positive": 18,
+        "labels": 12
+      }
+    },
+    "gs": {
+      "ruleset": "gs",
+      "sources_sha256": {
+        "Base/Assets/Gameplay/Data/GoodyHuts.xml": "ca9e6d527660353d6348685ef505550cdedeb9653b3f258c875f54cf67f85b38",
+        "DLC/Expansion2/Data/Expansion2_GoodyHuts.xml": "d6186f1c5d32e5bb7b861d317153fef09bb0406945537eb32009e656637c3869"
+      },
+      "groups": {
+        "GOODYHUT_CULTURE": {
+          "GoodyHutType": "GOODYHUT_CULTURE",
+          "Weight": "100"
+        },
+        "GOODYHUT_GOLD": {
+          "GoodyHutType": "GOODYHUT_GOLD",
+          "Weight": "100"
+        },
+        "GOODYHUT_FAITH": {
+          "GoodyHutType": "GOODYHUT_FAITH",
+          "Weight": "100"
+        },
+        "GOODYHUT_MILITARY": {
+          "GoodyHutType": "GOODYHUT_MILITARY",
+          "Weight": "100"
+        },
+        "GOODYHUT_SCIENCE": {
+          "GoodyHutType": "GOODYHUT_SCIENCE",
+          "Weight": "100"
+        },
+        "GOODYHUT_SURVIVORS": {
+          "GoodyHutType": "GOODYHUT_SURVIVORS",
+          "Weight": "100"
+        },
+        "GOODYHUT_DIPLOMACY": {
+          "GoodyHutType": "GOODYHUT_DIPLOMACY",
+          "Weight": "100"
+        }
+      },
+      "rows": [
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_RELIC",
+          "Description": "LOC_GOODYHUT_CULTURE_RELIC_DESCRIPTION",
+          "Weight": "15",
+          "Relic": "true",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_CULTURE_GRANT_ONE_RELIC",
+          "id": "GOODYHUT_ONE_RELIC",
+          "label": "relic",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_TWO_CIVIC_BOOSTS",
+          "Description": "",
+          "Weight": "30",
+          "Turn": "30",
+          "ModifierID": "GOODY_CULTURE_GRANT_TWO_CIVIC_BOOSTS",
+          "id": "GOODYHUT_TWO_CIVIC_BOOSTS",
+          "label": "civic_boost",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_CULTURE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_CIVIC_BOOST",
+          "Description": "",
+          "Weight": "55",
+          "ModifierID": "GOODY_CULTURE_GRANT_ONE_CIVIC_BOOST",
+          "id": "GOODYHUT_ONE_CIVIC_BOOST",
+          "label": "civic_boost",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_LARGE_GOLD",
+          "Description": "LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "40",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_LARGE_MODIFIER",
+          "id": "GOODYHUT_LARGE_GOLD",
+          "label": "gold",
+          "weight": 15,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_LARGE_GOLD"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_MEDIUM_GOLD",
+          "Description": "LOC_GOODYHUT_MEDIUM_GOLD_DESCRIPTION",
+          "Weight": "30",
+          "Turn": "20",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_MEDIUM_MODIFIER",
+          "id": "GOODYHUT_MEDIUM_GOLD",
+          "label": "gold",
+          "weight": 30,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_MEDIUM_GOLD"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_GOLD",
+          "SubTypeGoodyHut": "GOODYHUT_SMALL_GOLD",
+          "Description": "LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION",
+          "Weight": "55",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_GOLD_SMALL_MODIFIER",
+          "id": "GOODYHUT_SMALL_GOLD",
+          "label": "gold",
+          "weight": 55,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_SMALL_GOLD"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_LARGE_FAITH",
+          "Description": "LOC_GOODYHUT_LARGE_FAITH_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "60",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_LARGE_MODIFIER",
+          "id": "GOODYHUT_LARGE_FAITH",
+          "label": "faith",
+          "weight": 15,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_LARGE_FAITH"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_MEDIUM_FAITH",
+          "Description": "LOC_GOODYHUT_MEDIUM_FAITH_DESCRIPTION",
+          "Weight": "30",
+          "Turn": "40",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_MEDIUM_MODIFIER",
+          "id": "GOODYHUT_MEDIUM_FAITH",
+          "label": "faith",
+          "weight": 30,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_MEDIUM_FAITH"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_FAITH",
+          "SubTypeGoodyHut": "GOODYHUT_SMALL_FAITH",
+          "Description": "LOC_GOODYHUT_SMALL_FAITH_DESCRIPTION",
+          "Weight": "55",
+          "Turn": "20",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_FAITH_SMALL_MODIFIER",
+          "id": "GOODYHUT_SMALL_FAITH",
+          "label": "faith",
+          "weight": 55,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_SMALL_FAITH"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_SCOUT",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_UNIT_DESCRIPTION",
+          "Weight": "35",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_SCOUT",
+          "id": "GOODYHUT_GRANT_SCOUT",
+          "label": "scout",
+          "weight": 35,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_UPGRADE",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_UPGRADE_DESCRIPTION",
+          "Weight": "0",
+          "UpgradeUnit": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_UPGRADE",
+          "id": "GOODYHUT_GRANT_UPGRADE",
+          "label": "unit_upgrade",
+          "weight": 0,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_EXPERIENCE",
+          "Description": "LOC_GOODYHUT_MILITARY_GRANT_EXPERIENCE_DESCRIPTION",
+          "Weight": "20",
+          "Experience": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_GRANT_EXPERIENCE",
+          "id": "GOODYHUT_GRANT_EXPERIENCE",
+          "label": "experience",
+          "weight": 20,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_HEAL",
+          "Description": "LOC_GOODYHUT_MILITARY_HEAL_DESCRIPTION",
+          "Weight": "25",
+          "Heal": "4",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_MILITARY_HEAL",
+          "id": "GOODYHUT_HEAL",
+          "label": "heal",
+          "weight": 25,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_TECH",
+          "Description": "LOC_GOODYHUT_SCIENCE_ONE_TECH_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "50",
+          "MinOneCity": "true",
+          "ModifierID": "GOODY_SCIENCE_GRANT_ONE_TECH",
+          "id": "GOODYHUT_ONE_TECH",
+          "label": "technology",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_TWO_TECH_BOOSTS",
+          "Weight": "30",
+          "Turn": "30",
+          "ModifierID": "GOODY_SCIENCE_GRANT_TWO_TECH_BOOSTS",
+          "id": "GOODYHUT_TWO_TECH_BOOSTS",
+          "label": "tech_boost",
+          "weight": 30,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SCIENCE",
+          "SubTypeGoodyHut": "GOODYHUT_ONE_TECH_BOOST",
+          "Weight": "55",
+          "ModifierID": "GOODY_SCIENCE_GRANT_ONE_TECH_BOOST",
+          "id": "GOODYHUT_ONE_TECH_BOOST",
+          "label": "tech_boost",
+          "weight": 55,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_ADD_POP",
+          "Description": "LOC_GOODYHUT_SURVIVORS_ADD_POP_DESCRIPTION",
+          "Weight": "40",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_ADD_POPULATION",
+          "id": "GOODYHUT_ADD_POP",
+          "label": "population",
+          "weight": 40,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_BUILDER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "35",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_BUILDER",
+          "id": "GOODYHUT_GRANT_BUILDER",
+          "label": "builder",
+          "weight": 35,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_TRADER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "25",
+          "MinOneCity": "true",
+          "Turn": "15",
+          "Trader": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_TRADER",
+          "id": "GOODYHUT_GRANT_TRADER",
+          "label": "trader",
+          "weight": 25,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_SURVIVORS",
+          "SubTypeGoodyHut": "GOODYHUT_GRANT_SETTLER",
+          "Description": "LOC_GOODYHUT_SURVIVORS_GRANT_UNIT_DESCRIPTION",
+          "Weight": "0",
+          "MinOneCity": "true",
+          "RequiresUnit": "true",
+          "ModifierID": "GOODY_SURVIVORS_GRANT_SETTLER",
+          "id": "GOODYHUT_GRANT_SETTLER",
+          "label": "settler",
+          "weight": 0,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_DIPLOMACY",
+          "SubTypeGoodyHut": "GOODYHUT_GOVERNOR_TITLE",
+          "Description": "LOC_GOODYHUT_DIPLOMACY_GOVERNOR_TITLE_DESCRIPTION",
+          "Weight": "15",
+          "Turn": "30",
+          "ModifierID": "GOODY_DIPLOMACY_GRANT_GOVERNOR_TITLE",
+          "id": "GOODYHUT_GOVERNOR_TITLE",
+          "label": "governor",
+          "weight": 15,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_DIPLOMACY",
+          "SubTypeGoodyHut": "GOODYHUT_ENVOY",
+          "Description": "LOC_GOODYHUT_DIPLOMACY_ENVOY_DESCRIPTION",
+          "Weight": "40",
+          "ModifierID": "GOODY_DIPLOMACY_GRANT_ENVOY",
+          "id": "GOODYHUT_ENVOY",
+          "label": "envoy",
+          "weight": 40,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_ENVOY",
+            "CityState": "true"
+          }
+        },
+        {
+          "GoodyHut": "GOODYHUT_DIPLOMACY",
+          "SubTypeGoodyHut": "GOODYHUT_FAVOR",
+          "Description": "LOC_GOODYHUT_DIPLOMACY_FAVOR_DESCRIPTION",
+          "Weight": "45",
+          "Turn": "30",
+          "ModifierID": "GOODY_DIPLOMACY_GRANT_FAVOR",
+          "id": "GOODYHUT_FAVOR",
+          "label": "favor",
+          "weight": 45,
+          "xp2": {}
+        },
+        {
+          "GoodyHut": "GOODYHUT_MILITARY",
+          "SubTypeGoodyHut": "GOODYHUT_RESOURCES",
+          "Description": "LOC_GOODYHUT_MILITARY_RESOURCES_DESCRIPTION",
+          "Weight": "20",
+          "ModifierID": "GOODY_MILITARY_ADJUST_STRATEGIC_RESOURCES",
+          "id": "GOODYHUT_RESOURCES",
+          "label": "strategic_resource",
+          "weight": 20,
+          "xp2": {
+            "SubTypeGoodyHut": "GOODYHUT_RESOURCES",
+            "StrategicResources": "true"
+          }
+        }
+      ],
+      "counts": {
+        "groups": 7,
+        "rows": 24,
+        "positive": 22,
+        "labels": 16
+      }
+    }
+  },
+  "examples": {
+    "turn1_unknown": [
+      {
+        "id": "GOODYHUT_ONE_RELIC",
+        "label": "relic",
+        "group": "GOODYHUT_CULTURE",
+        "weight": 15,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city",
+          "relic_slot"
+        ]
+      },
+      {
+        "id": "GOODYHUT_TWO_CIVIC_BOOSTS",
+        "label": "civic_boost",
+        "group": "GOODYHUT_CULTURE",
+        "weight": 30,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "civic_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ONE_CIVIC_BOOST",
+        "label": "civic_boost",
+        "group": "GOODYHUT_CULTURE",
+        "weight": 55,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "civic_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_LARGE_GOLD",
+        "label": "gold",
+        "group": "GOODYHUT_GOLD",
+        "weight": 15,
+        "turn": 40,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city"
+        ]
+      },
+      {
+        "id": "GOODYHUT_MEDIUM_GOLD",
+        "label": "gold",
+        "group": "GOODYHUT_GOLD",
+        "weight": 30,
+        "turn": 20,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city"
+        ]
+      },
+      {
+        "id": "GOODYHUT_SMALL_GOLD",
+        "label": "gold",
+        "group": "GOODYHUT_GOLD",
+        "weight": 55,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city"
+        ]
+      },
+      {
+        "id": "GOODYHUT_LARGE_FAITH",
+        "label": "faith",
+        "group": "GOODYHUT_FAITH",
+        "weight": 15,
+        "turn": 60,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city"
+        ]
+      },
+      {
+        "id": "GOODYHUT_MEDIUM_FAITH",
+        "label": "faith",
+        "group": "GOODYHUT_FAITH",
+        "weight": 30,
+        "turn": 40,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city"
+        ]
+      },
+      {
+        "id": "GOODYHUT_SMALL_FAITH",
+        "label": "faith",
+        "group": "GOODYHUT_FAITH",
+        "weight": 55,
+        "turn": 20,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_SCOUT",
+        "label": "scout",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 35,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city",
+          "unit"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_UPGRADE",
+        "label": "unit_upgrade",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 0,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "zero_weight"
+        ],
+        "unknown": [
+          "unit"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_EXPERIENCE",
+        "label": "experience",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 20,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "unit"
+        ]
+      },
+      {
+        "id": "GOODYHUT_HEAL",
+        "label": "heal",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 25,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "unit",
+          "hurt"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ONE_TECH",
+        "label": "technology",
+        "group": "GOODYHUT_SCIENCE",
+        "weight": 15,
+        "turn": 50,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city",
+          "technology_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_TWO_TECH_BOOSTS",
+        "label": "tech_boost",
+        "group": "GOODYHUT_SCIENCE",
+        "weight": 30,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "technology_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ONE_TECH_BOOST",
+        "label": "tech_boost",
+        "group": "GOODYHUT_SCIENCE",
+        "weight": 55,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "technology_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ADD_POP",
+        "label": "population",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 40,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city",
+          "unit"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_BUILDER",
+        "label": "builder",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 35,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city",
+          "unit"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_TRADER",
+        "label": "trader",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 25,
+        "turn": 15,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "city",
+          "unit",
+          "trade_slot"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_SETTLER",
+        "label": "settler",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 0,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "zero_weight"
+        ],
+        "unknown": [
+          "city",
+          "unit"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GOVERNOR_TITLE",
+        "label": "governor",
+        "group": "GOODYHUT_DIPLOMACY",
+        "weight": 15,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_ENVOY",
+        "label": "envoy",
+        "group": "GOODYHUT_DIPLOMACY",
+        "weight": 40,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city_state"
+        ]
+      },
+      {
+        "id": "GOODYHUT_FAVOR",
+        "label": "favor",
+        "group": "GOODYHUT_DIPLOMACY",
+        "weight": 45,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_RESOURCES",
+        "label": "strategic_resource",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 20,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "strategic_resource"
+        ]
+      }
+    ],
+    "turn1_no_city": [
+      {
+        "id": "GOODYHUT_ONE_RELIC",
+        "label": "relic",
+        "group": "GOODYHUT_CULTURE",
+        "weight": 15,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "city"
+        ],
+        "unknown": [
+          "relic_slot"
+        ]
+      },
+      {
+        "id": "GOODYHUT_TWO_CIVIC_BOOSTS",
+        "label": "civic_boost",
+        "group": "GOODYHUT_CULTURE",
+        "weight": 30,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "civic_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ONE_CIVIC_BOOST",
+        "label": "civic_boost",
+        "group": "GOODYHUT_CULTURE",
+        "weight": 55,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "civic_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_LARGE_GOLD",
+        "label": "gold",
+        "group": "GOODYHUT_GOLD",
+        "weight": 15,
+        "turn": 40,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_MEDIUM_GOLD",
+        "label": "gold",
+        "group": "GOODYHUT_GOLD",
+        "weight": 30,
+        "turn": 20,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_SMALL_GOLD",
+        "label": "gold",
+        "group": "GOODYHUT_GOLD",
+        "weight": 55,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_LARGE_FAITH",
+        "label": "faith",
+        "group": "GOODYHUT_FAITH",
+        "weight": 15,
+        "turn": 60,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_MEDIUM_FAITH",
+        "label": "faith",
+        "group": "GOODYHUT_FAITH",
+        "weight": 30,
+        "turn": 40,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_SMALL_FAITH",
+        "label": "faith",
+        "group": "GOODYHUT_FAITH",
+        "weight": 55,
+        "turn": 20,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_GRANT_SCOUT",
+        "label": "scout",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 35,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_GRANT_UPGRADE",
+        "label": "unit_upgrade",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 0,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "zero_weight"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_GRANT_EXPERIENCE",
+        "label": "experience",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 20,
+        "turn": 0,
+        "status": "candidate",
+        "excluded_by": [],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_HEAL",
+        "label": "heal",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 25,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "hurt"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_ONE_TECH",
+        "label": "technology",
+        "group": "GOODYHUT_SCIENCE",
+        "weight": 15,
+        "turn": 50,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": [
+          "technology_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_TWO_TECH_BOOSTS",
+        "label": "tech_boost",
+        "group": "GOODYHUT_SCIENCE",
+        "weight": 30,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": [
+          "technology_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ONE_TECH_BOOST",
+        "label": "tech_boost",
+        "group": "GOODYHUT_SCIENCE",
+        "weight": 55,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "technology_available"
+        ]
+      },
+      {
+        "id": "GOODYHUT_ADD_POP",
+        "label": "population",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 40,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_GRANT_BUILDER",
+        "label": "builder",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 35,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_GRANT_TRADER",
+        "label": "trader",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 25,
+        "turn": 15,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate",
+          "city"
+        ],
+        "unknown": [
+          "trade_slot"
+        ]
+      },
+      {
+        "id": "GOODYHUT_GRANT_SETTLER",
+        "label": "settler",
+        "group": "GOODYHUT_SURVIVORS",
+        "weight": 0,
+        "turn": 0,
+        "status": "excluded",
+        "excluded_by": [
+          "zero_weight",
+          "city"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_GOVERNOR_TITLE",
+        "label": "governor",
+        "group": "GOODYHUT_DIPLOMACY",
+        "weight": 15,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_ENVOY",
+        "label": "envoy",
+        "group": "GOODYHUT_DIPLOMACY",
+        "weight": 40,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "city_state"
+        ]
+      },
+      {
+        "id": "GOODYHUT_FAVOR",
+        "label": "favor",
+        "group": "GOODYHUT_DIPLOMACY",
+        "weight": 45,
+        "turn": 30,
+        "status": "excluded",
+        "excluded_by": [
+          "turn_gate_candidate"
+        ],
+        "unknown": []
+      },
+      {
+        "id": "GOODYHUT_RESOURCES",
+        "label": "strategic_resource",
+        "group": "GOODYHUT_MILITARY",
+        "weight": 20,
+        "turn": 0,
+        "status": "unknown",
+        "excluded_by": [],
+        "unknown": [
+          "strategic_resource"
+        ]
+      }
+    ]
+  }
+}

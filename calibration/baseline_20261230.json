@@ -1,0 +1,185 @@
+{
+  "method": "LCG modular offset; historical trace and marked events are separate evidence",
+  "same_session_declared": false,
+  "trace": {
+    "sync_rows": 13687,
+    "valid_rows": 13687,
+    "rejected_rows": 0,
+    "other_stream_rows": 0,
+    "seed_discontinuities": 4,
+    "turn_boundaries": 27,
+    "distinct_labels": 58,
+    "top_labels": {
+      "Random Diplomatic Value": 8704,
+      "Random Direction": 1577,
+      "Pillage Improvement Chance": 693,
+      "GetNextBuyablePlot picker": 552,
+      "Unknown": 384,
+      "[BarbarianTribe_Instance] Conversion Point Chance": 309,
+      "Random value for CombatResults Object": 246,
+      "Unit Combat Damage": 149,
+      "Barb Tribe Roll": 133,
+      "Boosted Yield Chance": 76,
+      "Random River": 47,
+      "Random Lake Range": 46,
+      "Choosing a random prerequisite for a tech to have": 42,
+      "City Build District Choice": 39,
+      "Generating a random new Great Person": 37
+    },
+    "village_group_calls": 12,
+    "village_sub_calls": 12,
+    "verified_adjacent_pairs": 12,
+    "village_group_ranges": {
+      "4000": 3,
+      "4800": 2,
+      "4400": 1,
+      "5200": 3,
+      "5600": 2,
+      "800": 1
+    },
+    "following_contiguous_count": 12,
+    "following_labels": {
+      "Rolling for chance to discover a Secret Society": 8,
+      "Choosing a Relic": 1,
+      "Choosing random civic boost to grant based on era": 1,
+      "Choosing a Citizen Name": 1,
+      "Choosing random tech boost to grant based on era": 1
+    },
+    "village_pairs": [
+      {
+        "turn": 4,
+        "group_range": 4000,
+        "sub_range": 55,
+        "group_roll": 1042,
+        "sub_roll": 22,
+        "line": 7399,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 4,
+        "group_range": 4000,
+        "sub_range": 75,
+        "group_roll": 3668,
+        "sub_roll": 31,
+        "line": 7407,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 5,
+        "group_range": 4800,
+        "sub_range": 40,
+        "group_roll": 4187,
+        "sub_roll": 12,
+        "line": 7527,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 6,
+        "group_range": 4400,
+        "sub_range": 55,
+        "group_roll": 1816,
+        "sub_roll": 24,
+        "line": 7644,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 10,
+        "group_range": 4000,
+        "sub_range": 55,
+        "group_roll": 1620,
+        "sub_roll": 15,
+        "line": 8169,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 13,
+        "group_range": 5200,
+        "sub_range": 40,
+        "group_roll": 4880,
+        "sub_roll": 7,
+        "line": 8819,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 13,
+        "group_range": 5600,
+        "sub_range": 70,
+        "group_roll": 470,
+        "sub_roll": 9,
+        "line": 8824,
+        "following": "Choosing a Relic",
+        "following_contiguous": true
+      },
+      {
+        "turn": 18,
+        "group_range": 800,
+        "sub_range": 100,
+        "group_roll": 599,
+        "sub_roll": 14,
+        "line": 9792,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 20,
+        "group_range": 5200,
+        "sub_range": 85,
+        "group_roll": 33,
+        "sub_roll": 20,
+        "line": 10137,
+        "following": "Choosing random civic boost to grant based on era",
+        "following_contiguous": true
+      },
+      {
+        "turn": 21,
+        "group_range": 5200,
+        "sub_range": 55,
+        "group_roll": 1961,
+        "sub_roll": 38,
+        "line": 10343,
+        "following": "Rolling for chance to discover a Secret Society",
+        "following_contiguous": true
+      },
+      {
+        "turn": 25,
+        "group_range": 4800,
+        "sub_range": 75,
+        "group_roll": 4200,
+        "sub_roll": 26,
+        "line": 10961,
+        "following": "Choosing a Citizen Name",
+        "following_contiguous": true
+      },
+      {
+        "turn": 26,
+        "group_range": 5600,
+        "sub_range": 85,
+        "group_roll": 3802,
+        "sub_roll": 48,
+        "line": 11140,
+        "following": "Choosing random tech boost to grant based on era",
+        "following_contiguous": true
+      }
+    ]
+  },
+  "current_db": {
+    "positive_weight_groups": 6,
+    "total_base_group_weight": 600,
+    "all_subtypes": 20,
+    "positive_weight_subtypes": 18,
+    "hypothetical_max_range_if_weight_times_8": 4800,
+    "historical_pairs_exceeding_hypothetical_current_cap": 5,
+    "warning": "Current cache may not match save/DLC or true scaling. A mismatch is a model/metadata flag, not a proven mechanism."
+  },
+  "mixed1": {
+    "runs_started": 0,
+    "finished": [],
+    "event_offsets": []
+  }
+}

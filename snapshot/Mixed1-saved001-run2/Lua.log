@@ -1,0 +1,340 @@
+DebugHotloadCache: GameDebug initialized!
+Test: Test.LUA loaded!
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+LoadGameMenu: LoadGameMenu::OnLoadYes() leaving the network session.
+LoadScreen: true
+LoadScreen: false
+LoadScreen: true
+LoadScreen: true
+DoublePantheon_Gameplay: Double Pantheon gameplay script loaded
+Probe: VL|RULES|7|23
+Probe: VL|probe|-1603031252
+WorldCongress: Initializing World Congress Lua
+FCAC_Diagnostic: [FCAC] Diagnostic script loaded (v2)
+MapLabelManager: 地中海 (-nan, -nan)
+MapPinManager: DMT_MapPinManager Loading mappinmanager.lua as base file
+MapSearchPanel: Created SearchContext 'MapSearch_Primary'
+MapSearchPanel: Created SearchContext 'MapSearch_Suggestions'
+TradeOverview: Initializing BTS Trade Overview
+TradeOverview: Initializing BTS Trade Support Tracker
+ReportsList: Loading ReportsListLoader.lua from ReportsList Loader 1.1
+ReportsList: OK loaded ReportsListLoader.lua from ReportsList Loader
+GreatPeoplePopup: Loading GreatPeoplePopup.lua from RGP Mod, version 5.0
+GreatPeoplePopup: OK loaded GreatPeoplePopup.lua from RGP Mod
+ReportScreen: Loading ReportScreen.lua from Better Report Screen version 7.0
+ReportScreen: Rise & Fall    :	YES
+ReportScreen: Gathering Storm:	YES
+ReportScreen: Monopolies     :	no
+ReportScreen: BRS: Loaded file BRSPage_Yields.lua
+ReportScreen: BRS: Loaded file BRSPage_Resources.lua
+ReportScreen: BRS: Loaded file BRSPage_Gossip.lua
+ReportScreen: BRS: Loaded file BRSPage_CityStatus.lua
+ReportScreen: BRS: Loaded file BRSPage_Units.lua
+ReportScreen: BRS: Loaded file BRSPage_Deals.lua
+ReportScreen: BRS: Loaded file BRSPage_Policy.lua
+ReportScreen: BRS: Loaded file BRSPage_Minor.lua
+ReportScreen: BRS: Loaded file BRSPage_Cities2.lua
+ReportScreen: OK loaded ReportScreen.lua from Better Report Screen
+TradeRouteChooser: Initializing BTS Trade Route Chooser
+TradeRouteChooser: Initializing BTS Trade Support Automater
+TradeRouteChooser: No running route data was found, on load.
+TradeOriginChooser: Initializing BTS Trade Origin Chooser
+MapPinPopup: initializing MapTacks.IconOptions(0)
+MapPinPopup: Selected 16 columns
+MapPinPopup: DMT_MapPinPopup Loading mappinpopup.lua as base file
+DiplomacyActionView: QD_DiplomacyActionView loading DiplomacyActionView_Expansion2.lua as base file
+CivilopediaScreen: Loading CivilopediaPage_GreatPerson.lua from RGP Mod, version 5.0
+CivilopediaScreen: OK loaded CivilopediaPage_GreatPerson.lua from RGP Mod
+CivilopediaScreen: Loading CivilopediaPage_GreatPerson.lua from RGP Mod, version 5.0
+CivilopediaScreen: OK loaded CivilopediaPage_GreatPerson.lua from RGP Mod
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3685869799/AWASE_MOD_0315_13_00
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3755368190/AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES
+AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES: AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES loaded.
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2794603014/UI/Additions/DetailedWonderReminder_Button
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2794603014/UI/Additions/DetailedWonderReminder_Panel
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2428969051/ui/dmt_yieldcalculator
+dmt_yieldcalculator: Loading DMT_YieldCalculator.lua
+dmt_yieldcalculator: Loading DMT_ModifierCalculator.lua
+dmt_yieldcalculator: Loading DMT_ModifierRequirementChecker.lua
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_dealpopup
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_launchbutton
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_offerautomator
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_exchange
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_purchase
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_sale
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/1312585482/RealModifierAnalysis
+RealModifierAnalysis: Loading Real Modifier Analysis.lua from Better Report Screen version 7.0
+RealModifierAnalysis: OK loaded Real Modifier Analysis.lua from Better Report Screen
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3736676129/UI/AWASE0530_RANGE_DISPLAY
+InGame: Loading InGame UI - C:/Users/23989/Documents/My Games/Sid Meier's Civilization VI/Mods/VillageLens/VillageLens
+VillageLens: VL|UI ready|mixed1
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/DedicationPopup
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/DisloyalCityChooser
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/EraProgressPanel
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/EraReviewPopup
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/ExpansionIntro
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/GovernorAssignmentChooser
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/GovernorPanel
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/HistoricMoments
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/WorldCrisisPopup
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/873246701/Settings/BTS_SettingsPanel
+BTS_SettingsPanel: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+BTS_SettingsPanel:           BTS Settings Panel
+BTS_SettingsPanel: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TradeOverview: Trade Support: BTS settings changed
+TradeOverview: Trade Overview: BTS settings changed
+TradeRouteChooser: Trade Route Chooser: BTS settings changed
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3801661732/DoublePantheon_ActionButton
+DoublePantheon_ActionButton: [DoublePantheon] Action button UI loaded
+TutorialUIRoot: Tutorial: Firaxis in game tutorial prompts.
+TutorialUIRoot: Version: 1
+TutorialUIRoot: Loading bank of items for tutorial scenario: 'BASE'
+VillageLens: VL|AUTO|tick
+VillageLens: VL|WAIT|inactive_0
+MapLabelManager: 地中海 (317.56335449219, -27.692640304565)
+LoadScreen: OnLoadGameViewStateDone
+VillageLens: VL|WAIT|range_flag
+FCAC_Diagnostic: [FCAC] Diagnostic error: D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:47: function expected instead of nil
+stack traceback:
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:47: in function '(anonymous)'
+	[C]: in function 'pcall'
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:26: in function 'FCAC_Report'
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:99: in function '(anonymous)'
+RangeStart: VL|RANGE|scout|4|196610
+RangeStart: VL|RANGE|scout|8|262147
+RangeStart: VL|RANGE|scout|12|327684
+TradeRouteChooser: No running route data was found, on load.
+VillageLens: VL|AUTO|start|mixed
+VillageLens: VL|SETUP|0|-1424172973|1
+VillageLens: VL|CASE|1|no_city|6|8|1|0|3|1098262189|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2
+VillageLens: VL|MARK|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2|D
+VillageLens: VL|STATE|1|1098262189|城:无 伤:否 遗物:无 商路:无 城邦:有 战略:无 史:0
+VillageLens: VL|BEFORE|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2|GOODYHUT_ONE_TECH_BOOST
+Probe: VL|UnitMoveComplete|1|1|376278064|0|262147|6|8
+Probe: VL|DELTA|UnitMoveComplete|1|-1603031252|376278064|12
+Probe: VL|GoodyHutReward|2|1|376278064|0|262147|-1068790248|51039867
+Probe: VL|HIST|0|GOODYHUT_SCIENCE|1
+VillageLens: VL|CHECK|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2|GOODYHUT_ONE_TECH_BOOST|GOODYHUT_ONE_TECH_BOOST|hit
+VillageLens: VL|CASE|2|no_city|8|8|2|0|2|376278064|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2
+VillageLens: VL|MARK|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2|D
+VillageLens: VL|STATE|1|376278064|城:无 伤:否 遗物:无 商路:无 城邦:有 战略:无 史:1
+VillageLens: VL|BEFORE|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2|GOODYHUT_GRANT_EXPERIENCE
+Probe: VL|UnitMoveComplete|3|1|58684974|0|262147|8|8
+Probe: VL|DELTA|UnitMoveComplete|1|376278064|58684974|2
+Probe: VL|GoodyHutReward|4|1|58684974|0|262147|1623514478|-897059678
+Probe: VL|HIST|0|GOODYHUT_MILITARY|1
+VillageLens: VL|CHECK|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2|GOODYHUT_GRANT_EXPERIENCE|GOODYHUT_GRANT_EXPERIENCE|hit
+VillageLens: VL|CITY|58684974|58684974
+VillageLens: VL|CASE|3|city|6|12|1|0|3|58684974|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3
+VillageLens: VL|MARK|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3|D
+VillageLens: VL|STATE|1|58684974|城:有 伤:否 遗物:有 商路:无 城邦:有 战略:无 史:2
+VillageLens: VL|BEFORE|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3|GOODYHUT_GRANT_SCOUT
+Probe: VL|UnitMoveComplete|5|1|-1789445284|0|327684|6|12
+Probe: VL|DELTA|UnitMoveComplete|1|58684974|-1789445284|2
+Probe: VL|GoodyHutReward|6|1|-1789445284|0|327684|-2010932837|-856816033
+Probe: VL|HIST|0|GOODYHUT_GOLD|1
+VillageLens: VL|CHECK|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3|GOODYHUT_GRANT_SCOUT|GOODYHUT_SMALL_GOLD|miss
+VillageLens: VL|CASE|4|city|8|12|2|0|2|-1789445284|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2
+VillageLens: VL|MARK|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2|D
+VillageLens: VL|STATE|1|-1789445284|城:有 伤:否 遗物:有 商路:无 城邦:有 战略:无 史:3
+VillageLens: VL|BEFORE|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2|GOODYHUT_GRANT_EXPERIENCE
+Probe: VL|UnitMoveComplete|7|1|-695154886|0|327684|8|12
+Probe: VL|DELTA|UnitMoveComplete|1|-1789445284|-695154886|2
+Probe: VL|GoodyHutReward|8|1|-695154886|0|327684|1623514478|-897059678
+Probe: VL|HIST|0|GOODYHUT_MILITARY|2
+VillageLens: VL|CHECK|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2|GOODYHUT_GRANT_EXPERIENCE|GOODYHUT_GRANT_EXPERIENCE|hit
+Probe: VL|UnitMoveComplete|9|1|-695154886|0|131073|3|8
+VillageLens: VL|DETOUR|131073|3|8|-695154886|-695154886
+VillageLens: VL|CASE|5|after_warrior|6|4|1|0|3|-695154886|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0
+VillageLens: VL|MARK|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0|D
+VillageLens: VL|STATE|1|-695154886|城:有 伤:否 遗物:有 商路:无 城邦:有 战略:无 史:4
+VillageLens: VL|BEFORE|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0|GOODYHUT_SMALL_GOLD
+Probe: VL|UnitMoveComplete|10|1|-184443935|0|196610|6|4
+Probe: VL|DELTA|UnitMoveComplete|1|-695154886|-184443935|3
+Probe: VL|GoodyHutReward|11|1|-184443935|0|196610|301278043|-1593446804
+Probe: VL|HIST|0|GOODYHUT_CULTURE|1
+VillageLens: VL|CHECK|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0|GOODYHUT_SMALL_GOLD|GOODYHUT_ONE_CIVIC_BOOST|miss
+VillageLens: VL|CASE|6|after_warrior|8|4|2|0|2|-184443935|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0
+VillageLens: VL|MARK|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0|D
+VillageLens: VL|STATE|1|-184443935|城:有 伤:否 遗物:有 商路:无 城邦:有 战略:无 史:5
+VillageLens: VL|BEFORE|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0|GOODYHUT_ADD_POP
+Probe: VL|UnitMoveComplete|12|1|-1401054732|0|196610|8|4
+Probe: VL|DELTA|UnitMoveComplete|1|-184443935|-1401054732|3
+Probe: VL|GoodyHutReward|13|1|-1401054732|0|196610|-1068790248|51039867
+Probe: VL|HIST|0|GOODYHUT_SCIENCE|2
+VillageLens: VL|CHECK|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0|GOODYHUT_ADD_POP|GOODYHUT_ONE_TECH_BOOST|miss
+VillageLens: VL|AUTO|complete|6|3
+VillageLens: VL|UI ready|mixed1
+VillageLens: VL|AUTO|tick
+VillageLens: VL|WAIT|settling
+VillageLens: VL|WAIT|scout_8
+VillageLens: VL|AUTO|timeout_waiting_scout_8|0|0
+Mods: Failed to create mods browser search context!
+Test: Test.LUA loaded!
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+JoiningRoom: OnFinishedGameplayContentConfigure() g_waitingForContentConfigure=true
+LoadGameMenu: LoadGameMenu::OnLoadYes() leaving the network session.
+LoadScreen: true
+LoadScreen: false
+LoadScreen: true
+LoadScreen: true
+DoublePantheon_Gameplay: Double Pantheon gameplay script loaded
+Probe: VL|RULES|7|23
+Probe: VL|probe|-1603031252
+WorldCongress: Initializing World Congress Lua
+FCAC_Diagnostic: [FCAC] Diagnostic script loaded (v2)
+MapLabelManager: 地中海 (317.56335449219, -27.692640304565)
+MapPinManager: DMT_MapPinManager Loading mappinmanager.lua as base file
+MapSearchPanel: Created SearchContext 'MapSearch_Primary'
+MapSearchPanel: Created SearchContext 'MapSearch_Suggestions'
+TradeOverview: Initializing BTS Trade Overview
+TradeOverview: Initializing BTS Trade Support Tracker
+ReportsList: Loading ReportsListLoader.lua from ReportsList Loader 1.1
+ReportsList: OK loaded ReportsListLoader.lua from ReportsList Loader
+GreatPeoplePopup: Loading GreatPeoplePopup.lua from RGP Mod, version 5.0
+GreatPeoplePopup: OK loaded GreatPeoplePopup.lua from RGP Mod
+ReportScreen: Loading ReportScreen.lua from Better Report Screen version 7.0
+ReportScreen: Rise & Fall    :	YES
+ReportScreen: Gathering Storm:	YES
+ReportScreen: Monopolies     :	no
+ReportScreen: BRS: Loaded file BRSPage_Yields.lua
+ReportScreen: BRS: Loaded file BRSPage_Resources.lua
+ReportScreen: BRS: Loaded file BRSPage_Gossip.lua
+ReportScreen: BRS: Loaded file BRSPage_CityStatus.lua
+ReportScreen: BRS: Loaded file BRSPage_Units.lua
+ReportScreen: BRS: Loaded file BRSPage_Deals.lua
+ReportScreen: BRS: Loaded file BRSPage_Policy.lua
+ReportScreen: BRS: Loaded file BRSPage_Minor.lua
+ReportScreen: BRS: Loaded file BRSPage_Cities2.lua
+ReportScreen: OK loaded ReportScreen.lua from Better Report Screen
+TradeRouteChooser: Initializing BTS Trade Route Chooser
+TradeRouteChooser: Initializing BTS Trade Support Automater
+TradeRouteChooser: No running route data was found, on load.
+TradeOriginChooser: Initializing BTS Trade Origin Chooser
+MapPinPopup: initializing MapTacks.IconOptions(0)
+MapPinPopup: Selected 16 columns
+MapPinPopup: DMT_MapPinPopup Loading mappinpopup.lua as base file
+DiplomacyActionView: QD_DiplomacyActionView loading DiplomacyActionView_Expansion2.lua as base file
+CivilopediaScreen: Loading CivilopediaPage_GreatPerson.lua from RGP Mod, version 5.0
+CivilopediaScreen: OK loaded CivilopediaPage_GreatPerson.lua from RGP Mod
+CivilopediaScreen: Loading CivilopediaPage_GreatPerson.lua from RGP Mod, version 5.0
+CivilopediaScreen: OK loaded CivilopediaPage_GreatPerson.lua from RGP Mod
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3685869799/AWASE_MOD_0315_13_00
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3755368190/AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES
+AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES: AWASE0617_WONDERS_SHOW_BUILDABLE_CITIES loaded.
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2794603014/UI/Additions/DetailedWonderReminder_Button
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2794603014/UI/Additions/DetailedWonderReminder_Panel
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2428969051/ui/dmt_yieldcalculator
+dmt_yieldcalculator: Loading DMT_YieldCalculator.lua
+dmt_yieldcalculator: Loading DMT_ModifierCalculator.lua
+dmt_yieldcalculator: Loading DMT_ModifierRequirementChecker.lua
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_dealpopup
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_launchbutton
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_offerautomator
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_exchange
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_purchase
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/2460661464/ui/qd_popuptab_sale
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/1312585482/RealModifierAnalysis
+RealModifierAnalysis: Loading Real Modifier Analysis.lua from Better Report Screen version 7.0
+RealModifierAnalysis: OK loaded Real Modifier Analysis.lua from Better Report Screen
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3736676129/UI/AWASE0530_RANGE_DISPLAY
+InGame: Loading InGame UI - C:/Users/23989/Documents/My Games/Sid Meier's Civilization VI/Mods/VillageLens/VillageLens
+VillageLens: VL|UI ready|mixed1
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/DedicationPopup
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/DisloyalCityChooser
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/EraProgressPanel
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/EraReviewPopup
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/ExpansionIntro
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/GovernorAssignmentChooser
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/GovernorPanel
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/HistoricMoments
+InGame: Loading InGame UI - ../../../DLC/Expansion2/UI/Additions/WorldCrisisPopup
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/873246701/Settings/BTS_SettingsPanel
+BTS_SettingsPanel: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+BTS_SettingsPanel:           BTS Settings Panel
+BTS_SettingsPanel: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TradeOverview: Trade Support: BTS settings changed
+TradeOverview: Trade Overview: BTS settings changed
+TradeRouteChooser: Trade Route Chooser: BTS settings changed
+InGame: Loading InGame UI - D:/steam/steamapps/workshop/content/289070/3801661732/DoublePantheon_ActionButton
+DoublePantheon_ActionButton: [DoublePantheon] Action button UI loaded
+TutorialUIRoot: Tutorial: Firaxis in game tutorial prompts.
+TutorialUIRoot: Version: 1
+TutorialUIRoot: Loading bank of items for tutorial scenario: 'BASE'
+VillageLens: VL|AUTO|tick
+VillageLens: VL|WAIT|inactive_0
+MapLabelManager: 地中海 (317.56335449219, -27.692640304565)
+LoadScreen: OnLoadGameViewStateDone
+VillageLens: VL|WAIT|range_flag
+FCAC_Diagnostic: [FCAC] Diagnostic error: D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:47: function expected instead of nil
+stack traceback:
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:47: in function '(anonymous)'
+	[C]: in function 'pcall'
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:26: in function 'FCAC_Report'
+	D:\steam\steamapps\workshop\content\289070\3197114810\FCAC_Diagnostic.lua:99: in function '(anonymous)'
+RangeStart: VL|RANGE|scout|4|196610
+RangeStart: VL|RANGE|scout|8|262147
+RangeStart: VL|RANGE|scout|12|327684
+TradeRouteChooser: No running route data was found, on load.
+VillageLens: VL|AUTO|start|mixed
+VillageLens: VL|SETUP|0|-1424172973|1
+VillageLens: VL|CASE|1|no_city|6|8|1|0|3|1098262189|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2
+VillageLens: VL|MARK|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2|D
+VillageLens: VL|STATE|1|1098262189|城:无 伤:否 遗物:无 商路:无 城邦:无 战略:无 史:0
+VillageLens: VL|BEFORE|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2|GOODYHUT_ONE_TECH_BOOST
+Probe: VL|UnitMoveComplete|1|1|376278064|0|262147|6|8
+Probe: VL|DELTA|UnitMoveComplete|1|-1603031252|376278064|12
+Probe: VL|GoodyHutReward|2|1|376278064|0|262147|-1068790248|51039867
+Probe: VL|HIST|0|GOODYHUT_SCIENCE|1
+VillageLens: VL|CHECK|1/0/198/262147/1098262189/131073:21:194:2,196610:20:103:3,262147:20:199:3,327684:20:295:3,65536:0:195:2|GOODYHUT_ONE_TECH_BOOST|GOODYHUT_ONE_TECH_BOOST|hit
+VillageLens: VL|CASE|2|no_city|8|8|2|0|2|376278064|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2
+VillageLens: VL|MARK|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2|D
+VillageLens: VL|STATE|1|376278064|城:无 伤:否 遗物:无 商路:无 城邦:无 战略:无 史:1
+VillageLens: VL|BEFORE|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2|GOODYHUT_GRANT_EXPERIENCE
+Probe: VL|UnitMoveComplete|3|1|58684974|0|262147|8|8
+Probe: VL|DELTA|UnitMoveComplete|1|376278064|58684974|2
+Probe: VL|GoodyHutReward|4|1|58684974|0|262147|1623514478|-897059678
+Probe: VL|HIST|0|GOODYHUT_MILITARY|1
+VillageLens: VL|CHECK|1/0/200/262147/376278064/131073:21:194:2,196610:20:103:3,262147:20:198:2,327684:20:295:3,65536:0:195:2|GOODYHUT_GRANT_EXPERIENCE|GOODYHUT_GRANT_EXPERIENCE|hit
+VillageLens: VL|CITY|58684974|58684974
+VillageLens: VL|CASE|3|city|6|12|1|0|3|58684974|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3
+VillageLens: VL|MARK|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3|D
+VillageLens: VL|STATE|1|58684974|城:有 伤:否 遗物:有 商路:无 城邦:无 战略:无 史:2
+VillageLens: VL|BEFORE|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3|GOODYHUT_SMALL_GOLD
+Probe: VL|UnitMoveComplete|5|1|-1789445284|0|327684|6|12
+Probe: VL|DELTA|UnitMoveComplete|1|58684974|-1789445284|2
+Probe: VL|GoodyHutReward|6|1|-1789445284|0|327684|-2010932837|-856816033
+Probe: VL|HIST|0|GOODYHUT_GOLD|1
+VillageLens: VL|CHECK|1/0/294/327684/58684974/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:295:3|GOODYHUT_SMALL_GOLD|GOODYHUT_SMALL_GOLD|hit
+VillageLens: VL|CASE|4|city|8|12|2|0|2|-1789445284|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2
+VillageLens: VL|MARK|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2|D
+VillageLens: VL|STATE|1|-1789445284|城:有 伤:否 遗物:有 商路:无 城邦:无 战略:无 史:3
+VillageLens: VL|BEFORE|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2|GOODYHUT_GRANT_EXPERIENCE
+Probe: VL|UnitMoveComplete|7|1|-695154886|0|327684|8|12
+Probe: VL|DELTA|UnitMoveComplete|1|-1789445284|-695154886|2
+Probe: VL|GoodyHutReward|8|1|-695154886|0|327684|1623514478|-897059678
+Probe: VL|HIST|0|GOODYHUT_MILITARY|2
+VillageLens: VL|CHECK|1/0/296/327684/-1789445284/131073:21:194:2,196610:20:103:3,262147:20:200:0,327684:20:294:2|GOODYHUT_GRANT_EXPERIENCE|GOODYHUT_GRANT_EXPERIENCE|hit
+Probe: VL|UnitMoveComplete|9|1|-695154886|0|131073|3|8
+VillageLens: VL|DETOUR|131073|3|8|-695154886|-695154886
+VillageLens: VL|CASE|5|after_warrior|6|4|1|0|3|-695154886|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0
+VillageLens: VL|MARK|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0|D
+VillageLens: VL|STATE|1|-695154886|城:有 伤:否 遗物:有 商路:无 城邦:无 战略:无 史:4
+VillageLens: VL|BEFORE|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0|GOODYHUT_ONE_CIVIC_BOOST
+Probe: VL|UnitMoveComplete|10|1|-184443935|0|196610|6|4
+Probe: VL|DELTA|UnitMoveComplete|1|-695154886|-184443935|3
+Probe: VL|GoodyHutReward|11|1|-184443935|0|196610|301278043|-1593446804
+Probe: VL|HIST|0|GOODYHUT_CULTURE|1
+VillageLens: VL|CHECK|1/0/102/196610/-695154886/131073:21:195:1,196610:20:103:3,262147:20:200:0,327684:20:296:0|GOODYHUT_ONE_CIVIC_BOOST|GOODYHUT_ONE_CIVIC_BOOST|hit
+VillageLens: VL|CASE|6|after_warrior|8|4|2|0|2|-184443935|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0
+VillageLens: VL|MARK|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0|D
+VillageLens: VL|STATE|1|-184443935|城:有 伤:否 遗物:有 商路:无 城邦:无 战略:无 史:5
+VillageLens: VL|BEFORE|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0|GOODYHUT_ONE_TECH_BOOST
+Probe: VL|UnitMoveComplete|12|1|-1401054732|0|196610|8|4
+Probe: VL|DELTA|UnitMoveComplete|1|-184443935|-1401054732|3
+Probe: VL|GoodyHutReward|13|1|-1401054732|0|196610|-1068790248|51039867
+Probe: VL|HIST|0|GOODYHUT_SCIENCE|2
+VillageLens: VL|CHECK|1/0/104/196610/-184443935/131073:21:195:1,196610:20:102:2,262147:20:200:0,327684:20:296:0|GOODYHUT_ONE_TECH_BOOST|GOODYHUT_ONE_TECH_BOOST|hit
+VillageLens: VL|AUTO|complete|6|6

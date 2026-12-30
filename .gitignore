@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.bak
+backup_pre_planner/
+Mixed1-status.log
+snapshot/AutoSave_*.Civ6Save
+snapshot/saved_001.Civ6Save
+snapshot/saved_002.Civ6Save

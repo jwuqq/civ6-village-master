@@ -1,0 +1,136 @@
+-- Gameplay-side RNG probe, action delta logger, and persistent goody-hut history.
+local function read()
+  local ok,x=pcall(function() return Game.GetRandomSeed() end)
+  if ok and type(x)=="number" then return x end
+end
+if ExposedMembers then ExposedMembers.VLRead=read end
+
+local function stepSeed(s)
+  local lo=s%65536
+  local hi=math.floor((s%4294967296)/65536)
+  local x=20077*lo+12345
+  return x%65536+65536*((math.floor(x/65536)+16838*lo+20077*hi)%65536)
+end
+local function offsetSeed(a,b,limit)
+  if type(a)~="number" or type(b)~="number" then return "NA" end
+  local target=b%4294967296
+  local cur=a%4294967296
+  for i=0,(limit or 256) do
+    if cur==target then return tostring(i) end
+    cur=stepSeed(cur)
+  end
+  return ">256"
+end
+
+local function groupTypeByHash(groupHash)
+  if not GameInfo or not GameInfo.GoodyHuts then return nil end
+  local ok,found=pcall(function()
+    for row in GameInfo.GoodyHuts() do
+      if row.Hash==groupHash or (DB and DB.MakeHash and DB.MakeHash(row.GoodyHutType)==groupHash) then
+        return row.GoodyHutType
+      end
+    end
+  end)
+  return ok and found or nil
+end
+
+local function getHistory(player)
+  local out={}
+  if not Game or not Game.GetProperty or not GameInfo or not GameInfo.GoodyHuts then return out end
+  pcall(function()
+    for row in GameInfo.GoodyHuts() do
+      if row.ImprovementType=="IMPROVEMENT_GOODY_HUT" and (row.Weight or 0)>0 then
+        local c=Game.GetProperty("VL_HIST_"..tostring(player).."_"..row.GoodyHutType)
+        if type(c)=="number" and c>0 then out[row.GoodyHutType]=c end
+      end
+    end
+  end)
+  return out
+end
+if ExposedMembers then ExposedMembers.VLGetHistory=getHistory end
+
+local function recordHistory(player,groupHash)
+  if not Game or not Game.SetProperty or not Game.GetProperty then return end
+  local gType=groupTypeByHash(groupHash)
+  if not gType then return end
+  local key="VL_HIST_"..tostring(player).."_"..gType
+  local count=(Game.GetProperty(key) or 0)+1
+  Game.SetProperty(key,count)
+  print("VL|HIST|"..tostring(player).."|"..gType.."|"..tostring(count))
+end
+
+local lastSeed=read()
+local seq=0
+local function logDelta(name,now)
+  if lastSeed~=nil and now~=nil and now~=lastSeed then
+    local d=offsetSeed(lastSeed,now,256)
+    print(table.concat({"VL","DELTA",name,tostring(Game.GetCurrentGameTurn()),tostring(lastSeed),tostring(now),d},"|"))
+  end
+  if now~=nil then lastSeed=now end
+end
+
+local function track(name,onFire)
+  local ok,err=pcall(function()
+    Events[name].Add(function(...)
+      seq=seq+1
+      local now=read()
+      local fields={"VL",name,tostring(seq),tostring(Game.GetCurrentGameTurn()),tostring(now or "NA")}
+      for i=1,select("#",...) do fields[#fields+1]=tostring((select(i,...))) end
+      print(table.concat(fields,"|"))
+      logDelta(name,now)
+      if onFire then pcall(onFire,...) end
+    end)
+  end)
+  if not ok then print("VL|missing|"..name.."|"..tostring(err)) end
+end
+
+track("UnitMoveComplete")
+track("GoodyHutReward",function(player,unit,group,sub)
+  recordHistory(player,group)
+end)
+for _,ev in ipairs({"CityAddedToMap","DiplomacyMeet","UnitPromoted","UnitDamageChanged","CombatVisBegin"}) do
+  pcall(function()
+    if Events[ev] and Events[ev].Add then
+      Events[ev].Add(function(...)
+        local now=read()
+        logDelta(ev,now)
+      end)
+    end
+  end)
+end
+
+-- Dump active GoodyHut ruleset fingerprint once on load for live verification.
+pcall(function()
+  if GameInfo and GameInfo.GoodyHuts and GameInfo.GoodyHutSubTypes then
+    local gCount,sCount=0,0
+    for g in GameInfo.GoodyHuts() do
+      if g.ImprovementType=="IMPROVEMENT_GOODY_HUT" and (g.Weight or 0)>0 then gCount=gCount+1 end
+    end
+    for r in GameInfo.GoodyHutSubTypes() do
+      if (r.Weight or 0)>0 then sCount=sCount+1 end
+    end
+    print("VL|RULES|"..tostring(gCount).."|"..tostring(sCount))
+  end
+end)
+-- Temporary 100-pickup live benchmark helper (ONLY active on 24x16 VillageRange when VL_BENCH100_ENABLED=true).
+local VL_BENCH100_ENABLED=false
+if ExposedMembers then
+  ExposedMembers.VLBenchEnabled=function() return VL_BENCH100_ENABLED end
+  ExposedMembers.VLBenchPrep=function(playerId,unitId,hutX,hutY,damage)
+    if not VL_BENCH100_ENABLED then return false,"disabled" end
+    local w,h=Map.GetGridSize()
+    if w~=24 or h~=16 then return false,"not_range" end
+    local u=UnitManager.GetUnit(playerId,unitId)
+    if not u then return false,"no_unit" end
+    local p=Map.GetPlot(hutX,hutY)
+    if not p then return false,"no_plot" end
+    local hutIdx=GameInfo.Improvements.IMPROVEMENT_GOODY_HUT.Index
+    ImprovementBuilder.SetImprovementType(p,hutIdx,-1)
+    if type(damage)=="number" and u.SetDamage then u:SetDamage(damage) end
+    local curM=u:GetMovesRemaining() or 0
+    if curM<3 then UnitManager.ChangeMovesRemaining(u,3-curM) end
+    return true
+  end
+end
+
+print("VL|probe|"..tostring(lastSeed or "NA"))

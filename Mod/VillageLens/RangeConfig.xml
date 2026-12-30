@@ -1,0 +1,5 @@
+<GameInfo>
+  <Maps>
+    <Row File="VillageRange.lua" Name="村庄试验场 · 24×16" Description="单人测试。双人决斗，城邦设为零。西岛有六座村庄和三名侦察兵，东岛隔海放置对手。" DisableWorldWrap="1" Image="Map_InlandSea" SortIndex="3"/>
+  </Maps>
+</GameInfo>
