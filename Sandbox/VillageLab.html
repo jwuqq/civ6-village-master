@@ -28,7 +28,7 @@
 <script>
 'use strict';
 const names={tech:'科技尤里卡',xp:'经验',civic:'市政鼓舞',gold:'金币',relic:'圣遗物',population:'人口',builder:'建造者',scout:'侦察兵'};
-// Live-verified sync RNG costs (saved_001 + saved_002): plain move=0, capital found=0, first CS meet=2 (quest+sub), melee combat=2, ranged=1, landmark reveal=1.
+// Live-verified sync RNG costs (saved_001 + saved_002 + T41 live): plain move=0, capital found=0, first CS meet=2 (quest+sub), melee combat=5 (2 dmg + 3 CombatResults), ranged=4 (1 dmg + 3 CombatResults), landmark reveal=1.
 const units=['侦察兵','战士','开拓者'],costs={move:0,found:0,meet:2,build:0,reveal:0};
 function draw(s,n){s=(Math.imul(s,1103515245)+12345)>>>0;return [s,Math.floor((s>>>16)*n/65536)]}
 function advance(s,k){while(k-->0)s=draw(s,1)[0];return s}

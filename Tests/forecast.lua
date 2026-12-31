@@ -232,11 +232,103 @@ Players[0].GetUnits=origUnitsGetter
 tick(1)
 pin.Ask.click()
 assert(Controls.TurnSummary.text:find("1/2 当前预测",1,true), "Page 1 should show guaranteed summary")
+-- Verify multi-hex movement guidance is ALWAYS rendered tile-by-tile ("向...1格 → 向...1格"), never "2格"/"3格"!
+local origDist=Map.GetPlotDistance
+Map.GetPlotDistance=function() return 3 end
+tick(1)
+pin.Ask.click()
+assert(Controls.Title.text:find("1格 → ",1,true) and not Controls.Title.text:find("向.-3格"), "Movement text must be step-by-step 1格, got: "..tostring(Controls.Title.text))
+Map.GetPlotDistance=origDist
+tick(1)
+pin.Ask.click()
 -- Test right-flipping to Page 2 (Possible via Unit Movement) and back to Page 1!
 Controls.PageBtn.click()
 assert(Controls.TurnSummary.text:find("2/2 移动可能",1,true) and Controls.LblPageBtn.text:find("当前预测",1,true), "Page 2 flip failed")
 Controls.PageBtn.click()
 assert(Controls.TurnSummary.text:find("1/2 当前预测",1,true) and Controls.LblPageBtn.text:find("移动可能",1,true), "Page 1 flip back failed")
+
+-- Test combat RNG offsets: ranged = +4, melee = +5, and adjacent enemy civilians are ignored!
+do
+  local M=VLMath
+  local baseSeed=Game.GetRandomSeed()
+  local function stepN(s,n) for _=1,n do s=M.step(s) end return s end
+  local origGameUnits=GameInfo.Units
+  local origUnitsInPlot=Units.GetUnitsInPlot
+  local origAdj=Map.GetAdjacentPlot
+  local origCanStart=UnitManager.CanStartOperation
+  local origUnitOps=UnitOperationTypes
+  local origPlayers0Units=Players[0].GetUnits
+  local origSeedFn=Game.GetRandomSeed
+  local origTurnFn=Game.GetCurrentGameTurn
+
+  -- At turn 20 both SMALL_GOLD (55) and MEDIUM_GOLD (30) are eligible under speed=67.
+  Game.GetCurrentGameTurn=function() return 20 end
+  local testSeed=nil
+  local pTest=F.pool(20,true,false,67)
+  for s=1,2000 do
+    local r0=F.roll(pTest,s)
+    local r4=F.roll(pTest,stepN(s,4))
+    local r5=F.roll(pTest,stepN(s,5))
+    if r0 and r4 and r5 and r0~=r4 and r0~=r5 then testSeed=s break end
+  end
+  assert(testSeed, "Expected seed where +4 and +5 differ from base")
+  Game.GetRandomSeed=function() return testSeed end
+  GameInfo.Units={
+    [1]={UnitType="UNIT_WARRIOR",Name="勇士",Combat=20,RangedCombat=0},
+    [2]={UnitType="UNIT_SLINGER",Name="投石兵",Combat=5,RangedCombat=15},
+    [3]={UnitType="UNIT_BUILDER",Name="建造者",Combat=0,RangedCombat=0}
+  }
+  UnitOperationTypes={RANGE_ATTACK=101,FOUND_CITY=102,MOVE_TO=103}
+  local picker=obj(2); picker.GetID=function() return 10 end; picker.GetUnitType=function() return 1 end; picker.GetX=function() return 3 end; picker.GetY=function() return 0 end; picker.GetDamage=function() return 0 end
+  local slinger=obj(2); slinger.GetID=function() return 20 end; slinger.GetUnitType=function() return 2 end; slinger.GetX=function() return 5 end; slinger.GetY=function() return 0 end; slinger.GetDamage=function() return 0 end
+  local warrior=obj(2); warrior.GetID=function() return 30 end; warrior.GetUnitType=function() return 1 end; warrior.GetX=function() return 6 end; warrior.GetY=function() return 0 end; warrior.GetDamage=function() return 0 end
+  local enemyWarrior={GetOwner=function() return 63 end,GetUnitType=function() return 1 end}
+  local enemyBuilder={GetOwner=function() return 63 end,GetUnitType=function() return 3 end}
+  Players[0].GetUnits=function()
+    local list={picker,slinger,warrior}
+    return {Members=function() local i=0 return function() i=i+1 if list[i] then return i,list[i] end end end}
+  end
+  Map.GetAdjacentPlot=function(x,y,d)
+    if x==6 and y==0 and d==0 then return {GetX=function() return 7 end,GetY=function() return 0 end,GetIndex=function() return 7 end} end
+    return nil
+  end
+  -- Case 1: Adjacent enemy is a civilian builder + ranged slinger can attack -> only ranged +4 appears, NO melee +5!
+  Units.GetUnitsInPlot=function(p)
+    if p and p:GetX()==7 and p:GetY()==0 then return {enemyBuilder} end
+    return {}
+  end
+  UnitManager.CanStartOperation=function(u,op) return u:GetID()==20 and op==101 end
+  tick(1)
+  pin.Ask.click()
+  Controls.PageBtn.click()
+  assert(Controls.Step.text:find("RNG+4",1,true), "Expected ranged RNG+4 plan, got: "..tostring(Controls.Step.text))
+  assert(not Controls.TurnSummary.text:find("近战+5",1,true), "Civilian enemy must NOT trigger melee+5: "..tostring(Controls.TurnSummary.text))
+
+  -- Case 2: Adjacent enemy is a real combat warrior, disable ranged -> melee +5 appears!
+  Units.GetUnitsInPlot=function(p)
+    if p and p:GetX()==7 and p:GetY()==0 then return {enemyWarrior} end
+    return {}
+  end
+  UnitManager.CanStartOperation=function() return false end
+  tick(1)
+  pin.Ask.click()
+  Controls.PageBtn.click()
+  assert(Controls.Step.text:find("RNG+5",1,true) and Controls.TurnSummary.text:find("近战+5",1,true), "Expected melee RNG+5 plan, got: "..tostring(Controls.Step.text).." | "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- Restore mocks
+  GameInfo.Units=origGameUnits
+  Units.GetUnitsInPlot=origUnitsInPlot
+  Map.GetAdjacentPlot=origAdj
+  UnitManager.CanStartOperation=origCanStart
+  UnitOperationTypes=origUnitOps
+  Players[0].GetUnits=origPlayers0Units
+  Game.GetRandomSeed=origSeedFn
+  Game.GetCurrentGameTurn=origTurnFn
+  Controls.Close.click()
+  tick(1)
+  pin.Ask.click()
+end
 
 DB={MakeHash=function(x) return x end}
 UnitManager.GetUnit=function() return obj(3) end

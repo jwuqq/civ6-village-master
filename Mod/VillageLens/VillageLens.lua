@@ -25,47 +25,68 @@ local function hexDirFallback(fx,fy,tx,ty)
   if dy>0 then return dx>=0 and "右上" or "左上" end
   return dx>=0 and "右下" or "左下"
 end
+local function formatStepByStep(steps)
+  local parts={}
+  for i,dir in ipairs(steps) do
+    parts[i]="向"..dir.."1格"
+  end
+  return table.concat(parts," → ")
+end
+local function bfsHexPath(fx,fy,tx,ty,avoidBlocked)
+  local q={{x=fx,y=fy,steps={}}}
+  local seen={[fx..","..fy]=true}
+  local qi=1
+  while qi<=#q do
+    local cur=q[qi]
+    qi=qi+1
+    if #cur.steps<6 then
+      for d=0,5 do
+        local okA,np=pcall(Map.GetAdjacentPlot,cur.x,cur.y,d)
+        if okA and np then
+          local nx,ny=np:GetX(),np:GetY()
+          local k=nx..","..ny
+          if not seen[k] then
+            local isDest=(nx==tx and ny==ty)
+            local passable=true
+            if avoidBlocked and not isDest then
+              local okP,bad=pcall(function()
+                return (np.IsImpassable and np:IsImpassable())
+                  or (np.IsMountain and np:IsMountain())
+                  or (np.IsWater and np:IsWater())
+              end)
+              if okP and bad then passable=false end
+            end
+            if passable then
+              seen[k]=true
+              local ns={}
+              for i,v in ipairs(cur.steps) do ns[i]=v end
+              ns[#ns+1]=HEX_DIRS[d]
+              if isDest then return ns end
+              q[#q+1]={x=nx,y=ny,steps=ns}
+            end
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
 local function hexMoveText(fromPlot,toPlot)
   if not fromPlot or not toPlot then return "" end
   local fx,fy=fromPlot:GetX(),fromPlot:GetY()
   local tx,ty=toPlot:GetX(),toPlot:GetY()
   if fx==tx and fy==ty then return "原地" end
   if Map and Map.GetAdjacentPlot then
-    local ok,adj=pcall(function()
-      for d=0,5 do
-        local np=Map.GetAdjacentPlot(fx,fy,d)
-        if np and np:GetX()==tx and np:GetY()==ty then return HEX_DIRS[d] end
-      end
-    end)
-    if ok and adj then return "向"..adj.." 1格" end
-    local steps={}
-    local cx,cy=fx,fy
-    for _=1,6 do
-      if cx==tx and cy==ty then break end
-      local bestD,bestP,bestDist=nil,nil,9999
-      local okStep=pcall(function()
-        for d=0,5 do
-          local np=Map.GetAdjacentPlot(cx,cy,d)
-          if np then
-            local dist=Map.GetPlotDistance(np:GetX(),np:GetY(),tx,ty)
-            if dist<bestDist then bestDist,bestD,bestP=dist,d,np end
-          end
-        end
-      end)
-      if not okStep or not bestP then break end
-      steps[#steps+1]=HEX_DIRS[bestD]
-      cx,cy=bestP:GetX(),bestP:GetY()
-    end
-    if #steps>0 and cx==tx and cy==ty then
-      local same=true
-      for i=2,#steps do if steps[i]~=steps[1] then same=false break end end
-      if same then return "向"..steps[1].." "..#steps.."格" end
-      if #steps<=3 then return "向"..table.concat(steps,"→").."("..#steps.."格)" end
-      return "向"..steps[1].."→"..steps[2].."方向 "..#steps.."格"
+    local steps=bfsHexPath(fx,fy,tx,ty,true) or bfsHexPath(fx,fy,tx,ty,false)
+    if steps and #steps>0 then
+      return formatStepByStep(steps)
     end
   end
   local d=Map and Map.GetPlotDistance and Map.GetPlotDistance(fx,fy,tx,ty) or 1
-  return "向"..hexDirFallback(fx,fy,tx,ty).." "..tostring(d).."格"
+  local dir=hexDirFallback(fx,fy,tx,ty)
+  local steps={}
+  for i=1,math.min(math.max(1,d),6) do steps[i]=dir end
+  return formatStepByStep(steps)
 end
 local function unitMoveText(u,toPlot)
   if not u or not toPlot or not Map or not Map.GetPlot then return "" end
@@ -263,10 +284,15 @@ local function countFogAround(p,id)
   return cnt
 end
 
-local function isEnemyUnit(player,id,otherUnit)
+local function isEnemyCombatUnit(player,id,otherUnit)
   if not otherUnit or not otherUnit.GetOwner then return false end
   local owner=otherUnit:GetOwner()
   if not owner or owner==id then return false end
+  local info=unitType(otherUnit)
+  if info then
+    local isCombat=(info.Combat or 0)>0 or (info.RangedCombat or 0)>0 or (info.Bombard or 0)>0 or (info.AntiAirCombat or 0)>0
+    if not isCombat then return false end
+  end
   if owner==63 then return true end
   local ok,war=pcall(function()
     local dip=player and player.GetDiplomacy and player:GetDiplomacy()
@@ -277,6 +303,7 @@ end
 
 local function scanCombatOptions(player,id,excludeId)
   local melee,ranged={},{}
+  local barbCampIdx=GameInfo and GameInfo.Improvements and GameInfo.Improvements.IMPROVEMENT_BARBARIAN_CAMP and GameInfo.Improvements.IMPROVEMENT_BARBARIAN_CAMP.Index
   pcall(function()
     for _,u in player:GetUnits():Members() do
       if u:GetID()~=excludeId and u:GetMovesRemaining()>0 then
@@ -288,9 +315,10 @@ local function scanCombatOptions(player,id,excludeId)
           for d=0,5 do
             local np=Map.GetAdjacentPlot(ux,uy,d)
             if np and visible(np,id) then
+              local isCamp=barbCampIdx~=nil and np.GetImprovementType and np:GetImprovementType()==barbCampIdx
               for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
-                if isEnemyUnit(player,id,eu) then
-                  melee[#melee+1]={actor=u,p=np,dir=HEX_DIRS[d]}
+                if isEnemyCombatUnit(player,id,eu) then
+                  melee[#melee+1]={actor=u,p=np,dir=HEX_DIRS[d],isBarbCamp=isCamp}
                   break
                 end
               end
@@ -307,7 +335,7 @@ local function scanCombatOptions(player,id,excludeId)
   return melee,ranged
 end
 
--- Find best fog-revealing move per movable unit (distinct units).
+-- Find best single-step (1-hex first) fog-revealing move per movable unit (distinct units).
 local function scanFogMoves(id,allTrials)
   local bestByActor={}
   for _,t in ipairs(allTrials) do
@@ -316,8 +344,16 @@ local function scanFogMoves(id,allTrials)
       or (who and who:GetMovesRemaining()>=2 and Map.GetPlotDistance(t.p:GetX(),t.p:GetY(),target:GetX(),target:GetY())==1)
     if canUse then
       local fog=countFogAround(t.p,id)
-      if fog>0 and (not bestByActor[aid] or fog>bestByActor[aid].fog) then
-        bestByActor[aid]={actor=t.actor,actorId=aid,p=t.p,fog=fog,code=t.code}
+      if fog>0 then
+        local stepDist=Map.GetPlotDistance(t.actor:GetX(),t.actor:GetY(),t.p:GetX(),t.p:GetY())
+        local cur=bestByActor[aid]
+        -- Always prefer 1-hex adjacent steps over multi-hex jumps so unit guidance stays tile-by-tile.
+        local better=(not cur)
+          or (stepDist==1 and cur.stepDist~=1)
+          or ((stepDist==1)==(cur.stepDist==1) and (stepDist<cur.stepDist or (stepDist==cur.stepDist and fog>cur.fog)))
+        if better then
+          bestByActor[aid]={actor=t.actor,actorId=aid,p=t.p,fog=fog,stepDist=stepDist,code=t.code}
+        end
       end
     end
   end
@@ -326,6 +362,7 @@ local function scanFogMoves(id,allTrials)
   table.sort(list,function(a,b)
     if a.actorId==who:GetID() then return false end
     if b.actorId==who:GetID() then return true end
+    if a.stepDist~=b.stepDist then return a.stepDist<b.stepDist end
     return a.fog>b.fog
   end)
   return list
@@ -367,15 +404,16 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
   for _,mt in ipairs(meleeTargets) do
     if #actions<7 and not seenAct["M"..mt.actor:GetID()] then
       seenAct["M"..mt.actor:GetID()]=true
+      local campNote=mt.isBarbCamp and "；清营地结社模式可能+6" or ""
       actions[#actions+1]={kind="melee",actor=mt.actor,actorId=mt.actor:GetID(),p=mt.p,dir=mt.dir,
-        desc=shortName(mt.actor).."向"..mt.dir.."1格近战攻击",short="近战+2",code="M"..mt.actor:GetID()}
+        desc=shortName(mt.actor).."向"..mt.dir.."1格近战攻击（RNG+5"..campNote.."）",short="近战+5",code="M"..mt.actor:GetID()}
     end
   end
   for _,rt in ipairs(rangedTargets) do
     if #actions<7 and not seenAct["R"..rt.actor:GetID()] then
       seenAct["R"..rt.actor:GetID()]=true
       actions[#actions+1]={kind="ranged",actor=rt.actor,actorId=rt.actor:GetID(),p=rt.p,
-        desc=shortName(rt.actor).."远程攻击敌方",short="远程+1",code="R"..rt.actor:GetID()}
+        desc=shortName(rt.actor).."远程攻击敌方单位（RNG+4）",short="远程+4",code="R"..rt.actor:GetID()}
     end
   end
 
@@ -452,9 +490,11 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
               stepDesc=act.desc.."（先得"..r1.short.."，RNG+"..r1.calls.."）"
             end
           elseif act.kind=="melee" then
-            nSeed=advanceSeed(cur.seed,2)
+            -- Live-verified (45/45 in RandCalls.csv): 2x Unit Combat Damage + 3x CombatResults Object = +5.
+            nSeed=advanceSeed(cur.seed,5)
           elseif act.kind=="ranged" then
-            nSeed=advanceSeed(cur.seed,1)
+            -- Live-verified (9/9 in RandCalls.csv, incl. T41 #458756): 1x Unit Combat Damage + 3x CombatResults Object = +4.
+            nSeed=advanceSeed(cur.seed,4)
           end
           if okAct then
             local vKey=tostring(nSeed).."|"..(nSt.hasCity and "1" or "0").."|"..table.concat(cur.codes,",")..","..act.code
@@ -552,7 +592,7 @@ end
       out[#out+1]={
         tag="本回合无额外可能",
         rewardLabel=directRes.detail,
-        step1=fg and ("已有探路单位 "..name(fg.actor).."，但近程事件(+1~+2)内未出现新奖励")
+        step1=fg and ("已有探路单位 "..name(fg.actor).."，但近程事件(+1~+6)内未出现新奖励")
           or "本回合无其他可探雾/战斗的单位（普通可见平地走位消耗 0 RNG）",
         step2="建议点击「下一回合」刷新随机数，或直接按第 1 页方案进村",
         p=fg and fg.p or target,
@@ -1289,7 +1329,7 @@ end
 for _,e in ipairs({"GoodyHutReward","LocalPlayerTurnBegin","ImprovementAddedToMap","ImprovementRemovedFromMap","LoadScreenClose"}) do
   pcall(function() Events[e].Add(invalidate) end)
 end
-for _,e in ipairs({"UnitMoveComplete","UnitSelectionChanged","CityAddedToMap","DiplomacyMeet","UnitDamageChanged"}) do
+for _,e in ipairs({"UnitMoveComplete","UnitSelectionChanged","CityAddedToMap","DiplomacyMeet","UnitDamageChanged","CombatVisBegin","UnitPromoted","CivicCompleted","ResearchCompleted","GreatWorkCreated","GreatWorkMoved"}) do
   pcall(function() Events[e].Add(softRefresh) end)
 end
 pcall(function()
