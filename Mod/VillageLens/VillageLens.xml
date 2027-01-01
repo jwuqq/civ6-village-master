@@ -6,90 +6,121 @@
 <Instance Name="VLPin"><WorldAnchor ID="Anchor">
 <Container Anchor="C,B" Size="112,112" Offset="0,-16">
   <!-- Soft dark drop shadow backdrop -->
-  <Image ID="PinShadow" Anchor="C,C" Offset="2,4" Size="74,74" Texture="Controls_Glow2" Color="0,0,0,190" StretchMode="Fill"/>
+  <Image ID="PinShadow" Anchor="C,C" Offset="2,4" Size="74,74" Texture="Controls_Glow2" Color="0,0,0,195" StretchMode="Fill"/>
   <!-- Seamless 1.2x Heroic Age golden circular medallion -->
   <Button ID="Ask" Anchor="C,C" Size="64,64">
-    <Image ID="PinRing" Anchor="C,C" Size="64,64" Texture="Controls_CircleBacking" Color="255,216,120,255" StretchMode="Fill"/>
-    <Image ID="PinDisc" Anchor="C,C" Size="54,54" Texture="CircleBacking44" Color="72,46,14,244" StretchMode="Fill"/>
-    <Image ID="PinRim" Anchor="C,C" Size="62,62" Texture="Controls_CircleRim40" Color="255,228,144,255" StretchMode="Fill"/>
+    <Image ID="PinRing" Anchor="C,C" Size="64,64" Texture="Controls_CircleBacking" Color="224,181,96,255" StretchMode="Fill"/>
+    <Image ID="PinDisc" Anchor="C,C" Size="54,54" Texture="CircleBacking44" Color="44,32,14,248" StretchMode="Fill"/>
+    <Image ID="PinRim" Anchor="C,C" Size="62,62" Texture="Controls_CircleRim40" Color="240,210,136,255" StretchMode="Fill"/>
     <Image ID="PinIcon" Anchor="C,C" Size="46,46" StretchMode="Uniform" Hidden="1"/>
-    <Label ID="PinBadge" Anchor="R,B" Offset="4,2" Style="FontNormal14" Color="255,240,168,255" EffectColor="0,0,0,255" FontStyle="Stroke" Hidden="1"/>
-    <Label ID="PinText" Anchor="C,C" String="?" Style="FontNormal16" Color="255,232,152,255"/>
+    <Label ID="PinBadge" Anchor="R,B" Offset="4,2" Style="FontNormal14" Color="242,232,208,255" EffectColor="11,22,34,255" FontStyle="Stroke" Hidden="1"/>
+    <Label ID="PinText" Anchor="C,C" String="?" Style="FontNormal16" Color="242,224,168,255" FontStyle="Shadow"/>
   </Button>
   <!-- Minimalist ambient starlight dust particles (calm asynchronous twinkle + subtle float) -->
   <SlideAnim ID="PD1" Anchor="C,C" Start="-34,-24" End="-34,-32" Size="6,6" Cycle="Bounce" Speed="0.28" Stopped="0">
-    <AlphaAnim ID="P1" Anchor="C,C" Size="5,5" Cycle="Bounce" AlphaStart="0.08" AlphaEnd="0.95" Speed="0.65" Stopped="0">
-      <Image Anchor="C,C" Size="5,5" Texture="CircleBacking44" Color="255,250,224,255" StretchMode="Fill"/>
+    <AlphaAnim ID="P1" Anchor="C,C" Size="5,5" Cycle="Bounce" AlphaStart="0.08" AlphaEnd="0.92" Speed="0.65" Stopped="0">
+      <Image Anchor="C,C" Size="5,5" Texture="CircleBacking44" Color="242,232,208,255" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD2" Anchor="C,C" Start="30,-30" End="30,-37" Size="5,5" Cycle="Bounce" Speed="0.22" Stopped="0">
-    <AlphaAnim ID="P2" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.92" AlphaEnd="0.10" Speed="0.52" Stopped="0">
-      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="255,236,172,255" StretchMode="Fill"/>
+    <AlphaAnim ID="P2" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.88" AlphaEnd="0.10" Speed="0.52" Stopped="0">
+      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="224,181,96,255" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD3" Anchor="C,C" Start="40,-6" End="40,-13" Size="4,4" Cycle="Bounce" Speed="0.32" Stopped="0">
-    <AlphaAnim ID="P3" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.15" AlphaEnd="0.88" Speed="0.82" Stopped="0">
-      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,255,242,245" StretchMode="Fill"/>
+    <AlphaAnim ID="P3" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.14" AlphaEnd="0.86" Speed="0.82" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="246,240,224,245" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD4" Anchor="C,C" Start="-42,4" End="-42,-3" Size="4,4" Cycle="Bounce" Speed="0.25" Stopped="0">
-    <AlphaAnim ID="P4" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.85" AlphaEnd="0.06" Speed="0.74" Stopped="0">
-      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,244,200,245" StretchMode="Fill"/>
+    <AlphaAnim ID="P4" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.82" AlphaEnd="0.06" Speed="0.74" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="232,208,154,245" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD5" Anchor="C,C" Start="34,26" End="34,19" Size="6,6" Cycle="Bounce" Speed="0.20" Stopped="0">
-    <AlphaAnim ID="P5" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.05" AlphaEnd="0.90" Speed="0.58" Stopped="0">
-      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="255,252,232,255" StretchMode="Fill"/>
+    <AlphaAnim ID="P5" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.05" AlphaEnd="0.88" Speed="0.58" Stopped="0">
+      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="242,232,208,255" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD6" Anchor="C,C" Start="-28,31" End="-28,24" Size="5,5" Cycle="Bounce" Speed="0.30" Stopped="0">
-    <AlphaAnim ID="P6" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.88" AlphaEnd="0.12" Speed="0.68" Stopped="0">
-      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="255,232,162,250" StretchMode="Fill"/>
+    <AlphaAnim ID="P6" Anchor="C,C" Size="4,4" Cycle="Bounce" AlphaStart="0.85" AlphaEnd="0.12" Speed="0.68" Stopped="0">
+      <Image Anchor="C,C" Size="4,4" Texture="CircleBacking44" Color="216,180,108,250" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD7" Anchor="C,C" Start="-4,-39" End="-4,-45" Size="4,4" Cycle="Bounce" Speed="0.24" Stopped="0">
-    <AlphaAnim ID="P7" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.10" AlphaEnd="0.92" Speed="0.90" Stopped="0">
-      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,255,244,255" StretchMode="Fill"/>
+    <AlphaAnim ID="P7" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.10" AlphaEnd="0.90" Speed="0.90" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="248,242,226,255" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
   <SlideAnim ID="PD8" Anchor="C,C" Start="14,-37" End="14,-43" Size="3,3" Cycle="Bounce" Speed="0.26" Stopped="0">
-    <AlphaAnim ID="P8" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.80" AlphaEnd="0.05" Speed="0.46" Stopped="0">
-      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="255,240,184,240" StretchMode="Fill"/>
+    <AlphaAnim ID="P8" Anchor="C,C" Size="3,3" Cycle="Bounce" AlphaStart="0.78" AlphaEnd="0.05" Speed="0.46" Stopped="0">
+      <Image Anchor="C,C" Size="3,3" Texture="CircleBacking44" Color="224,188,118,240" StretchMode="Fill"/>
     </AlphaAnim>
   </SlideAnim>
 </Container>
 </WorldAnchor></Instance>
 
-<!-- Compact, framed 2-page panel: Page 1 = Guaranteed This Turn, Page 2 = Possible via Unit Movement -->
+<!-- Classical Civ VI Framed 2-Page Panel: Deep Maritime Slate + Antique Brass Hairlines + Parchment Ivory Ink -->
 <Grid ID="Panel" Anchor="R,C" Offset="36,0" Size="468,416" Style="WindowFrameHUD" ConsumeMouse="1">
-  <Box Anchor="L,T" Offset="6,6" Size="456,404" Color="12,28,42,246"/>
+  <!-- Deep Ocean Base & 1px Inner Brass Border -->
+  <Box Anchor="L,T" Offset="6,6" Size="456,404" Color="11,22,34,250"/>
+  <Box Anchor="L,T" Offset="7,7" Size="454,1" Color="168,132,74,215"/>
+  <Box Anchor="L,T" Offset="7,408" Size="454,1" Color="120,94,50,195"/>
+  <Box Anchor="L,T" Offset="7,7" Size="1,402" Color="168,132,74,180"/>
+  <Box Anchor="L,T" Offset="460,7" Size="1,402" Color="168,132,74,180"/>
 
-  <!-- Header with right-side page flip button (room for multi-step 1-hex path wrapping) -->
-  <Label ID="Title" Anchor="L,T" Offset="18,14" Style="FontNormal14" Color="255,224,136,255" WrapWidth="328"/>
-  <Button ID="PageBtn" Anchor="L,T" Offset="354,12" Size="98,28"><Box ID="PageBtnBox" Size="98,28" Color="148,104,36,255"/><Label ID="LblPageBtn" Anchor="C,C" Style="FontNormal14" Color="255,248,224,255"/></Button>
+  <!-- Header Band & Brass Rule -->
+  <Box Anchor="L,T" Offset="8,8" Size="452,44" Color="19,36,58,248"/>
+  <Box Anchor="L,T" Offset="16,52" Size="436,1" Color="168,132,74,210"/>
+  <Label ID="Title" Anchor="L,T" Offset="18,14" Style="FontNormal14" Color="224,181,96,255" FontStyle="Shadow" WrapWidth="328"/>
+  <Button ID="PageBtn" Anchor="L,T" Offset="354,14" Size="98,28">
+    <Box Size="98,28" Color="224,181,96,220"/>
+    <Box ID="PageBtnBox" Anchor="L,T" Offset="1,1" Size="96,26" Color="112,80,32,252"/>
+    <Label ID="LblPageBtn" Anchor="C,C" Style="FontNormal14" Color="248,238,212,255" FontStyle="Shadow"/>
+  </Button>
 
-  <!-- Card 1: Reward Preview (with official 56x56 Heroic Age golden medallion icon) & Page Summary -->
-  <Box ID="Card1Bg" Anchor="L,T" Offset="16,58" Size="436,88" Color="20,48,62,255"/>
-  <Image ID="DirectIconShadow" Anchor="L,T" Offset="18,75" Size="62,62" Texture="Controls_Glow2" Color="0,0,0,175" StretchMode="Fill"/>
-  <Image ID="DirectIconBack" Anchor="L,T" Offset="20,74" Size="56,56" Texture="Controls_CircleBacking" Color="255,218,124,255" StretchMode="Fill"/>
-  <Image ID="DirectIconDisc" Anchor="L,T" Offset="24,78" Size="48,48" Texture="CircleBacking44" Color="74,48,14,244" StretchMode="Fill"/>
-  <Image ID="DirectIconRim" Anchor="L,T" Offset="21,75" Size="54,54" Texture="Controls_CircleRim40" Color="255,228,144,255" StretchMode="Fill"/>
-  <Image ID="DirectIcon" Anchor="L,T" Offset="26,80" Size="44,44" StretchMode="Uniform" Hidden="1"/>
-  <Label ID="DirectBadge" Anchor="L,T" Offset="46,109" Style="FontNormal12" Color="255,236,152,255" EffectColor="0,0,0,255" FontStyle="Stroke" Hidden="1"/>
-  <Label ID="Direct" Anchor="L,T" Offset="82,66" Style="FontNormal14" Color="255,234,164,255" WrapWidth="362"/>
-  <Label ID="TurnSummary" Anchor="L,T" Offset="82,96" Style="FontNormal14" Color="146,236,198,255" WrapWidth="362"/>
+  <!-- Card 1: Direct Reward Preview (Brass Hairline Frame + Left Heroic Gold Accent Bar + Official 56x56 Medallion) -->
+  <Box Anchor="L,T" Offset="15,60" Size="438,90" Color="132,102,56,190"/>
+  <Box ID="Card1Bg" Anchor="L,T" Offset="16,61" Size="436,88" Color="24,48,68,248"/>
+  <Box Anchor="L,T" Offset="16,61" Size="3,88" Color="224,181,96,255"/>
+  <Image ID="DirectIconShadow" Anchor="L,T" Offset="21,77" Size="62,62" Texture="Controls_Glow2" Color="0,0,0,185" StretchMode="Fill"/>
+  <Image ID="DirectIconBack" Anchor="L,T" Offset="23,76" Size="56,56" Texture="Controls_CircleBacking" Color="224,181,96,255" StretchMode="Fill"/>
+  <Image ID="DirectIconDisc" Anchor="L,T" Offset="27,80" Size="48,48" Texture="CircleBacking44" Color="44,32,14,248" StretchMode="Fill"/>
+  <Image ID="DirectIconRim" Anchor="L,T" Offset="24,77" Size="54,54" Texture="Controls_CircleRim40" Color="240,210,136,255" StretchMode="Fill"/>
+  <Image ID="DirectIcon" Anchor="L,T" Offset="29,82" Size="44,44" StretchMode="Uniform" Hidden="1"/>
+  <Label ID="DirectBadge" Anchor="L,T" Offset="49,111" Style="FontNormal12" Color="242,232,208,255" EffectColor="11,22,34,255" FontStyle="Stroke" Hidden="1"/>
+  <Label ID="Direct" Anchor="L,T" Offset="86,69" Style="FontNormal14" Color="242,220,152,255" FontStyle="Shadow" WrapWidth="358"/>
+  <Label ID="TurnSummary" Anchor="L,T" Offset="86,99" Style="FontNormal14" Color="143,209,194,255" FontStyle="Shadow" WrapWidth="358"/>
 
-  <!-- Card 2: Selected Plan Steps (spacious height for 5-6 hex step-by-step guidance) -->
-  <Box Anchor="L,T" Offset="16,156" Size="436,156" Color="18,40,56,255"/>
-  <Label ID="Alt" Anchor="L,T" Offset="24,164" Style="FontNormal14" Color="161,231,222,255" WrapWidth="420"/>
-  <Label ID="Step" Anchor="L,T" Offset="24,192" Style="FontNormal14" Color="240,248,252,255" WrapWidth="420"/>
-  <Label ID="Hint" Anchor="L,T" Offset="24,250" Style="FontNormal14" Color="215,232,240,255" WrapWidth="420"/>
+  <!-- Card 2: Selected Plan Steps (Brass Hairline Frame + Left Celadon Accent Bar) -->
+  <Box Anchor="L,T" Offset="15,157" Size="438,158" Color="114,88,48,175"/>
+  <Box Anchor="L,T" Offset="16,158" Size="436,156" Color="17,34,52,246"/>
+  <Box Anchor="L,T" Offset="16,158" Size="3,156" Color="94,156,143,235"/>
+  <Label ID="Alt" Anchor="L,T" Offset="26,165" Style="FontNormal14" Color="143,209,194,255" FontStyle="Shadow" WrapWidth="416"/>
+  <Label ID="Step" Anchor="L,T" Offset="26,200" Style="FontNormal14" Color="242,232,208,255" FontStyle="Shadow" WrapWidth="416"/>
+  <Label ID="Hint" Anchor="L,T" Offset="26,257" Style="FontNormal14" Color="201,182,142,255" FontStyle="Shadow" WrapWidth="416"/>
 
-  <!-- Clean 2x2 Action Buttons -->
-  <Button ID="Next" Anchor="L,T" Offset="16,322" Size="212,34"><Box Size="212,34" Color="148,104,36,255"/><Label ID="LblNext" Anchor="C,C" Style="FontNormal14" Color="255,248,224,255"/></Button>
-  <Button ID="Locate" Anchor="L,T" Offset="240,322" Size="212,34"><Box Size="212,34" Color="36,84,102,255"/><Label ID="LblLocate" Anchor="C,C" Style="FontNormal14" Color="235,245,250,255"/></Button>
-  <Button ID="Switch" Anchor="L,T" Offset="16,364" Size="212,34"><Box Size="212,34" Color="36,84,102,255"/><Label ID="LblSwitch" Anchor="C,C" Style="FontNormal14" Color="235,245,250,255"/></Button>
-  <Button ID="Close" Anchor="L,T" Offset="240,364" Size="212,34"><Box Size="212,34" Color="124,52,52,255"/><Label ID="LblClose" Anchor="C,C" Style="FontNormal14" Color="255,235,235,255"/></Button>
+  <!-- 2x2 Brass-Framed Tactical Buttons -->
+  <Button ID="Next" Anchor="L,T" Offset="16,323" Size="212,34">
+    <Box Size="212,34" Color="224,181,96,225"/>
+    <Box Anchor="L,T" Offset="1,1" Size="210,32" Color="116,84,34,252"/>
+    <Label ID="LblNext" Anchor="C,C" Style="FontNormal14" Color="248,238,212,255" FontStyle="Shadow"/>
+  </Button>
+  <Button ID="Locate" Anchor="L,T" Offset="240,323" Size="212,34">
+    <Box Size="212,34" Color="168,132,74,195"/>
+    <Box Anchor="L,T" Offset="1,1" Size="210,32" Color="24,52,74,252"/>
+    <Label ID="LblLocate" Anchor="C,C" Style="FontNormal14" Color="242,232,208,255" FontStyle="Shadow"/>
+  </Button>
+  <Button ID="Switch" Anchor="L,T" Offset="16,365" Size="212,34">
+    <Box Size="212,34" Color="168,132,74,195"/>
+    <Box Anchor="L,T" Offset="1,1" Size="210,32" Color="24,52,74,252"/>
+    <Label ID="LblSwitch" Anchor="C,C" Style="FontNormal14" Color="242,232,208,255" FontStyle="Shadow"/>
+  </Button>
+  <Button ID="Close" Anchor="L,T" Offset="240,365" Size="212,34">
+    <Box Size="212,34" Color="158,59,44,230"/>
+    <Box Anchor="L,T" Offset="1,1" Size="210,32" Color="86,34,27,250"/>
+    <Label ID="LblClose" Anchor="C,C" Style="FontNormal14" Color="244,220,210,255" FontStyle="Shadow"/>
+  </Button>
 
   <!-- Hidden test/diagnostic compatibility elements -->
   <Label ID="Status" Hidden="1"/>

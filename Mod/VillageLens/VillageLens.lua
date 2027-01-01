@@ -8,7 +8,61 @@ local page=1 -- 1 = Guaranteed This Turn, 2 = Possible via Unit Movement
 local page1Rows,page2Rows,page1Summary,page2Summary,page1DirectRes={},{},"","",nil
 local wantList,wantId={},nil
 local dirty,elapsed,age=true,0,0
-local lastPreview={}
+local alive=true
+local boundEvents={}
+local lastPreview,prevPreview,activePlanLock={},{},{}
+local unitType,hut
+
+local function addEvent(evName,fn)
+  local wrapped=function(...)
+    if not alive then return end
+    local ok,err=pcall(fn,...)
+    if not ok then print("VL|event_err|"..tostring(evName).."|"..tostring(err)) end
+  end
+  local ok=pcall(function()
+    if Events and Events[evName] and Events[evName].Add then
+      Events[evName].Add(wrapped)
+      boundEvents[#boundEvents+1]={evName,wrapped}
+    end
+  end)
+  return ok
+end
+
+local function hasLocalUnitOnPlot(p,id)
+  if not p then return false end
+  local found=false
+  pcall(function()
+    if Units and Units.GetUnitsInPlot then
+      local us=Units.GetUnitsInPlot(p)
+      if type(us)=="table" then
+        for _,eu in pairs(us) do
+          if eu and eu.GetOwner and eu:GetOwner()==id then found=true return end
+        end
+      end
+    end
+    local pl=Players and Players[id]
+    if pl and pl.GetUnits then
+      local px,py=p:GetX(),p:GetY()
+      for _,u in pl:GetUnits():Members() do
+        if u:GetX()==px and u:GetY()==py then found=true return end
+      end
+    end
+  end)
+  return found
+end
+
+local function recordDirectPreview(p,id,s,u,res)
+  if not p or s==nil or not u or not res then return end
+  -- Never overwrite a locked pre-pickup snapshot once a local unit is already standing on the village plot.
+  if hasLocalUnitOnPlot(p,id) then return end
+  local pIdx=p:GetIndex()
+  local curTurn=Game and Game.GetCurrentGameTurn and Game.GetCurrentGameTurn() or 0
+  local cur=lastPreview[pIdx]
+  if cur and cur.turn==curTurn and cur.seed~=s then
+    prevPreview[pIdx]=cur
+  end
+  lastPreview[pIdx]={turn=curTurn,seed=s,reward=res.id,detail=res.detail,unit=u:GetID(),plot=pIdx,kind="direct"}
+end
 
 local function seed()
   local ok,v=pcall(function() return Game.GetRandomSeed() end)
@@ -32,7 +86,82 @@ local function formatStepByStep(steps)
   end
   return table.concat(parts," → ")
 end
-local function bfsHexPath(fx,fy,tx,ty,avoidBlocked)
+local function isFeatureImpassable(p)
+  if not p or not p.GetFeatureType or not GameInfo or not GameInfo.Features then return false end
+  local fIdx=p:GetFeatureType()
+  if not fIdx or fIdx<0 then return false end
+  local row=GameInfo.Features[fIdx]
+  if not row then return false end
+  return row.Impassable==true or row.Impassable==1 or row.FeatureType=="FEATURE_ICE"
+end
+
+local function isPlotBlockedForUnit(p,u)
+  if not p then return true end
+  local okB,bad=pcall(function()
+    if (p.IsImpassable and p:IsImpassable()) or (p.IsMountain and p:IsMountain()) or isFeatureImpassable(p) then
+      return true
+    end
+    local info=u and unitType(u) or nil
+    local dom=info and info.Domain
+    local isWater=(p.IsWater and p:IsWater()) or (p.IsLake and p:IsLake()) or false
+    if dom=="DOMAIN_SEA" then
+      return not isWater
+    else
+      -- Land units cannot walk across lakes/oceans unless embarked (never route unembarked land detours onto water).
+      if isWater then
+        local embarked=u and u.IsEmbarked and u:IsEmbarked() or false
+        if not embarked then return true end
+      end
+    end
+    return false
+  end)
+  return okB and bad or false
+end
+
+local function isRoughTerrain(p)
+  if not p then return false end
+  local okR,rough=pcall(function()
+    if p.IsHills and p:IsHills() then return true end
+    if p.GetFeatureType and GameInfo and GameInfo.Features then
+      local fIdx=p:GetFeatureType()
+      if fIdx and fIdx>=0 then
+        local row=GameInfo.Features[fIdx]
+        local ft=row and row.FeatureType
+        if ft=="FEATURE_FOREST" or ft=="FEATURE_JUNGLE" or ft=="FEATURE_MARSH" then return true end
+      end
+    end
+    return false
+  end)
+  return okR and rough or false
+end
+
+local function crossesRiverBetween(fromPlot,toPlot,dir)
+  if not fromPlot or not toPlot then return false end
+  local okR,res=pcall(function()
+    if fromPlot.IsRiverCrossingToPlot then return fromPlot:IsRiverCrossingToPlot(toPlot) and true or false end
+    if dir~=nil and fromPlot.IsRiverCrossing then return fromPlot:IsRiverCrossing(dir) and true or false end
+    return false
+  end)
+  return okR and res or false
+end
+
+local function singleStepMoveCost(fromPlot,toPlot,u)
+  if not fromPlot or not toPlot then return 99 end
+  if isPlotBlockedForUnit(toPlot,u) then return 99 end
+  local dir=nil
+  if Map and Map.GetAdjacentPlot then
+    local fx,fy,tx,ty=fromPlot:GetX(),fromPlot:GetY(),toPlot:GetX(),toPlot:GetY()
+    for d=0,5 do
+      local okA,np=pcall(Map.GetAdjacentPlot,fx,fy,d)
+      if okA and np and np:GetX()==tx and np:GetY()==ty then dir=d break end
+    end
+  end
+  if crossesRiverBetween(fromPlot,toPlot,dir) then return 99 end
+  if isRoughTerrain(toPlot) then return 2 end
+  return 1
+end
+
+local function bfsHexPath(fx,fy,tx,ty,avoidBlocked,u,avoidHutsId)
   local q={{x=fx,y=fy,steps={}}}
   local seen={[fx..","..fy]=true}
   local qi=1
@@ -49,12 +178,14 @@ local function bfsHexPath(fx,fy,tx,ty,avoidBlocked)
             local isDest=(nx==tx and ny==ty)
             local passable=true
             if avoidBlocked and not isDest then
-              local okP,bad=pcall(function()
-                return (np.IsImpassable and np:IsImpassable())
-                  or (np.IsMountain and np:IsMountain())
-                  or (np.IsWater and np:IsWater())
-              end)
-              if okP and bad then passable=false end
+              if isPlotBlockedForUnit(np,u) then
+                passable=false
+              elseif avoidHutsId~=nil and hut(np,avoidHutsId) then
+                passable=false -- never route a detour straight through an unvisited village
+              elseif Units and Units.GetUnitsInPlot then
+                local okU,us=pcall(Units.GetUnitsInPlot,np)
+                if okU and type(us)=="table" and next(us)~=nil then passable=false end
+              end
             end
             if passable then
               seen[k]=true
@@ -71,13 +202,54 @@ local function bfsHexPath(fx,fy,tx,ty,avoidBlocked)
   end
   return nil
 end
-local function hexMoveText(fromPlot,toPlot)
+local function bfsHexPlots(fx,fy,tx,ty,avoidBlocked,u,avoidHutsId)
+  local q={{x=fx,y=fy,plots={}}}
+  local seen={[fx..","..fy]=true}
+  local qi=1
+  while qi<=#q do
+    local cur=q[qi]
+    qi=qi+1
+    if #cur.plots<6 then
+      for d=0,5 do
+        local okA,np=pcall(Map.GetAdjacentPlot,cur.x,cur.y,d)
+        if okA and np then
+          local nx,ny=np:GetX(),np:GetY()
+          local k=nx..","..ny
+          if not seen[k] then
+            local isDest=(nx==tx and ny==ty)
+            local passable=true
+            if avoidBlocked and not isDest then
+              if isPlotBlockedForUnit(np,u) then
+                passable=false
+              elseif avoidHutsId~=nil and hut(np,avoidHutsId) then
+                passable=false -- never route a detour straight through an unvisited village
+              elseif Units and Units.GetUnitsInPlot then
+                local okU,us=pcall(Units.GetUnitsInPlot,np)
+                if okU and type(us)=="table" and next(us)~=nil then passable=false end
+              end
+            end
+            if passable then
+              seen[k]=true
+              local npl={}
+              for i,v in ipairs(cur.plots) do npl[i]=v end
+              npl[#npl+1]=np
+              if isDest then return npl end
+              q[#q+1]={x=nx,y=ny,plots=npl}
+            end
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+local function hexMoveText(fromPlot,toPlot,u,avoidHutsId)
   if not fromPlot or not toPlot then return "" end
   local fx,fy=fromPlot:GetX(),fromPlot:GetY()
   local tx,ty=toPlot:GetX(),toPlot:GetY()
   if fx==tx and fy==ty then return "原地" end
   if Map and Map.GetAdjacentPlot then
-    local steps=bfsHexPath(fx,fy,tx,ty,true) or bfsHexPath(fx,fy,tx,ty,false)
+    local steps=bfsHexPath(fx,fy,tx,ty,true,u,avoidHutsId) or bfsHexPath(fx,fy,tx,ty,false,u,nil)
     if steps and #steps>0 then
       return formatStepByStep(steps)
     end
@@ -88,9 +260,9 @@ local function hexMoveText(fromPlot,toPlot)
   for i=1,math.min(math.max(1,d),6) do steps[i]=dir end
   return formatStepByStep(steps)
 end
-local function unitMoveText(u,toPlot)
+local function unitMoveText(u,toPlot,avoidHutsId)
   if not u or not toPlot or not Map or not Map.GetPlot then return "" end
-  return hexMoveText(Map.GetPlot(u:GetX(),u:GetY()),toPlot)
+  return hexMoveText(Map.GetPlot(u:GetX(),u:GetY()),toPlot,u,avoidHutsId)
 end
 local function advanceSeed(s,k)
   for _=1,(k or 0) do s=VLMath.step(s) end
@@ -107,7 +279,7 @@ local function cloneState(st,patch,addGroup)
   return out
 end
 
-local function unitType(u)
+unitType=function(u)
   local idx=u.GetUnitType and u:GetUnitType() or (u.GetType and u:GetType())
   return idx and GameInfo and GameInfo.Units and GameInfo.Units[idx] or nil
 end
@@ -132,7 +304,7 @@ local function revealed(p,id)
   if PlayersVisibility[id].IsRevealed then return PlayersVisibility[id]:IsRevealed(p:GetX(),p:GetY()) end
   return visible(p,id)
 end
-local function hut(p,id)
+hut=function(p,id)
   return visible(p,id) and p:GetImprovementType()==GameInfo.Improvements.IMPROVEMENT_GOODY_HUT.Index
 end
 
@@ -195,7 +367,9 @@ local function close()
   page1Rows,page2Rows={},{}
   page1Summary,page2Summary,page1DirectRes="","",nil
   target=nil rows={} choices={} choiceMeta={} who=nil wantList={} wantId=nil
-  Controls.Panel:SetHide(true)
+  if Controls and Controls.Panel and Controls.Panel.SetHide then
+    Controls.Panel:SetHide(true)
+  end
 end
 
 local function setCard1Icon(res)
@@ -265,6 +439,14 @@ local function selectRow()
     Controls.Alt:SetText((r.label and ("同档记录  ·  "..r.label) or "待实测路线").."   "..at.."/"..#rows)
     Controls.Step:SetText("1. "..name(r.actor).." "..unitMoveText(r.actor,r.p).." 到 "..xy(r.p).." 停下")
     Controls.Hint:SetText("2. "..name(who).." "..unitMoveText(who,target).." 再进村 "..xy(target))
+  end
+  if page==2 and target and who and r and r.res and r.code
+    and not r.code:find("^POSS_NONE@") and not r.code:find("^DIRECT@") then
+    activePlanLock[target:GetIndex()]={
+      turn=Game.GetCurrentGameTurn(),baseSeed=currentSeed,pickerUnit=who:GetID(),
+      plot=target:GetIndex(),planCode=r.code,expectedReward=r.res.id,expectedDetail=r.res.detail,
+      kind="action_seq"
+    }
   end
   print("VL|preview|"..r.code)
 end
@@ -382,7 +564,423 @@ local function scanCombatOptions(player,id,excludeId)
   return melee,ranged
 end
 
--- Find best single-step (1-hex first) fog-revealing move per movable unit (distinct units).
+-- Zero-fog-reveal black-box oracle (read-only engine queries; NEVER reveals fog or leaks terrain/landmark names).
+local function hasBlackBoxApi()
+  return (Territories~=nil and Territories.GetTerritoryAt~=nil)
+    or (RiverManager~=nil and RiverManager.GetRiverTypes~=nil)
+    or (MapFeatureManager~=nil and MapFeatureManager.IsVolcano~=nil)
+end
+
+local function unitSightRange(u)
+  local s=nil
+  pcall(function()
+    if u and u.GetSight then s=u:GetSight() end
+    if (not s or s<=0) then
+      local info=unitType(u)
+      if info and info.BaseSightRange and info.BaseSightRange>0 then s=info.BaseSightRange end
+    end
+  end)
+  s=tonumber(s) or 2
+  if s<1 then s=1 elseif s>4 then s=4 end
+  return s
+end
+
+local function isWoodsOrJungle(p)
+  if not p or not p.GetFeatureType or not GameInfo or not GameInfo.Features then return false end
+  local fIdx=p:GetFeatureType()
+  if not fIdx or fIdx<0 then return false end
+  local row=GameInfo.Features[fIdx]
+  local ft=row and row.FeatureType
+  return ft=="FEATURE_FOREST" or ft=="FEATURE_JUNGLE"
+end
+
+local function plotBlockHeight(p)
+  if not p then return 99 end
+  local okM,isM=pcall(function() return (p.IsMountain and p:IsMountain()) or (p.IsImpassable and p:IsImpassable()) or isFeatureImpassable(p) end)
+  if okM and isM then return 99 end
+  local h=0
+  local okH,isH=pcall(function() return p.IsHills and p:IsHills() end)
+  if okH and isH then h=h+1 end
+  if isWoodsOrJungle(p) then h=h+1 end
+  return h
+end
+
+-- Simulate newly revealed black-fog plots if unit `u` steps onto `stepPlot` (with hill/woods/mountain LOS blocking).
+local function simulateNewFogPlots(u,stepPlot,id)
+  local out={}
+  if not stepPlot or not Map then return out end
+  local sx,sy=stepPlot:GetX(),stepPlot:GetY()
+  local sight=unitSightRange(u)
+  local h0=(stepPlot.IsHills and stepPlot:IsHills()) and 1 or 0
+  local visited={[stepPlot:GetIndex()]=true}
+  local added={}
+  if not revealed(stepPlot,id) then
+    added[stepPlot:GetIndex()]=true
+    out[#out+1]=stepPlot
+  end
+  if Map.GetAdjacentPlot then
+    local frontier={{p=stepPlot,tallOnly=false}}
+    for ring=1,sight do
+      local nextFrontier={}
+      for _,node in ipairs(frontier) do
+        local nx0,ny0=node.p:GetX(),node.p:GetY()
+        for d=0,5 do
+          local okA,np=pcall(Map.GetAdjacentPlot,nx0,ny0,d)
+          if okA and np then
+            local nIdx=np:GetIndex()
+            local okD,dist=pcall(Map.GetPlotDistance,sx,sy,np:GetX(),np:GetY())
+            if (not okD or dist==ring) then
+              local isMtn=np.IsMountain and np:IsMountain() or false
+              local canSee=(not node.tallOnly) or isMtn
+              if canSee and not added[nIdx] then
+                if not revealed(np,id) then
+                  out[#out+1]=np
+                end
+                added[nIdx]=true
+              end
+              if ring<sight and not node.tallOnly and not visited[nIdx] then
+                visited[nIdx]=true
+                local bh=plotBlockHeight(np)
+                if bh<=h0 then
+                  nextFrontier[#nextFrontier+1]={p=np,tallOnly=false}
+                elseif bh==h0+1 then
+                  nextFrontier[#nextFrontier+1]={p=np,tallOnly=true}
+                end
+              end
+            end
+          end
+        end
+      end
+      frontier=nextFrontier
+      if #frontier==0 then break end
+    end
+  elseif Map.GetPlot then
+    for dx=-sight,sight do
+      for dy=-sight,sight do
+        local np=Map.GetPlot(sx+dx,sy+dy)
+        if np and not added[np:GetIndex()] then
+          local okD,dist=pcall(Map.GetPlotDistance,sx,sy,np:GetX(),np:GetY())
+          if (not okD or dist<=sight) and not revealed(np,id) then
+            added[np:GetIndex()]=true
+            out[#out+1]=np
+          end
+        end
+      end
+    end
+  end
+  return out
+end
+
+local function isUnmetCityStateOwner(player,localId,ownerId)
+  if type(ownerId)~="number" or ownerId<0 or ownerId==localId or ownerId==63 then return false end
+  local ok,res=pcall(function()
+    local dip=player and player.GetDiplomacy and player:GetDiplomacy()
+    if dip and dip.HasMet and dip:HasMet(ownerId) then return false end
+    local other=Players and Players[ownerId]
+    local inf=other and other.GetInfluence and other:GetInfluence()
+    return inf and inf.CanReceiveInfluence and inf:CanReceiveInfluence() and true or false
+  end)
+  return ok and res or false
+end
+
+local function isHermeticUnaware(player)
+  local ok,res=pcall(function()
+    if not GameConfiguration or not GameConfiguration.GetValue then return false end
+    local v=GameConfiguration.GetValue("GAMEMODE_SECRETSOCIETIES")
+    if not (v==true or v==1 or v=="true" or v=="1") then return false end
+    local gov=player and player.GetGovernors and player:GetGovernors()
+    local herm=GameInfo and GameInfo.SecretSocieties and GameInfo.SecretSocieties["SECRETSOCIETY_HERMETIC_ORDER"]
+    if gov and gov.IsAwareOfSecretSociety and herm then
+      local key=herm.Hash or herm.Index
+      if key~=nil and gov:IsAwareOfSecretSociety(key) then return false end
+    end
+    return true
+  end)
+  return ok and res or false
+end
+
+local combatExtraObserved=nil
+local function getCombatRngCosts()
+  if combatExtraObserved~=nil then
+    return 2+combatExtraObserved, 1+combatExtraObserved
+  end
+  local extra=0
+  pcall(function()
+    if GameConfiguration and GameConfiguration.GetValue then
+      for _,k in ipairs({"GAMEMODE_SECRETSOCIETIES","GAMEMODE_BARBARIAN_CLANS","GAMEMODE_HEROES","GAMEMODE_ZOMBIES"}) do
+        local v=GameConfiguration.GetValue(k)
+        if v==true or v==1 or v=="true" or v=="1" then extra=3 break end
+      end
+    end
+  end)
+  return 2+extra, 1+extra
+end
+
+local function buildBlackBoxContext(id)
+  local ctx={revealedTerr={},terrSize={},revealedRiver={},nameableClass={}}
+  pcall(function()
+    if GameInfo and GameInfo.TerrainClasses then
+      for _,k in ipairs({"TERRAIN_CLASS_DESERT","TERRAIN_CLASS_MOUNTAIN","TERRAIN_CLASS_WATER"}) do
+        local row=GameInfo.TerrainClasses[k]
+        if row and row.Index~=nil then ctx.nameableClass[row.Index]=true end
+      end
+    end
+  end)
+  if Map and Map.GetPlotCount and Map.GetPlotByIndex then
+    local n=Map.GetPlotCount() or 0
+    for i=0,n-1 do
+      local p=Map.GetPlotByIndex(i)
+      if p then
+        local isRev=revealed(p,id)
+        if Territories and Territories.GetTerritoryAt then
+          local okT,t=pcall(Territories.GetTerritoryAt,i)
+          if okT and t and t.GetID then
+            local tid=t:GetID()
+            if tid~=nil then
+              ctx.terrSize[tid]=(ctx.terrSize[tid] or 0)+1
+              if isRev then ctx.revealedTerr[tid]=true end
+            end
+          end
+        end
+        if isRev and RiverManager and RiverManager.GetRiverTypes then
+          local okR,rs=pcall(RiverManager.GetRiverTypes,p)
+          if okR and type(rs)=="table" then
+            for _,rid in pairs(rs) do
+              if rid~=nil then ctx.revealedRiver[rid]=true end
+            end
+          end
+        end
+      end
+    end
+  end
+  return ctx
+end
+
+-- Abstract read-only black-box evaluation of stepping unit `u` onto `stepPlot`.
+-- Returns nil if unsafe/blocked, otherwise {delta, csCount, nwSecret, fogCount} with ZERO spoilers.
+local function evaluateBlackBoxStep(player,id,u,stepPlot,st,bbCtx,pathPlots)
+  if not stepPlot then return nil end
+  -- Reject lakes/oceans/mountains/impassable natural wonders or plots occupied by any hidden unit.
+  if isPlotBlockedForUnit(stepPlot,u) then return nil end
+  local okOcc,occ=pcall(function()
+    if Units and Units.GetUnitsInPlot then
+      local us=Units.GetUnitsInPlot(stepPlot)
+      if us and next(us)~=nil then return true end
+    end
+    return false
+  end)
+  if okOcc and occ then return nil end
+
+  local newPlots,seenNew={},{}
+  for _,pp in ipairs(pathPlots or {stepPlot}) do
+    for _,np in ipairs(simulateNewFogPlots(u,pp,id)) do
+      local nIdx=np:GetIndex()
+      if not seenNew[nIdx] then
+        seenNew[nIdx]=true
+        newPlots[#newPlots+1]=np
+      end
+    end
+  end
+  if #newPlots==0 then return {delta=0,csCount=0,nwSecret=0,fogCount=0} end
+
+  local seenTerr,seenRiver,seenVolc,seenNW,newCS={},{},{},{},{}
+  local events,csEvents={},{}
+  local exactDelta,nwSecret=0,0
+  local checkHermetic=isHermeticUnaware(player)
+  local hasClassFilter=bbCtx and next(bbCtx.nameableClass)~=nil
+  for _,p in ipairs(newPlots) do
+    local pIdx=p:GetIndex()
+    -- 1. Unnamed Territories (ONLY brand-new, nameable Desert/Mountain/Water territories never seen before!).
+    if Territories and Territories.GetTerritoryAt then
+      local okT,t=pcall(Territories.GetTerritoryAt,pIdx)
+      if okT and t and t.GetID and t.GetName then
+        local tid=t:GetID()
+        if tid~=nil and not seenTerr[tid] then
+          seenTerr[tid]=true
+          local alreadySeen=bbCtx and bbCtx.revealedTerr[tid]
+          local classOk=true
+          if hasClassFilter and t.GetTerrainClass then
+            local okC,tc=pcall(function() return t:GetTerrainClass() end)
+            if okC and tc~=nil then classOk=(bbCtx.nameableClass[tc]==true) end
+          end
+          local sizeOk=true
+          if bbCtx and bbCtx.terrSize[tid] then
+            if hasClassFilter then
+              local isLake=false
+              pcall(function() isLake=(t.IsLake and t:IsLake()) or false end)
+              if not isLake and bbCtx.terrSize[tid]<3 then sizeOk=false end
+            elseif bbCtx.terrSize[tid]<2 then
+              local isWater=false
+              pcall(function() isWater=(t.IsLake and t:IsLake()) or (t.IsSea and t:IsSea()) end)
+              if not isWater then sizeOk=false end
+            end
+          end
+          local nm=t:GetName()
+          if (not alreadySeen) and classOk and sizeOk and (nm==nil or nm=="") then
+            exactDelta=exactDelta+1
+            events[#events+1]="T:"..tostring(tid)
+          end
+        end
+      end
+    end
+    -- 2. Unnamed Rivers (ONLY brand-new rivers not already touching any revealed tile).
+    if RiverManager and RiverManager.GetRiverTypes then
+      local okR,rs=pcall(RiverManager.GetRiverTypes,p)
+      if okR and type(rs)=="table" then
+        for _,rid in pairs(rs) do
+          if rid~=nil and not seenRiver[rid] then
+            seenRiver[rid]=true
+            local alreadySeen=bbCtx and bbCtx.revealedRiver[rid]
+            local rnm=RiverManager.GetRiverNameByType and RiverManager.GetRiverNameByType(rid)
+            if (not alreadySeen) and (rnm==nil or rnm=="") then
+              exactDelta=exactDelta+1
+              events[#events+1]="R:"..tostring(rid)
+            end
+          end
+        end
+      end
+    end
+    -- 3. Unnamed Volcanoes: +1 per distinct unnamed volcano.
+    if MapFeatureManager and MapFeatureManager.IsVolcano then
+      local okV,isV=pcall(MapFeatureManager.IsVolcano,pIdx)
+      if okV and isV and not seenVolc[pIdx] then
+        seenVolc[pIdx]=true
+        local vnm=MapFeatureManager.GetVolcanoName and MapFeatureManager.GetVolcanoName(p)
+        if vnm==nil or vnm=="" then
+          exactDelta=exactDelta+1
+          events[#events+1]="V:"..tostring(pIdx)
+        end
+      end
+    end
+    -- 4. Newly discovered Natural Wonder in Secret Societies mode (Hermetic Order roll +1).
+    if checkHermetic and p.IsNaturalWonder and p:IsNaturalWonder() then
+      local fKey=p.GetFeatureType and p:GetFeatureType() or pIdx
+      if not seenNW[fKey] then
+        seenNW[fKey]=true
+        local alreadySeen=false
+        pcall(function()
+          if p.GetFeature then
+            local feat=p:GetFeature()
+            local fPlots=feat and feat.GetPlots and feat:GetPlots()
+            if type(fPlots)=="table" then
+              for _,fpIdx in pairs(fPlots) do
+                local fp=Map.GetPlotByIndex(fpIdx)
+                if fp and revealed(fp,id) then alreadySeen=true break end
+              end
+            end
+          end
+        end)
+        if not alreadySeen then
+          nwSecret=nwSecret+1
+          events[#events+1]="W:"..tostring(fKey)
+        end
+      end
+    end
+    -- 5. Unmet City-States (border plot or unit in fog).
+    if p.GetOwner then
+      local ow=p:GetOwner()
+      if isUnmetCityStateOwner(player,id,ow) then newCS[ow]=true end
+    end
+    if Units and Units.GetUnitsInPlot then
+      local okU,us=pcall(Units.GetUnitsInPlot,p)
+      if okU and type(us)=="table" then
+        for _,eu in pairs(us) do
+          if eu and eu.GetOwner then
+            local ow=eu:GetOwner()
+            if isUnmetCityStateOwner(player,id,ow) then newCS[ow]=true end
+          end
+        end
+      end
+    end
+  end
+
+  for ow in pairs(newCS) do csEvents[#csEvents+1]="CS:"..tostring(ow) end
+  table.sort(events)
+  table.sort(csEvents)
+  local csCount=#csEvents
+  return {delta=exactDelta,csCount=csCount,nwSecret=nwSecret,fogCount=#newPlots,events=events,csEvents=csEvents}
+end
+
+-- Scan reachable moves using the zero-fog-reveal black-box oracle (keeps ONLY safe, obstacle-free, event-triggering moves!).
+local function scanBlackBoxFogMoves(player,id,allTrials,st)
+  local bestBySig={}
+  local bbCtx=buildBlackBoxContext(id)
+  for _,t in ipairs(allTrials) do
+    local aid=t.actor:GetID()
+    local isWho=(who and aid==who:GetID())
+    local stepDist=Map.GetPlotDistance(t.actor:GetX(),t.actor:GetY(),t.p:GetX(),t.p:GetY())
+    local canUse=false
+    local evalPlots=nil
+    if isWho then
+      -- Picker detour MUST be 1 hex away, adjacent to village, passable, AND leave >=1 MP to enter the village THIS turn!
+      local whoPlot=Map and Map.GetPlot and Map.GetPlot(who:GetX(),who:GetY())
+      if stepDist==1 and who and who:GetMovesRemaining()>=2
+        and Map.GetPlotDistance(t.p:GetX(),t.p:GetY(),target:GetX(),target:GetY())==1
+        and t.p:GetIndex()~=target:GetIndex()
+        and singleStepMoveCost(whoPlot,t.p,who)<=who:GetMovesRemaining()-1 then
+        canUse=true
+        evalPlots={t.p}
+      end
+    else
+      -- Other units: for multi-hex moves, verify a hut-free, obstacle-free (no lake/mountain/impassable wonder) path exists.
+      if stepDist==1 then
+        if not isPlotBlockedForUnit(t.p,t.actor) then
+          canUse=true
+          evalPlots={t.p}
+        end
+      elseif stepDist<=6 and Map and Map.GetAdjacentPlot then
+        local pathPlots=bfsHexPlots(t.actor:GetX(),t.actor:GetY(),t.p:GetX(),t.p:GetY(),true,t.actor,id)
+        if pathPlots and #pathPlots<=t.actor:GetMovesRemaining() then
+          local prev=Map.GetPlot(t.actor:GetX(),t.actor:GetY())
+          local cost=0
+          for _,pp in ipairs(pathPlots) do
+            cost=cost+singleStepMoveCost(prev,pp,t.actor)
+            prev=pp
+          end
+          if cost<=t.actor:GetMovesRemaining() then
+            canUse=true
+            evalPlots=pathPlots
+          end
+        end
+      elseif stepDist<=6 then
+        if not isPlotBlockedForUnit(t.p,t.actor) then
+          canUse=true
+          evalPlots={t.p}
+        end
+      end
+    end
+    if canUse then
+      local ev=evaluateBlackBoxStep(player,id,t.actor,t.p,st,bbCtx,evalPlots)
+      if ev and (ev.delta>0 or ev.csCount>0 or ev.nwSecret>0) then
+        local sig=table.concat({aid,table.concat(ev.events or {},","),table.concat(ev.csEvents or {},",")},"|")
+        local cur=bestBySig[sig]
+        local better=(not cur)
+          or (stepDist==1 and cur.stepDist~=1)
+          or ((stepDist==1)==(cur.stepDist==1) and stepDist<cur.stepDist)
+        if better then
+          bestBySig[sig]={
+            actor=t.actor,actorId=aid,isWho=isWho,p=t.p,
+            delta=ev.delta,csCount=ev.csCount,nwSecret=ev.nwSecret,
+            events=ev.events,csEvents=ev.csEvents,
+            fog=ev.fogCount,stepDist=stepDist,code=t.code
+          }
+        end
+      end
+    end
+  end
+  local list={}
+  for _,v in pairs(bestBySig) do list[#list+1]=v end
+  table.sort(list,function(a,b)
+    if a.isWho~=b.isWho then return not a.isWho end
+    if a.stepDist~=b.stepDist then return a.stepDist<b.stepDist end
+    if (a.csCount==0)~=(b.csCount==0) then return a.csCount==0 end
+    if a.delta~=b.delta then return a.delta<b.delta end
+    return a.actorId<b.actorId
+  end)
+  return list
+end
+
+-- Legacy fallback when map-event APIs are absent (e.g., minimal offline unit tests).
 local function scanFogMoves(id,allTrials)
   local bestByActor={}
   for _,t in ipairs(allTrials) do
@@ -416,7 +1014,7 @@ local function scanFogMoves(id,allTrials)
 end
 
 -- BFS solver for ALL rewards obtainable THIS TURN via real unit combinations!
-local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,rangedTargets,settler,fogList)
+local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox)
   local certainByReward={} -- rewardId -> list of {tag, shortTag, step1, step2, p, code, res, depth}
   local fogByReward={}     -- rewardId -> list of {tag, shortTag, step1, step2, p, code, res, k}
   local function addPlan(bucket,rid,plan)
@@ -434,13 +1032,27 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
   -- Candidate pre-actions; only direct/swap live-state forecasts go on page 1.
   local actions={}
   local seenAct={}
-  if not st.hasCity and settler then
-    local sp=Map.GetPlot(settler:GetX(),settler:GetY())
-    actions[#actions+1]={kind="found",actor=settler,actorId=settler:GetID(),p=sp,
-      desc=shortName(settler).."原地建城",short="建城",code="F"..settler:GetID()}
+  if settlers and #settlers>0 then
+    if not st.hasCity then
+      local su=settlers[1]
+      local sp=Map.GetPlot(su:GetX(),su:GetY())
+      actions[#actions+1]={kind="found",actor=su,actorId=su:GetID(),p=sp,delta=1,
+        desc=shortName(su).."在"..xy(sp).."原地建首都（RNG+1且解锁1城池）",short="建首都+1",code="F1_"..su:GetID()}
+      actions[#actions+1]={kind="found",actor=su,actorId=su:GetID(),p=sp,delta=0,
+        desc=shortName(su).."在"..xy(sp).."原地建首都（无扩界格+0且解锁1城池）",short="建首都+0",code="F0_"..su:GetID()}
+    else
+      for _,su in ipairs(settlers) do
+        if #actions<9 and not seenAct["FC"..su:GetID()] then
+          seenAct["FC"..su:GetID()]=true
+          local sp=Map.GetPlot(su:GetX(),su:GetY())
+          actions[#actions+1]={kind="found_branch",actor=su,actorId=su:GetID(),p=sp,delta=2,
+            desc=shortName(su).."在"..xy(sp).."原地建分城（RNG+2：扩界+城名）",short="建分城+2",code="FC"..su:GetID()}
+        end
+      end
+    end
   end
   for _,oh in ipairs(otherHuts) do
-    if #actions<7 and not seenAct["H"..oh.p:GetIndex()] then
+    if #actions<9 and not seenAct["H"..oh.p:GetIndex()] then
       seenAct["H"..oh.p:GetIndex()]=true
       actions[#actions+1]={kind="hut",actor=oh.actor,actorId=oh.actor:GetID(),p=oh.p,
         st=inspectScenario(player,oh.actor),
@@ -448,25 +1060,50 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
         short="先踩他村",code="H"..oh.p:GetIndex()}
     end
   end
+  local meleeCost,rangedCost=getCombatRngCosts()
   for _,mt in ipairs(meleeTargets) do
-    if #actions<7 and not seenAct["M"..mt.actor:GetID()] then
+    if #actions<9 and not seenAct["M"..mt.actor:GetID()] then
       seenAct["M"..mt.actor:GetID()]=true
-      local campNote=mt.isBarbCamp and "；清营地结社模式可能+6" or ""
-      actions[#actions+1]={kind="melee",actor=mt.actor,actorId=mt.actor:GetID(),p=mt.p,dir=mt.dir,
-        desc=shortName(mt.actor).."向"..mt.dir.."1格近战攻击（RNG+5"..campNote.."）",short="近战+5",code="M"..mt.actor:GetID()}
+      local campNote=mt.isBarbCamp and ("；清营地结社模式可能+"..(meleeCost+1)) or ""
+      actions[#actions+1]={kind="melee",actor=mt.actor,actorId=mt.actor:GetID(),p=mt.p,dir=mt.dir,cost=meleeCost,
+        desc=shortName(mt.actor).."向"..mt.dir.."1格近战攻击（RNG+"..meleeCost..campNote.."）",short="近战+"..meleeCost,code="M"..mt.actor:GetID()}
     end
   end
   for _,rt in ipairs(rangedTargets) do
-    if #actions<7 and not seenAct["R"..rt.actor:GetID()] then
+    if #actions<9 and not seenAct["R"..rt.actor:GetID()] then
       seenAct["R"..rt.actor:GetID()]=true
       local tgtHint=rt.targetPlot and xy(rt.targetPlot) or ""
-      actions[#actions+1]={kind="ranged",actor=rt.actor,actorId=rt.actor:GetID(),p=rt.p,
-        desc=shortName(rt.actor).."远程攻击"..tgtHint.."敌方单位（RNG+4）",short="远程+4",code="R"..rt.actor:GetID()}
+      actions[#actions+1]={kind="ranged",actor=rt.actor,actorId=rt.actor:GetID(),p=rt.p,cost=rangedCost,
+        desc=shortName(rt.actor).."远程攻击"..tgtHint.."敌方单位（RNG+"..rangedCost.."）",short="远程+"..rangedCost,code="R"..rt.actor:GetID()}
+    end
+  end
+  -- Feed zero-fog-reveal black-box moves (other units) directly into BFS for single & multi-unit combos!
+  if useBlackBox and blackBoxMoves then
+    local bbAdded,bbPerActor=0,{}
+    for _,bm in ipairs(blackBoxMoves) do
+      if bbAdded>=6 or #actions>=13 then break end
+      if not bm.isWho and bm.csCount==0 then
+        local evKey=table.concat(bm.events or {},",")
+        local totalD=bm.delta+(bm.nwSecret or 0)
+        local key="BB"..bm.actorId.."@"..evKey
+        local cntActor=bbPerActor[bm.actorId] or 0
+        if totalD>0 and cntActor<2 and not seenAct[key] then
+          seenAct[key]=true
+          bbPerActor[bm.actorId]=cntActor+1
+          bbAdded=bbAdded+1
+          local secNote=(bm.nwSecret and bm.nwSecret>0) and "；含结社判定" or ""
+          local baseDescPrefix=shortName(bm.actor)..unitMoveText(bm.actor,bm.p,id).."到"..xy(bm.p)
+          actions[#actions+1]={kind="blackbox",actor=bm.actor,actorId=bm.actorId,p=bm.p,delta=totalD,
+            events=bm.events or {},baseDescPrefix=baseDescPrefix,secNote=secNote,
+            desc=baseDescPrefix.."（黑盒预演 RNG+"..totalD..secNote.."）",
+            short="黑盒+"..totalD,code="B"..bm.actorId.."_"..totalD}
+        end
+      end
     end
   end
 
-  -- BFS over action combinations (depth 0..3, max 64 states).
-  local q={{seed=s,st=st,used={},steps={},shorts={},codes={},firstPlot=nil,depth=0,lastNonHut=0}}
+  -- BFS over action combinations (depth 0..3, max 64 states) with cross-unit event-identity dedup.
+  local q={{seed=s,st=st,used={},triggeredEvents={},steps={},shorts={},codes={},firstPlot=nil,depth=0,lastNonHut=0}}
   local qi=1
   local visited={}
   while qi<=#q and qi<=64 do
@@ -522,11 +1159,17 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
     if cur.depth<3 then
       for idx,act in ipairs(actions) do
         if not cur.used[act.actorId] and (act.kind=="hut" or idx>cur.lastNonHut) then
-          local nSeed,nSt,stepDesc=cur.seed,cur.st,act.desc
+          local nSeed,nSt,stepDesc,actShort=cur.seed,cur.st,act.desc,act.short
+          local newEv=nil
           local okAct=true
           if act.kind=="found" then
             if cur.st.hasCity then okAct=false
-            else nSt=cloneState(cur.st,{hasCity=true,hasRelicSlot=true}) end
+            else
+              nSeed=advanceSeed(cur.seed,act.delta or 0)
+              nSt=cloneState(cur.st,{hasCity=true,hasRelicSlot=true})
+            end
+          elseif act.kind=="found_branch" then
+            nSeed=advanceSeed(cur.seed,act.delta or 2)
           elseif act.kind=="hut" then
             local hSt=cloneState(act.st,{hasCity=cur.st.hasCity,hasRelicSlot=cur.st.hasRelicSlot,history=cur.st.history})
             local r1=VLForecast.rollDetailed(VLForecast.poolForState(hSt),cur.seed,hSt.secretSocieties,player,hSt.speed)
@@ -538,24 +1181,49 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
               stepDesc=act.desc.."（先得"..r1.short.."，RNG+"..r1.calls.."）"
             end
           elseif act.kind=="melee" then
-            -- Live-verified (45/45 in RandCalls.csv): 2x Unit Combat Damage + 3x CombatResults Object = +5.
-            nSeed=advanceSeed(cur.seed,5)
+            -- Standard GS: 2x Unit Combat Damage (+2); with global CombatResults modifier modes (e.g. Secret Societies/Clans): +5.
+            nSeed=advanceSeed(cur.seed,act.cost or meleeCost)
           elseif act.kind=="ranged" then
-            -- Live-verified (9/9 in RandCalls.csv, incl. T41 #458756): 1x Unit Combat Damage + 3x CombatResults Object = +4.
-            nSeed=advanceSeed(cur.seed,4)
+            -- Standard GS: 1x Unit Combat Damage (+1); with global CombatResults modifier modes: +4.
+            nSeed=advanceSeed(cur.seed,act.cost or rangedCost)
+          elseif act.kind=="blackbox" then
+            local effDelta=0
+            newEv={}
+            for _,ek in ipairs(act.events or {}) do
+              if not cur.triggeredEvents[ek] then
+                effDelta=effDelta+1
+                newEv[#newEv+1]=ek
+              end
+            end
+            if effDelta==0 then
+              -- All events of this black-box step were already triggered earlier on this branch (e.g. same unnamed territory/river/volcano).
+              okAct=false
+            else
+              nSeed=advanceSeed(cur.seed,effDelta)
+              if effDelta~=act.delta then
+                stepDesc=act.baseDescPrefix.."（黑盒预演 净增RNG+"..effDelta..act.secNote.."）"
+                actShort="黑盒+"..effDelta
+              end
+            end
           end
           if okAct then
-            local vKey=tostring(nSeed).."|"..(nSt.hasCity and "1" or "0").."|"..table.concat(cur.codes,",")..","..act.code
+            local evNext={}
+            for ek,v in pairs(cur.triggeredEvents) do evNext[ek]=v end
+            if newEv then for _,ek in ipairs(newEv) do evNext[ek]=true end end
+            local evKeys={}
+            for ek in pairs(evNext) do evKeys[#evKeys+1]=ek end
+            table.sort(evKeys)
+            local vKey=tostring(nSeed).."|"..(nSt.hasCity and "1" or "0").."|"..table.concat(evKeys,",").."|"..table.concat(cur.codes,",")..","..act.code
             if not visited[vKey] then
               visited[vKey]=true
               local uNext={}
               for k,v in pairs(cur.used) do uNext[k]=v end
               uNext[act.actorId]=true
               local stNext={} for i,v in ipairs(cur.steps) do stNext[i]=v end stNext[#stNext+1]=stepDesc
-              local shNext={} for i,v in ipairs(cur.shorts) do shNext[i]=v end shNext[#shNext+1]=act.short
+              local shNext={} for i,v in ipairs(cur.shorts) do shNext[i]=v end shNext[#shNext+1]=actShort
               local cdNext={} for i,v in ipairs(cur.codes) do cdNext[i]=v end cdNext[#cdNext+1]=act.code
               q[#q+1]={
-                seed=nSeed,st=nSt,used=uNext,steps=stNext,shorts=shNext,codes=cdNext,
+                seed=nSeed,st=nSt,used=uNext,triggeredEvents=evNext,steps=stNext,shorts=shNext,codes=cdNext,
                 firstPlot=cur.firstPlot or act.p,depth=cur.depth+1,
                 lastNonHut=(act.kind=="hut") and cur.lastNonHut or idx
               }
@@ -566,8 +1234,47 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
     end
   end
 
-  -- Fog-exploration probabilistic rewards this turn (using actual movable fog units!).
-  if #fogList>0 then
+  -- Zero-fog-reveal black-box single-step plans (including picker detour & unmet diplomacy contact).
+  if useBlackBox then
+    local pBase=VLForecast.poolForState(st)
+    for _,bm in ipairs(blackBoxMoves or {}) do
+      local moveTxt=unitMoveText(bm.actor,bm.p,id)
+      local nextEnter=bm.isWho and hexMoveText(bm.p,target,who,nil) or enterDir
+      if bm.csCount==0 then
+        local totalD=bm.delta+(bm.nwSecret or 0)
+        if totalD>0 then
+          local rF=VLForecast.rollDetailed(pBase,advanceSeed(s,totalD),st.secretSocieties,player,st.speed)
+          if rF and not certainByReward[rF.id] then
+            local secNote=(bm.nwSecret and bm.nwSecret>0) and "；含结社判定" or ""
+            addPlan(fogByReward,rF.id,{
+              tag="黑盒预演 · 探索事件+"..totalD,shortTag="黑盒+"..totalD,
+              step1="1. 派 "..name(bm.actor).." "..moveTxt.." 到 "..xy(bm.p).."（零破雾黑盒预演：触发探索事件 RNG+"..totalD..secNote.."）",
+              step2="2. 确认顶部刷新为「"..rF.detail.."」后，再让 "..name(who).." "..nextEnter.." 进村 "..xy(target)..enterSuffix,
+              p=bm.p,code="BB@"..bm.actorId.."@"..bm.p:GetIndex().."@"..totalD,res=rF,k=totalD
+            })
+          end
+        end
+      else
+        -- Unmet City-State contact triggers quest roll (+2 common, +1 occasional) and opens Diplomacy pool if closed.
+        local stCS=cloneState(st,{hasMetCityState=true})
+        local pCS=VLForecast.poolForState(stCS)
+        for _,perCS in ipairs({2,1}) do
+          local totalD=bm.delta+(bm.nwSecret or 0)+bm.csCount*perCS
+          local rCS=VLForecast.rollDetailed(pCS,advanceSeed(s,totalD),stCS.secretSocieties,player,stCS.speed)
+          if rCS and not certainByReward[rCS.id] then
+            local dipNote=(not st.hasMetCityState) and "且解锁外交池" or ""
+            addPlan(fogByReward,rCS.id,{
+              tag="黑盒预演 · 外交接触+"..totalD,shortTag="黑盒外交+"..totalD,
+              step1="1. 派 "..name(bm.actor).." "..moveTxt.." 到 "..xy(bm.p).."（零破雾黑盒预演：触发外交接触 RNG+"..totalD..dipNote.."）",
+              step2="2. 确认顶部刷新为「"..rCS.detail.."」后，再让 "..name(who).." "..nextEnter.." 进村 "..xy(target)..enterSuffix,
+              p=bm.p,code="BBCS@"..bm.actorId.."@"..bm.p:GetIndex().."@"..totalD,res=rCS,k=totalD
+            })
+          end
+        end
+      end
+    end
+  elseif #fogList>0 then
+    -- Legacy fallback when engine map-event APIs are unavailable.
     local primaryFog=fogList[1]
     local maxFogRng=math.min(6,2*#fogList)
     local pBase=VLForecast.poolForState(st)
@@ -582,7 +1289,6 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
         })
       end
     end
-    -- Also check first City-State contact (+2 / +1 AND unlocks Diplomacy pool n+800!).
     if not st.hasMetCityState then
       local stCS=cloneState(st,{hasMetCityState=true})
       local pCS=VLForecast.poolForState(stCS)
@@ -603,8 +1309,8 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
   return certainByReward,fogByReward
 end
 
-  -- Build Page 2 (Possible via Unit Movement: fog events, landmark naming +1, lake/city-state +2, or hurt toggle).
-  local function buildPossibleList(player,id,s,st,directRes,certainByReward,fogByReward,fogList,allCand)
+  -- Build Page 2 (Possible via Unit Movement: black-box fog events, combat combos, or hurt toggle).
+  local function buildPossibleList(player,id,s,st,directRes,certainByReward,fogByReward,fogList,allCand,useBlackBox,hasMovableTrials)
     local out={}
     if not directRes then return out end
     local added={}
@@ -634,15 +1340,23 @@ end
       }
       added[rFlip.id]=true
     end
-    -- If no fog units exist this turn, show a clear honest page-2 explanation.
+    -- If no actionable event moves exist this turn, show a clear honest page-2 explanation.
     if #out==0 then
       local fg=fogList[1]
+      local emptyMsg
+      if useBlackBox then
+        emptyMsg=hasMovableTrials
+          and "零破雾黑盒扫描完毕：本回合所有安全可达探路步均不会触发新事件（RNG+0），无需浪费行动力"
+          or "本回合暂无剩余行动力可探路单位（下回合恢复行动力后自动黑盒扫描）"
+      else
+        emptyMsg=fg and ("已有探路单位 "..name(fg.actor).."，但近程事件(+1~+6)内未出现新奖励")
+          or "本回合无其他可探雾/战斗的单位（普通可见平地走位消耗 0 RNG）"
+      end
       out[#out+1]={
-        tag="本回合无额外可能",
+        tag="无额外可能",
         rewardLabel=directRes.detail,
-        step1=fg and ("已有探路单位 "..name(fg.actor).."，但近程事件(+1~+6)内未出现新奖励")
-          or "本回合无其他可探雾/战斗的单位（普通可见平地走位消耗 0 RNG）",
-        step2="建议点击「下一回合」刷新随机数，或直接按第 1 页方案进村",
+        step1=emptyMsg,
+        step2="建议直接按第 1 页方案进村，或点击「下一回合」刷新随机数",
         p=fg and fg.p or target,
         code="POSS_NONE@"..directRes.id,
         res=directRes
@@ -756,8 +1470,8 @@ local function show(prefer,keep,keepWant)
   if not hut(target,id) then close() return end
   local idx=target:GetIndex()
   local player=Players[id]
-  local all,signature,otherHuts={}, {}, {}
-  local settler=nil
+  local all,fogTrials,signature,otherHuts={}, {}, {}, {}
+  local settlers={}
   choices={}
   choiceMeta={}
   who=nil
@@ -770,12 +1484,12 @@ local function show(prefer,keep,keepWant)
     local moves=u:GetMovesRemaining()
     local dist=Map.GetPlotDistance(u:GetX(),u:GetY(),tx,ty)
     signature[#signature+1]=table.concat({u:GetID(),u.GetUnitType and u:GetUnitType() or u:GetType(),here,moves},":")
-    if not settler and kind(u)=="UNIT_SETTLER" and moves>0 then
+    if kind(u)=="UNIT_SETTLER" and moves>0 and dist>=2 then
       local okF,canF=pcall(function()
         return UnitOperationTypes and UnitOperationTypes.FOUND_CITY
           and UnitManager.CanStartOperation and UnitManager.CanStartOperation(u,UnitOperationTypes.FOUND_CITY)
       end)
-      if okF and canF then settler=u end
+      if okF and canF then settlers[#settlers+1]=u end
     end
     local reachTarget=false
     if moves>0 then
@@ -786,11 +1500,17 @@ local function show(prefer,keep,keepWant)
             reachTarget=true
           elseif type(k)=="number" and k~=here then
             local p=Map.GetPlotByIndex(k)
-            if visible(p,id) then
-              if hut(p,id) then
-                otherHuts[#otherHuts+1]={actor=u,p=p}
+            if p then
+              if visible(p,id) then
+                if hut(p,id) then
+                  otherHuts[#otherHuts+1]={actor=u,p=p}
+                elseif next(Units.GetUnitsInPlot(p) or {})==nil then
+                  local rec={actor=u,p=p,code=u:GetID().."@"..k}
+                  all[#all+1]=rec
+                  fogTrials[#fogTrials+1]=rec
+                end
               elseif next(Units.GetUnitsInPlot(p) or {})==nil then
-                all[#all+1]={actor=u,p=p,code=u:GetID().."@"..k}
+                fogTrials[#fogTrials+1]={actor=u,p=p,code=u:GetID().."@"..k}
               end
             end
           end
@@ -864,7 +1584,7 @@ local function show(prefer,keep,keepWant)
     end)
     if ok and res then
       directRes=res
-      lastPreview[idx]={turn=Game.GetCurrentGameTurn(),seed=s,reward=res.id,detail=res.detail,unit=who:GetID()}
+      recordDirectPreview(target,id,s,who,res)
     elseif not ok then
       print("VL|forecast_error|"..tostring(res))
     end
@@ -877,7 +1597,8 @@ local function show(prefer,keep,keepWant)
     return da<db
   end)
 
-  local certainByReward,fogByReward,fogList,allCand={},{},{},{}
+  local certainByReward,fogByReward,fogList,blackBoxMoves,allCand={},{},{},{},{}
+  local useBlackBox=hasBlackBoxApi()
   page1DirectRes=directRes
   page1Summary,page2Summary="",""
   if directRes then
@@ -888,8 +1609,11 @@ local function show(prefer,keep,keepWant)
 
     local meleeTargets,rangedTargets=scanCombatOptions(player,id,who:GetID())
     fogList=scanFogMoves(id,all)
-    certainByReward,fogByReward=solveThisTurn(player,id,s,st,directRes,usableOtherHuts,meleeTargets,rangedTargets,settler,fogList)
-    allCand=VLForecast.candidateRewards(st,{canFound=(settler~=nil),canToggleHurt=true,canMeetCS=(not st.hasMetCityState)})
+    if useBlackBox then
+      blackBoxMoves=scanBlackBoxFogMoves(player,id,fogTrials,st)
+    end
+    certainByReward,fogByReward=solveThisTurn(player,id,s,st,directRes,usableOtherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox)
+    allCand=VLForecast.candidateRewards(st,{canFound=(#settlers>0),canToggleHurt=true,canMeetCS=(not st.hasMetCityState)})
 
     local summaryParts,addedSum={},{}
     local m=choiceMeta[who:GetID()]
@@ -929,7 +1653,7 @@ local function show(prefer,keep,keepWant)
   end
 
   page1Rows=buildExecutableList(player,id,s,st,directRes,book,all,certainByReward,fogByReward,allCand)
-  page2Rows=buildPossibleList(player,id,s,st,directRes,certainByReward,fogByReward,fogList,allCand)
+  page2Rows=buildPossibleList(player,id,s,st,directRes,certainByReward,fogByReward,fogList,allCand,useBlackBox,#fogTrials>0)
   if directRes then
     local p2Parts={}
     for _,pr in ipairs(page2Rows) do
@@ -1033,12 +1757,29 @@ local function verify(player,unit,group,sub)
     if actual and player==Game.GetLocalPlayer() then
       local u=UnitManager.GetUnit(player,unit)
       local pIdx=u and Map.GetPlot(u:GetX(),u:GetY()):GetIndex()
+      local curTurn=Game.GetCurrentGameTurn()
+      local sNow=seed()
       local pv=pIdx and lastPreview[pIdx]
-      if pv and pv.turn==Game.GetCurrentGameTurn() then
+      if pv and pv.turn==curTurn and sNow~=nil and pv.seed==sNow then
+        local fb=prevPreview[pIdx]
+        if fb and fb.turn==curTurn and fb.seed~=sNow then pv=fb end
+      end
+      if pIdx then
         lastPreview[pIdx]=nil
-        -- A tooltip preview is not a committed before-action observation.
-        -- Preserve it separately; never treat it as a scored pair.
-        print(table.concat({"VL","PASSIVE_UNPAIRED",tostring(pv.turn),tostring(pv.seed),tostring(seed() or "NA"),tostring(pv.unit or "NA"),tostring(unit),pv.reward,actual},"|"))
+        prevPreview[pIdx]=nil
+      end
+      if pv and pv.turn==curTurn then
+        if sNow~=nil and pv.seed==sNow then
+          print(table.concat({"VL","PASSIVE_POST_SEED",tostring(pv.turn),tostring(pv.seed),tostring(sNow),tostring(pv.unit or "NA"),tostring(unit),tostring(pIdx),pv.reward,actual},"|"))
+        else
+          -- Direct pre-pickup preview locked before the unit stepped onto the village; still unpaired (no VL|MARK).
+          print(table.concat({"VL","PASSIVE_UNPAIRED",tostring(pv.turn),tostring(pv.seed),tostring(sNow or "NA"),tostring(pv.unit or "NA"),tostring(unit),pv.reward,actual,"direct",tostring(pIdx)},"|"))
+        end
+      end
+      local pl=pIdx and activePlanLock[pIdx]
+      if pIdx then activePlanLock[pIdx]=nil end
+      if pl and pl.turn==curTurn then
+        print(table.concat({"VL","PLAN_OUTCOME",tostring(pl.turn),tostring(pl.baseSeed or "NA"),tostring(pv and pv.seed or "NA"),tostring(sNow or "NA"),tostring(pl.pickerUnit or "NA"),tostring(unit),tostring(pIdx),tostring(pl.planCode or "NA"),tostring(pl.expectedReward or "NA"),actual,(actual==pl.expectedReward and "hit" or "miss")},"|"))
       end
     end
     return
@@ -1069,12 +1810,9 @@ local function verify(player,unit,group,sub)
   end
   print("VL|SKIP|unknown_hash|"..tostring(group).."|"..tostring(sub))
 end
-Events.GoodyHutReward.Add(function(...)
-  local ok,err=pcall(verify,...)
-  if not ok then print("VL|SKIP|"..tostring(err)) end
-end)
-Events.LocalPlayerTurnBegin.Add(function() pending=nil lastPreview={} end)
-Events.UnitMoveComplete.Add(function(player,unit)
+addEvent("GoodyHutReward",verify)
+addEvent("LocalPlayerTurnBegin",function() pending=nil lastPreview={} prevPreview={} activePlanLock={} end)
+addEvent("UnitMoveComplete",function(player,unit)
   if pending and player==pending.player and unit~=pending.unit then
     pending=nil
     print("VL|SKIP|other_move")
@@ -1318,7 +2056,7 @@ local function pin(p,player,id,s,selectedId)
       icons=res.icons
       badge=res.badge or ""
       tipText="当前预测 → "..res.detail.."（"..name(u).." "..unitMoveText(u,p).."）[NEWLINE]"..historyCoverage().."；途中事件可能改变结果"
-      lastPreview[p:GetIndex()]={turn=Game.GetCurrentGameTurn(),seed=s,reward=res.id,detail=res.detail,unit=u:GetID()}
+      recordDirectPreview(p,id,s,u,res)
     end
   end
   applyPinIcon(inst,icons,badge,labelText)
@@ -1340,6 +2078,7 @@ local function pin(p,player,id,s,selectedId)
 end
 
 local function refresh()
+  if not alive or not Controls or not Controls.Panel then return end
   im:ResetInstances()
   if GameConfiguration and GameConfiguration.IsAnyMultiplayer and GameConfiguration.IsAnyMultiplayer() then
     close()
@@ -1373,21 +2112,34 @@ Controls.Locate:RegisterCallback(Mouse.eLClick,function()
 end)
 local function invalidate()
   at=1 dirty=true
-  Controls.Panel:SetHide(true)
+  if Controls and Controls.Panel and Controls.Panel.SetHide then
+    Controls.Panel:SetHide(true)
+  end
 end
 local function softRefresh()
   dirty=true
 end
-Events.LoadScreenClose.Add(function()
+addEvent("LoadScreenClose",function()
   history={}
   lastPreview={}
+  prevPreview={}
+  activePlanLock={}
   pending=nil
+  combatExtraObserved=nil
+end)
+addEvent("CombatVisBegin",function()
+  local sNow=seed()
+  if last and sNow and sNow~=last then
+    local d=VLMath.offset(last,sNow,8)
+    if d==1 or d==2 then combatExtraObserved=0
+    elseif d==4 or d==5 then combatExtraObserved=3 end
+  end
 end)
 for _,e in ipairs({"GoodyHutReward","LocalPlayerTurnBegin","ImprovementAddedToMap","ImprovementRemovedFromMap","LoadScreenClose"}) do
-  pcall(function() Events[e].Add(invalidate) end)
+  addEvent(e,invalidate)
 end
 for _,e in ipairs({"UnitMoveComplete","UnitSelectionChanged","CityAddedToMap","DiplomacyMeet","UnitDamageChanged","CombatVisBegin","UnitPromoted","CivicCompleted","ResearchCompleted","GreatWorkCreated","GreatWorkMoved"}) do
-  pcall(function() Events[e].Add(softRefresh) end)
+  addEvent(e,softRefresh)
 end
 pcall(function()
   Controls.LblPageBtn:SetText("移动可能 ▶")
@@ -1581,6 +2333,7 @@ local function advanceBench(dt)
 end
 
 local function update(dt)
+  if not alive or not Controls or not Controls.Panel then return end
   if not bench.done and UI and UI.RequestAction and ActionTypes and ExposedMembers and ExposedMembers.VLBenchEnabled and ExposedMembers.VLBenchEnabled() then
     local okB,errB=pcall(advanceBench,dt)
     if not okB then bench.done=true print("VL|BENCH_DONE|err_"..tostring(errB).."|"..bench.step.."|"..bench.hits.."|"..bench.misses) end
@@ -1602,24 +2355,26 @@ local function update(dt)
   end
 end
 local function bind()
+  if not alive then return end
   if ContextPtr.SetHide then ContextPtr:SetHide(false) end
   ContextPtr:SetUpdate(function(dt) batch.frame=true update(dt) end)
 end
 bind()
-Events.LoadScreenClose.Add(bind)
-Events.LocalPlayerTurnBegin.Add(bind)
+addEvent("LoadScreenClose",bind)
+addEvent("LocalPlayerTurnBegin",bind)
 local function pulse()
-  if batch.phase=="done" or batch.busy then return end
+  if not alive or batch.phase=="done" or batch.busy then return end
   batch.busy=true
   local ok,err=pcall(update,0.5)
   batch.busy=false
   if not ok then finish("pulse_error_"..tostring(err)) end
 end
 local function arm()
-  local clock=Controls.RangeClock
+  if not alive then return end
+  local clock=Controls and Controls.RangeClock
   if not clock or not clock.RegisterEndCallback then return end
   clock:RegisterEndCallback(function()
-    if batch.phase=="done" then return end
+    if not alive or batch.phase=="done" then return end
     batch.clockActive=true
     if not batch.frame then pulse() end
     if batch.phase~="done" then
@@ -1631,10 +2386,23 @@ local function arm()
   clock:SetToBeginning()
   clock:Play()
 end
-Events.LoadScreenClose.Add(arm)
-Events.LocalPlayerTurnBegin.Add(arm)
-Events.GameCoreEventPublishComplete.Add(function()
+addEvent("LoadScreenClose",arm)
+addEvent("LocalPlayerTurnBegin",arm)
+addEvent("GameCoreEventPublishComplete",function()
   if not batch.frame and not batch.clockActive then pulse() end
 end)
+if ContextPtr and ContextPtr.SetShutdown then
+  ContextPtr:SetShutdown(function()
+    alive=false
+    for _,b in ipairs(boundEvents) do
+      pcall(function()
+        if Events and Events[b[1]] and Events[b[1]].Remove then
+          Events[b[1]].Remove(b[2])
+        end
+      end)
+    end
+    boundEvents={}
+  end)
+end
 arm()
 print("VL|UI ready|mixed1")

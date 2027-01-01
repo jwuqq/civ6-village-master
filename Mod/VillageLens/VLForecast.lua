@@ -205,9 +205,11 @@ local function detectTechCivic(player)
       local anyFree,anyBoost=false,false
       for t in GameInfo.Technologies() do
         if not techs:HasTech(t.Index) then
-          if not yes(t.Repeatable) then anyFree=true end
-          local inBoosts=(not hasTechBoostTable) or techBoostSet[t.TechnologyType]==true
-          if inBoosts and not techs:HasBoostBeenTriggered(t.Index) and (not techs.CanTriggerBoost or techs:CanTriggerBoost(t.Index)) then
+          if not yes(t.Repeatable) and (not techs.CanResearch or techs:CanResearch(t.Index)) then anyFree=true end
+          local inBoosts
+          if hasTechBoostTable then inBoosts=(techBoostSet[t.TechnologyType]==true)
+          else inBoosts=(not techs.CanTriggerBoost or techs:CanTriggerBoost(t.Index)) end
+          if inBoosts and not techs:HasBoostBeenTriggered(t.Index) then
             anyBoost=true
           end
         end
@@ -221,9 +223,10 @@ local function detectTechCivic(player)
     if cult and cult.HasCivic and cult.HasBoostBeenTriggered and GameInfo and GameInfo.Civics then
       local anyBoost=false
       for c in GameInfo.Civics() do
-        local inBoosts=(not hasCivicBoostTable) or civicBoostSet[c.CivicType]==true
-        if inBoosts and not cult:HasCivic(c.Index) and not cult:HasBoostBeenTriggered(c.Index)
-          and (not cult.CanTriggerBoost or cult:CanTriggerBoost(c.Index)) then
+        local inBoosts
+        if hasCivicBoostTable then inBoosts=(civicBoostSet[c.CivicType]==true)
+        else inBoosts=(not cult.CanTriggerBoost or cult:CanTriggerBoost(c.Index)) end
+        if inBoosts and not cult:HasCivic(c.Index) and not cult:HasBoostBeenTriggered(c.Index) then
           anyBoost=true
           break
         end
@@ -459,8 +462,8 @@ local function eraIndexMap()
   return map
 end
 
-local function boostableList(isTech,player)
-  local ok,list=pcall(function()
+local function boostableByEra(isTech,player)
+  local ok,res=pcall(function()
     local eraMap=eraIndexMap()
     local curEra=0
     if player and player.GetEra then curEra=player:GetEra() or 0
@@ -477,12 +480,21 @@ local function boostableList(isTech,player)
     if not mgr or not iter then return nil end
     local byEra={}
     local maxEra=0
+    local hasBoostTable=next(boostSet)~=nil
     for row in iter() do
       local key=isTech and row.TechnologyType or row.CivicType
       local hasIt
       if isTech then hasIt=mgr:HasTech(row.Index) else hasIt=mgr:HasCivic(row.Index) end
       local boosted=mgr.HasBoostBeenTriggered and mgr:HasBoostBeenTriggered(row.Index)
-      local canBoost=(not next(boostSet) or boostSet[key]) and (not mgr.CanTriggerBoost or mgr:CanTriggerBoost(row.Index))
+      -- Civ 6 Goody Hut boost selection checks Boosts table + not owned + not boosted,
+      -- NOT mgr:CanTriggerBoost() (which returns false when a boost's gameplay trigger condition
+      -- like districts/buildings/units isn't unlocked yet, e.g. State Workforce on T1-T12).
+      local canBoost
+      if hasBoostTable then
+        canBoost=(boostSet[key]==true)
+      else
+        canBoost=(not mgr.CanTriggerBoost or mgr:CanTriggerBoost(row.Index))
+      end
       if not hasIt and not boosted and canBoost then
         local ei=eraMap[row.EraType] or 0
         if ei>maxEra then maxEra=ei end
@@ -490,47 +502,112 @@ local function boostableList(isTech,player)
         byEra[ei][#byEra[ei]+1]={id=key,name=lookup(row.Name,key)}
       end
     end
-    -- Civ 6 chooses from current-or-earlier eras first; if empty, expands to the next era with boostable items.
-    local out={}
-    for ei=0,curEra do
-      if byEra[ei] then for _,item in ipairs(byEra[ei]) do out[#out+1]=item end end
-    end
-    if #out==0 then
-      for ei=curEra+1,maxEra do
-        if byEra[ei] and #byEra[ei]>0 then
-          for _,item in ipairs(byEra[ei]) do out[#out+1]=item end
-          break
-        end
-      end
-    end
-    return out
+    return {byEra=byEra,curEra=curEra,maxEra=maxEra}
   end)
-  return ok and list or nil
+  return ok and res or nil
 end
 
+-- Civ 6 C++ (GameCore_XP2_FinalRelease.dll 0x180280fc0 & 0x180333550):
+-- Goody Hut civic/tech boost finds the SINGLE strictly minimum era (minEra) that still has
+-- at least one unowned & unboosted item with a Boosts row, ignoring player:GetEra(),
+-- and ONLY draws from items with era == minEra (never combining 0..curEra).
+local function earliestEraBucket(byEra,maxEra)
+  for ei=0,maxEra do
+    local bucket=byEra[ei]
+    if bucket and #bucket>0 then
+      local list={}
+      for i,item in ipairs(bucket) do list[i]=item end
+      return list
+    end
+  end
+  return {}
+end
+
+-- Civ 6 C++ draws up to `count` items from that SINGLE minEra pool without re-scanning later eras;
+-- if the minEra pool has only 1 item when `count==2`, C++ exits after 1 RNG roll.
 local function pickBoostItems(isTech,count,afterSubSeed,player)
-  local list=boostableList(isTech,player)
-  if not list or #list==0 or not afterSubSeed then return nil end
+  local data=boostableByEra(isTech,player)
+  if not data or not afterSubSeed then return nil,0 end
+  local list=earliestEraBucket(data.byEra,data.maxEra)
+  if #list==0 then return nil,0 end
   local picked={}
   local cur=afterSubSeed
+  local rolls=0
   for _=1,count do
     if #list==0 then break end
     cur=VLMath.step(cur)
+    rolls=rolls+1
     local idx=math.floor(math.floor(cur/65536)*#list/65536)+1
     local item=table.remove(list,idx)
     if item then picked[#picked+1]=item end
   end
-  return #picked>0 and picked or nil
+  return (#picked>0 and picked or nil),rolls
 end
 
+-- Civ 6 C++ (GameCore_XP2_FinalRelease.dll 0x180333be0 & 0x1803325f0):
+-- GOODYHUT_ONE_TECH collects ALL unresearched techs where PlayerTechs::CanResearch(i) is true
+-- (prerequisites satisfied, across all eras), then picks 1 uniformly.
+local function pickFreeTech(afterSubSeed,player)
+  if not afterSubSeed then return nil end
+  local ok,item=pcall(function()
+    local mgr=player and player.GetTechs and player:GetTechs()
+    if not mgr or not mgr.HasTech or not GameInfo or not GameInfo.Technologies then return nil end
+    local list={}
+    local hasCanResearch=(mgr.CanResearch~=nil)
+    if hasCanResearch then
+      for row in GameInfo.Technologies() do
+        if not yes(row.Repeatable) and not mgr:HasTech(row.Index) and mgr:CanResearch(row.Index) then
+          list[#list+1]={id=row.TechnologyType,name=lookup(row.Name,row.TechnologyType)}
+        end
+      end
+    else
+      local eraMap=eraIndexMap()
+      local byEra,maxEra={},0
+      for row in GameInfo.Technologies() do
+        if not yes(row.Repeatable) and not mgr:HasTech(row.Index) then
+          local ei=eraMap[row.EraType] or 0
+          if ei>maxEra then maxEra=ei end
+          byEra[ei]=byEra[ei] or {}
+          byEra[ei][#byEra[ei]+1]={id=row.TechnologyType,name=lookup(row.Name,row.TechnologyType)}
+        end
+      end
+      list=earliestEraBucket(byEra,maxEra)
+    end
+    if #list==0 then return nil end
+    local cur=VLMath.step(afterSubSeed)
+    local idx=math.floor(math.floor(cur/65536)*#list/65536)+1
+    return list[idx]
+  end)
+  return ok and item or nil
+end
+
+local STRATEGIC_FALLBACK_RANK={
+  RESOURCE_HORSES=1,RESOURCE_IRON=2,RESOURCE_NITER=3,
+  RESOURCE_COAL=4,RESOURCE_OIL=5,RESOURCE_ALUMINUM=6,RESOURCE_URANIUM=7
+}
 local function mostAdvancedStrategic(player)
   local ok,resInfo=pcall(function()
     local resMgr=player and player.GetResources and player:GetResources()
     if not resMgr or not resMgr.IsResourceVisible or not GameInfo or not GameInfo.Resources then return nil end
-    local best=nil
+    local eraMap=eraIndexMap()
+    local techRank={}
+    if GameInfo.Technologies then
+      for t in GameInfo.Technologies() do
+        local cost=tonumber(t.Cost)
+        if cost and cost>0 then
+          local ei=eraMap[t.EraType] or 0
+          techRank[t.TechnologyType]=ei*100000+cost
+        end
+      end
+    end
+    local best,bestRank=nil,-1
     for r in GameInfo.Resources() do
       if r.ResourceClassType=="RESOURCECLASS_STRATEGIC" and r.Hash and resMgr:IsResourceVisible(r.Hash) then
-        best={id=r.ResourceType,name=lookup(r.Name,r.ResourceType)}
+        local rk=(r.PrereqTech and techRank[r.PrereqTech]) or STRATEGIC_FALLBACK_RANK[r.ResourceType] or 0
+        if not best or rk>bestRank then
+          bestRank=rk
+          best={id=r.ResourceType,name=lookup(r.Name,r.ResourceType)}
+        end
       end
     end
     return best
@@ -580,6 +657,10 @@ function VLForecast.resolveDetail(subId,afterSubSeed,player,speed)
   elseif subId=="GOODYHUT_FAVOR" then
     return "外交支持（+20）","支持+20", {"ICON_DIPLOACTION_DIPLOMATIC_DELEGATION","ICON_POLICY_DIPLOMATIC"}, "+20"
   elseif subId=="GOODYHUT_ONE_TECH" then
+    local ft=pickFreeTech(afterSubSeed,player)
+    if ft then
+      return base.."（"..ft.name.."）", "技:"..ft.name, {"ICON_"..ft.id,"ICON_YIELD_SCIENCE_5","ICON_YIELD_SCIENCE_1"}, "★"
+    end
     return base, base, {"ICON_YIELD_SCIENCE_5","ICON_YIELD_SCIENCE_1"}, "★"
   elseif subId=="GOODYHUT_RESOURCES" then
     local amt=math.floor(20*sp/100+0.5)

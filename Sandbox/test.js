@@ -3,9 +3,19 @@ let s=e.start(),init=JSON.stringify(s);
 for(let move of [0,1,2]){s.cost.move=move;for(let [r,path] of Object.entries(e.search(s,38).found)){let t={s};for(let a of path)t=e.play(t.s,a);assert.equal(t.result.reward,r)}}
 s.cost.move=0;assert.equal(JSON.stringify(s),init);
 assert.throws(()=>e.play(s,[0,4]));
-let t=e.play(s,['found']).s;assert.equal(t.city,49);assert.equal(t.u[2].p,-1);
+// Normal-map capital founding (+1 buyable-plot picker) vs 0-buyable range (saved_001, +0).
+assert.equal(s.cost.found,1);assert.equal(s.cost.foundBranch,2);
+let t=e.play(s,['found']).s;assert.equal(t.city,49);assert.equal(t.cities.length,1);assert.equal(t.u[2].p,-1);assert.equal(t.seed,e.advance(s.seed,1));
 t.cost.build=3;for(let i=0;i<2;i++)t=e.play(t,['turn']).s;
-assert.equal(t.prod,0);assert.equal(t.seed,e.advance(s.seed,3));
+assert.equal(t.prod,0);assert.equal(t.seed,e.advance(s.seed,4));
+const s0=e.start();s0.cost.found=0;const t0=e.play(s0,['found']).s;assert.equal(t0.seed,s0.seed);assert.equal(t0.cities.length,1);
+// Branch-city founding (+2: GetNextBuyablePlot picker + Choosing a City Name) + real_01 T26 replay.
+let b={...e.start(4140066597),city:49,cities:[49],u:[{p:37,mp:3},{p:48,mp:2},{p:45,mp:2}],turn:26,rules:'gs',speed:100,met:true,contact:true,relic:true,hurt:false,canXP:true,trade:false,resource:false,techOK:true,freeTech:true,civicOK:true,secretSocietyRoll:false,h:'CF'};
+assert(e.actions(b).some(a=>a[0]==='found'),'Settler with existing capital must allow branch founding');
+const rPre=e.roll(b.seed,true,b.h,b);assert.equal(rPre.id,'GOODYHUT_ONE_CIVIC_BOOST');
+const b2=e.play(b,['found']).s;
+assert.equal(b2.city,49);assert.equal(b2.cities.length,2);assert.equal(b2.seed,2145429163);assert.equal(b2.seed,e.advance(4140066597,2));
+const rPost=e.roll(b2.seed,true,b2.h,b2);assert.equal(rPost.id,'GOODYHUT_SMALL_GOLD');
 let u=e.play(s,[0,38]);assert.equal(u.s.huts.length,5);assert.equal(u.s.u[0].mp,2);
 assert(e.play(s,[0,36]).s.u[0].mp===1);
 const v=e.start();v.minor=17;v.cost.meet=1;let w=e.play(v,[0,27]).s;assert(w.met);assert(w.seen.length>v.seen.length);

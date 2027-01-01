@@ -1,7 +1,10 @@
 'use strict';
 const names={tech:'科技尤里卡',xp:'经验',civic:'市政鼓舞',gold:'金币',relic:'圣遗物',population:'人口',builder:'建造者',scout:'侦察兵'};
-// Live-verified sync RNG costs (saved_001 + saved_002 + T41 live): plain move=0, capital found=0, first CS meet=2 (quest+sub), melee combat=5 (2 dmg + 3 CombatResults), ranged=4 (1 dmg + 3 CombatResults), landmark reveal=1.
-const units=['侦察兵','战士','开拓者'],costs={move:0,found:0,meet:2,build:0,reveal:0};
+// Live-verified sync RNG costs (saved_001 + saved_002 + T26/T41 live): plain move=0, capital found=1 (0 on 0-buyable range), branch city found=2 (buyable plot + city name), first CS meet=2 (quest+sub), melee combat=5 (2 dmg + 3 CombatResults), ranged=4 (1 dmg + 3 CombatResults), landmark reveal=1.
+// Assumptions:
+// - found: 1 assumes normal map has >=1 buyable 2nd-ring plot (GetNextBuyablePlot picker); use found: 0 on 0-buyable range (saved_001).
+// - foundBranch: 2 = GetNextBuyablePlot picker (+1) + Choosing a City Name (+1), verified 4/4 (real_01 T26, Map2 T208/T210, Bench100 T29), excluding extra fog landmarks or border-popped huts.
+const units=['侦察兵','战士','开拓者'],costs={move:0,found:1,foundBranch:2,meet:2,build:0,reveal:0};
 function draw(s,n){s=(Math.imul(s,1103515245)+12345)>>>0;return [s,Math.floor((s>>>16)*n/65536)]}
 function advance(s,k){while(k-->0)s=draw(s,1)[0];return s}
 const catalogs=require('../test_area/reward_catalog.json').catalogs;
@@ -49,27 +52,29 @@ function roll(seed,city,h='',s={...settings,turn:1,city:city?0:-1,met:false}){
 const W=11,H=8,cells=Array.from({length:W*H},(_,i)=>i);
 function dist(a,b){const r=Math.floor(a/W),s=Math.floor(b/W),x=a%W-b%W-Math.floor(r/2)+Math.floor(s/2);return Math.max(Math.abs(x),Math.abs(r-s),Math.abs(x+r-s))}
 const near=cells.map(i=>cells.filter(j=>dist(i,j)===1)),vision=cells.map(i=>cells.filter(j=>dist(i,j)<=2));
-function visible(s){return new Set([...s.u.map(v=>v.p),s.city].filter(p=>p>=0).flatMap(p=>vision[p]))}
+function visible(s){return new Set([...s.u.map(v=>v.p),s.city,...(s.cities||[])].filter(p=>p>=0).flatMap(p=>vision[p]))}
 function start(seed=1098262189){
- let s={...settings,seed:seed>>>0,u:[{p:37,mp:3},{p:48,mp:2},{p:49,mp:2}],city:-1,h:'',turn:1,prod:0,met:false,minor:18,huts:[38,25,57,61,15,42],land:cells.map(i=>[0,1,11,22,33,44,76,86,87,10,21].includes(i)?3:[4,27,40,51,66,74].includes(i)?2:(i%7===2&&i!==37)||i===36?1:0),seen:[],cost:{...costs},log:[]};
+ let s={...settings,seed:seed>>>0,u:[{p:37,mp:3},{p:48,mp:2},{p:49,mp:2}],city:-1,cities:[],h:'',turn:1,prod:0,met:false,minor:18,huts:[38,25,57,61,15,42],land:cells.map(i=>[0,1,11,22,33,44,76,86,87,10,21].includes(i)?3:[4,27,40,51,66,74].includes(i)?2:(i%7===2&&i!==37)||i===36?1:0),seen:[],cost:{...costs},log:[]};
  s.seen=[...visible(s)];return s
 }
 function actions(s){
  const out=[];
  s.u.forEach(({p,mp},i)=>{if(p<0)return;
- if(i===2&&mp&&s.city<0)out.push(['found']);
+ if(i===2&&mp)out.push(['found']);
  for(let j of near[p])if(j!==s.minor&&s.land[j]!==3&&mp>=(s.land[j]?2:1)&&!s.u.some(v=>v.p===j))out.push([i,j])});
  return out
 }
 function play(src,a,fast=false){
  if(a[0]!=='turn'&&!actions(src).some(b=>b.join()===a.join()))throw Error('无法执行该动作');
- let s={...src,u:src.u.map(v=>({...v})),log:fast?[]:src.log.slice(-99)},result=null;
+ let s={...src,cities:(src.cities||(src.city>=0?[src.city]:[])).slice(),u:src.u.map(v=>({...v})),log:fast?[]:src.log.slice(-99)},result=null;
  const note=t=>{if(!fast)s.log.push(t)},event=k=>{s.seed=advance(s.seed,s.cost[k]);};
  if(a[0]==='turn'){
  s.turn++;s.u.forEach((v,i)=>v.mp=v.p<0?0:i?2:3);note('第 '+s.turn+' 回合');
  if(s.prod>0&&!--s.prod){event('build');note('纪念碑完工')}
  }else if(a[0]==='found'){
- s.city=s.u[2].p;s.u[2]={p:-1,mp:0};s.prod=2;event('found');note('建立城市 · 开工建造纪念碑')
+ const p=s.u[2].p;
+ if(s.city<0){s.city=p;s.cities.push(p);s.u[2]={p:-1,mp:0};s.prod=2;event('found');note('建立首都（假设有2环可扩地块：RNG+'+s.cost.found+'） · 开工建造纪念碑')}
+ else{s.cities.push(p);s.u[2]={p:-1,mp:0};event('foundBranch');note('建立分城（扩界+城名：RNG+'+s.cost.foundBranch+'，未计额外揭雾地标）')}
  }else{
  let [i,j]=a,v=s.u[i];v.p=j;v.mp-=s.land[j]?2:1;event('move');note(units[i]+' → '+pos(j));
  const fresh=vision[j].filter(p=>!s.seen.includes(p));
@@ -93,13 +98,15 @@ function search(s,target,depth=4){
  let {s:c,result:r}=play(b,a,true),p=path.concat([a]);
  if(!c)continue;if(r){if(!found[r.reward])found[r.reward]=p;continue}
  if(p.length>=depth)continue;
- let id=[c.seed,c.city,c.met,...c.u.flatMap(v=>[v.p,v.mp]),...c.seen.slice().sort((a,b)=>a-b)].join();
+ let id=[c.seed,c.city,c.cities?c.cities.length:(c.city>=0?1:0),c.met,...c.u.flatMap(v=>[v.p,v.mp]),...c.seen.slice().sort((a,b)=>a-b)].join();
  if(!seen.has(id)){seen.add(id);q.push([c,p])}
  }}
  return {found,k,cut:k<q.length}
 }
 function mixed(input,offset=0){
+ // saved_001 24x16 target range has 0 buyable 2nd-ring plots so capital found = 0.
  let s={...start(input.seed),...Object.fromEntries(Object.keys(settings).map(k=>[k,input[k]])),turn:input.turn,
+   cost:{...costs,found:0},
    huts:[38,39,40,41,42,43],land:cells.map(()=>0),minor:0};
  const rows=[];
  for(const a of [[0,38],[0,39],['found'],[0,40],['turn'],[0,41],[1,47],[0,42],[0,43]]){
