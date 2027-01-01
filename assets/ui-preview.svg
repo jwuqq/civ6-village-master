@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="VillageLens 游戏内英雄时代金色星辉徽章与双页控制面板示意图">
+  <defs>
+    <linearGradient id="stageBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091522"/>
+      <stop offset="55%" stop-color="#0F2335"/>
+      <stop offset="100%" stop-color="#0B1928"/>
+    </linearGradient>
+
+    <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD878" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#3C7A68" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#091522" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="goldRing2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3C4"/>
+      <stop offset="40%" stop-color="#F2C86B"/>
+      <stop offset="75%" stop-color="#C4892B"/>
+      <stop offset="100%" stop-color="#FFE490"/>
+    </linearGradient>
+
+    <radialGradient id="bronzeDisc2" cx="40%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#5E3D15"/>
+      <stop offset="65%" stop-color="#38220A"/>
+      <stop offset="100%" stop-color="#1E1205"/>
+    </radialGradient>
+
+    <linearGradient id="panelFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE490" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#5B8EA4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFE490" stop-opacity="0.50"/>
+    </linearGradient>
+
+    <linearGradient id="btnGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#AA7B2D"/>
+      <stop offset="100%" stop-color="#875C1E"/>
+    </linearGradient>
+
+    <linearGradient id="btnTeal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B647A"/>
+      <stop offset="100%" stop-color="#204D5F"/>
+    </linearGradient>
+
+    <linearGradient id="btnRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#883939"/>
+      <stop offset="100%" stop-color="#6B2B2B"/>
+    </linearGradient>
+
+    <clipPath id="stageClip">
+      <rect x="0" y="0" width="1200" height="440" rx="16" ry="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#stageClip)">
+    <!-- Canvas Background -->
+    <rect x="0" y="0" width="1200" height="440" fill="url(#stageBg)"/>
+
+    <!-- Subtle Divider -->
+    <line x1="560" y1="36" x2="560" y2="404" stroke="#FFE490" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="4 6"/>
+
+    <!-- ==================== LEFT: MAP MEDALLION PREVIEW ==================== -->
+    <g>
+      <circle cx="280" cy="215" r="195" fill="url(#mapGlow)"/>
+
+      <!-- Section Label -->
+      <rect x="44" y="28" width="194" height="26" rx="13" fill="#14303E" stroke="#FFE490" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="141" y="45" text-anchor="middle" fill="#FFE490" font-size="12" font-weight="600" letter-spacing="1"
+            font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">地图视觉 · 英雄时代星辉徽章</text>
+
+      <!-- Stylized Civ VI Hex Tile Cluster -->
+      <g transform="translate(280, 264)" fill="none">
+        <!-- Surrounding neighbor hexes -->
+        <polygon points="-132,-38 -88,-64 -44,-38 -44,12 -88,38 -132,12" fill="#122838" fill-opacity="0.55" stroke="#4D7C8F" stroke-opacity="0.28" stroke-width="1.2"/>
+        <polygon points="44,-38 88,-64 132,-38 132,12 88,38 44,12" fill="#122838" fill-opacity="0.55" stroke="#4D7C8F" stroke-opacity="0.28" stroke-width="1.2"/>
+        <polygon points="-88,-114 -44,-140 0,-114 0,-64 -44,-38 -88,-64" fill="#112636" fill-opacity="0.40" stroke="#4D7C8F" stroke-opacity="0.22" stroke-width="1.2"/>
+        <polygon points="0,-114 44,-140 88,-114 88,-64 44,-38 0,-64" fill="#112636" fill-opacity="0.40" stroke="#4D7C8F" stroke-opacity="0.22" stroke-width="1.2"/>
+
+        <!-- Center Tribal Village Hex -->
+        <polygon points="-70,0 -35,-60 35,-60 70,0 35,60 -35,60"
+                 fill="#173847" fill-opacity="0.88" stroke="#FFE490" stroke-opacity="0.52" stroke-width="1.8"/>
+        <!-- Subtle Village Silhouette on Tile -->
+        <path d="M -26 24 L -22 10 L -28 10 L 0 -10 L 28 10 L 22 10 L 26 24 Z"
+              fill="#D9A64C" fill-opacity="0.26" stroke="#FFE490" stroke-opacity="0.65" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M -8 24 L -8 13 Q 0 7 8 13 L 8 24" fill="#0B1928" stroke="#FFE490" stroke-opacity="0.65" stroke-width="1.2"/>
+      </g>
+
+      <!-- Floating Heroic Age Medallion Above Village -->
+      <g transform="translate(280, 174)">
+        <!-- Drop shadow -->
+        <circle cx="2" cy="5" r="52" fill="#000000" fill-opacity="0.46"/>
+        <!-- Gold Ring -->
+        <circle cx="0" cy="0" r="48" fill="url(#goldRing2)"/>
+        <!-- Bronze Disc -->
+        <circle cx="0" cy="0" r="40" fill="url(#bronzeDisc2)"/>
+        <!-- Inner Gold Rim -->
+        <circle cx="0" cy="0" r="37" fill="none" stroke="#FFE490" stroke-width="1.2" stroke-opacity="0.80"/>
+        <!-- Stylized Relic / Eureka Chalice Icon inside Medallion -->
+        <path d="M 0 -22 L 3.5 -10 L 16 -6.5 L 3.5 -3 L 0 9 L -3.5 -3 L -16 -6.5 L -3.5 -10 Z" fill="#FFF4C8"/>
+        <path d="M -14 14 Q 0 8 14 14" fill="none" stroke="#FFE490" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="0" cy="18" r="2.2" fill="#FFE490"/>
+        <!-- Corner Quantity Badge -->
+        <rect x="18" y="18" width="26" height="17" rx="8.5" fill="#0C1C2A" stroke="#FFE490" stroke-width="1"/>
+        <text x="31" y="30" text-anchor="middle" fill="#FFF0A8" font-size="10.5" font-weight="700"
+              font-family="'Segoe UI', sans-serif">圣遗</text>
+      </g>
+
+      <!-- 8 Twinkling Starlight Particles around Medallion -->
+      <g>
+        <circle cx="222" cy="134" r="3.2" fill="#FFFAE0" fill-opacity="0.95"/>
+        <circle cx="222" cy="134" r="7.5" fill="#FFFAE0" fill-opacity="0.16"/>
+        <circle cx="334" cy="126" r="2.6" fill="#FFECAC" fill-opacity="0.90"/>
+        <circle cx="348" cy="166" r="2.1" fill="#FFFFF2" fill-opacity="0.88"/>
+        <circle cx="208" cy="182" r="2.1" fill="#FFF4C8" fill-opacity="0.84"/>
+        <circle cx="338" cy="218" r="2.8" fill="#FFFCE8" fill-opacity="0.92"/>
+        <circle cx="230" cy="224" r="2.5" fill="#FFE8A2" fill-opacity="0.84"/>
+        <path d="M 274 104 L 275.6 108.4 L 280 110 L 275.6 111.6 L 274 116 L 272.4 111.6 L 268 110 L 272.4 108.4 Z" fill="#FFFFF4"/>
+        <circle cx="304" cy="112" r="1.9" fill="#FFF0B8" fill-opacity="0.80"/>
+      </g>
+
+      <!-- Tooltip Callout Preview below Hex -->
+      <g transform="translate(88, 354)">
+        <rect x="0" y="0" width="384" height="52" rx="10" fill="#102536" fill-opacity="0.92" stroke="#FFE490" stroke-opacity="0.28" stroke-width="1"/>
+        <text x="192" y="22" text-anchor="middle" fill="#FFE8A4" font-size="13" font-weight="600"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">悬浮即览当前具体产出 · 点击徽章展开改命面板</text>
+        <text x="192" y="40" text-anchor="middle" fill="#9BB8C9" font-size="11.5"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">官方科技 / 市政 / 资源 / 单位图标直出，融入原版 HUD</text>
+      </g>
+    </g>
+
+    <!-- ==================== RIGHT: TWO-PAGE PANEL PREVIEW ==================== -->
+    <g transform="translate(604, 24)">
+      <!-- Section Label -->
+      <rect x="0" y="4" width="212" height="26" rx="13" fill="#14303E" stroke="#92ECC6" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="106" y="21" text-anchor="middle" fill="#92ECC6" font-size="12" font-weight="600" letter-spacing="1"
+            font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">交互面板 · 当前预测与行动规划</text>
+
+      <!-- In-Game Panel Frame (Faithful to VillageLens.xml 468x416 proportions scaled nicely) -->
+      <g transform="translate(0, 42)">
+        <!-- Outer Glow & Panel Base -->
+        <rect x="0" y="0" width="548" height="352" rx="12" fill="#0C1C2A" stroke="url(#panelFrame)" stroke-width="1.6"/>
+
+        <!-- Panel Header -->
+        <text x="20" y="30" fill="#FFE088" font-size="14.5" font-weight="700"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">村庄 (12, 8)  |  侦察兵 #1（向右上1格 · 本回合直达）</text>
+
+        <!-- Page Flip Button -->
+        <rect x="424" y="12" width="106" height="28" rx="6" fill="url(#btnGold)" stroke="#FFE490" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="477" y="30" text-anchor="middle" fill="#FFF8E0" font-size="12.5" font-weight="600"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">移动可能 ▶</text>
+
+        <!-- Card 1: Direct Reward Summary -->
+        <rect x="18" y="52" width="512" height="78" rx="8" fill="#14303E" stroke="#315D73" stroke-opacity="0.6" stroke-width="1"/>
+        <!-- Mini Medallion inside Card 1 -->
+        <g transform="translate(54, 91)">
+          <circle cx="0" cy="0" r="24" fill="url(#goldRing2)"/>
+          <circle cx="0" cy="0" r="20" fill="url(#bronzeDisc2)"/>
+          <path d="M 0 -11 L 2 -4.5 L 8.5 -2.5 L 2 -0.5 L 0 6 L -2 -0.5 L -8.5 -2.5 L -2 -4.5 Z" fill="#FFF4C8"/>
+          <path d="M -8 9 Q 0 5 8 9" fill="none" stroke="#FFE490" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+        <text x="94" y="80" fill="#FFEAA4" font-size="14.5" font-weight="700"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">直接进村 → 尤里卡 · 占星术（具体科技直出）</text>
+        <text x="94" y="108" fill="#92ECC6" font-size="12.5"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">【1/2 当前预测 · 3种】★占星术  |  圣遗物(先建城)  |  建造者(先交火)</text>
+
+        <!-- Card 2: Action Plan Guidance -->
+        <rect x="18" y="140" width="512" height="114" rx="8" fill="#122838" stroke="#294F63" stroke-opacity="0.6" stroke-width="1"/>
+        <text x="32" y="164" fill="#A1E7DE" font-size="13.5" font-weight="600"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">行动规划 · 先原地建城 → 解锁「圣遗物」</text>
+        <text x="32" y="191" fill="#F0F8FC" font-size="13"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">1. 让 开拓者 #2 原地建立首都（立即解锁宫殿圣遗物槽）</text>
+        <text x="32" y="216" fill="#F0F8FC" font-size="13"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">2. 再让 侦察兵 #1 向右上1格 进村 (12, 8) → 获得「圣遗物」</text>
+        <text x="32" y="241" fill="#9BB8C9" font-size="11.5"
+              font-family="'PingFang SC', 'Microsoft YaHei', sans-serif">提示：支持切换「移动可能」查看交火、先踩他村与探雾事件分支，状态变化后即时刷新</text>
+
+        <!-- 2x2 Action Buttons -->
+        <g transform="translate(18, 266)" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600">
+          <rect x="0" y="0" width="250" height="32" rx="6" fill="url(#btnGold)"/>
+          <text x="125" y="21" text-anchor="middle" fill="#FFF8E0">下一个当前方案</text>
+
+          <rect x="262" y="0" width="250" height="32" rx="6" fill="url(#btnTeal)"/>
+          <text x="387" y="21" text-anchor="middle" fill="#EBF5FA">定位第一步</text>
+
+          <rect x="0" y="40" width="250" height="32" rx="6" fill="url(#btnTeal)"/>
+          <text x="125" y="61" text-anchor="middle" fill="#EBF5FA">切换拾取者</text>
+
+          <rect x="262" y="40" width="250" height="32" rx="6" fill="url(#btnRed)"/>
+          <text x="387" y="61" text-anchor="middle" fill="#FFEBEB">关闭</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Outer Border -->
+    <rect x="1" y="1" width="1198" height="438" rx="15" ry="15" fill="none" stroke="#FFE490" stroke-opacity="0.24" stroke-width="1.2"/>
+  </g>
+</svg>
