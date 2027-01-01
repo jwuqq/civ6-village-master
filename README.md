@@ -3,8 +3,8 @@
 
   <br /><br />
 
-  <a href="https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.4">
-    <img src="https://img.shields.io/badge/版本-v1.0--beta.4-E0B85A?style=for-the-badge&labelColor=0F2537" alt="版本 v1.0-beta.4" />
+  <a href="https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.5">
+    <img src="https://img.shields.io/badge/版本-v1.0--beta.5-E0B85A?style=for-the-badge&labelColor=0F2537" alt="版本 v1.0-beta.5" />
   </a>
   <img src="https://img.shields.io/badge/适配-文明%20VI%20风云变幻%20(GS)-5FB3A1?style=for-the-badge&labelColor=0F2537" alt="适配 文明 VI 风云变幻" />
   <img src="https://img.shields.io/badge/游玩模式-单人游戏-7AA6C2?style=for-the-badge&labelColor=0F2537" alt="单人游戏" />
@@ -30,9 +30,9 @@
 
 ---
 
-## 最新公开测试版 v1.0-beta.4
+## 最新公开测试版 v1.0-beta.5
 
-本版加入不主动揭雾的探索事件预演、跨单位共享事件去重、逐格通行过滤、建城分支及更细的科技/市政奖励选择；分离直接预览和行动序列日志，防止回调后覆盖，补充卸载保护与沙盘建城成本。**公开测试，非真实地图准确率保证**。受控靶场 100/100、专项 24/24、20/20 是历史实测；本版新增功能通过离线回归与独立重叠复现，尚无新增严格自然地图配对。探索、建城和组合仅是条件推演，实际种子可能受地标、外交、战斗、建城扩界及其他事件影响；每一步后请以游戏允许的操作和刷新预测为准。仅单人测试，先备份存档。独立 SL 快速读档功能不含于本发布。
+本版修复本回合绕路第二段移动成本漏判，统一逐格路径计算、预算与方向提示；不可通过的地形不再生成穿障方向。继承不主动揭雾的探索事件预演、跨单位共享事件去重、逐格通行过滤、建城分支及更细的科技/市政奖励选择；分离直接预览和行动序列日志，防止回调后覆盖，补充卸载保护与沙盘建城成本。**公开测试，非真实地图准确率保证**。受控靶场 100/100、专项 24/24、20/20 是历史实测；本版新增功能通过离线回归、独立绕路及重叠复现，尚无新增严格自然地图配对。探索、建城和组合仅是条件推演，实际种子可能受地标、外交、战斗、建城扩界及其他事件影响；路径为保守模型（道路、桥梁、晋升及其他特殊移动规则尚未完整建模），未能确认本回合路线时不应据此推断实际可达性；每一步后请以游戏允许的操作和刷新预测为准。仅单人测试，先备份存档。独立 SL 快速读档功能不含于本发布。
 
 详见 [版本更新说明](RELEASE_NOTES.md)。
 
@@ -104,7 +104,7 @@
 ### 方式一：下载现成安装包（推荐）
 
 1. 下载最新安装包：
-   - **[前往 Releases 下载 VillageLens v1.0-beta.4](https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.4)**（仓库镜像：[ZIP](releases/VillageLens-v1.0-beta.4.zip) · [SHA-256](releases/VillageLens-v1.0-beta.4.zip.sha256)）
+   - **[前往 Releases 下载 VillageLens v1.0-beta.5](https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.5)**（仓库镜像：[ZIP](releases/VillageLens-v1.0-beta.5.zip) · [SHA-256](releases/VillageLens-v1.0-beta.5.zip.sha256)）
 2. 解压后，将整个 `VillageLens` 文件夹复制到《文明 VI》本地模组目录：
    ```text
    Documents\My Games\Sid Meier's Civilization VI\Mods\VillageLens

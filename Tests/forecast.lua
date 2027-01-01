@@ -896,6 +896,321 @@ do
   Controls.Panel=savedPanel
 end
 
+-- Subcase 7k: Same-turn two-leg detour feasibility, Dijkstra lowest-cost path, and route-text consistency!
+do
+  local origGameUnits=GameInfo.Units
+  local origTC=GameInfo.TerrainClasses
+  local origUnitsInPlot=Units.GetUnitsInPlot
+  local origAdj=Map.GetAdjacentPlot
+  local origGetPlot=Map.GetPlot
+  local origGetPlotByIdx=Map.GetPlotByIndex
+  local origGetDist=Map.GetPlotDistance
+  local origPlotCount=Map.GetPlotCount
+  local origCanStart=UnitManager.CanStartOperation
+  local origGetReach=UnitManager.GetReachableMovement
+  local origPlayers0Units=Players[0].GetUnits
+  local origVis0=PlayersVisibility[0]
+  local origTerr=Territories
+  local origRiver=RiverManager
+  local origSeedFn=Game.GetRandomSeed
+  local origTurnFn=Game.GetCurrentGameTurn
+
+  local function oddRDirs(y)
+    if y%2==0 then
+      return {[0]={0,1},[1]={1,0},[2]={0,-1},[3]={-1,-1},[4]={-1,0},[5]={-1,1}}
+    end
+    return {[0]={1,1},[1]={1,0},[2]={1,-1},[3]={0,-1},[4]={-1,0},[5]={0,1}}
+  end
+  local function hexDist(x1,y1,x2,y2)
+    local q1=x1-math.floor((y1-(y1%2))/2)
+    local q2=x2-math.floor((y2-(y2%2))/2)
+    local s1=-q1-y1
+    local s2=-q2-y2
+    return math.max(math.abs(q1-q2),math.abs(y1-y2),math.abs(s1-s2))
+  end
+
+  local function makeHexWorld(defs,riverEdges,hutIdx)
+    local byIdx,byKey={},{}
+    local maxIdx=-1
+    for _,d in ipairs(defs) do
+      local idx=d.idx
+      if idx>maxIdx then maxIdx=idx end
+      local p={
+        GetIndex=function() return idx end,
+        GetX=function() return d.x end,
+        GetY=function() return d.y end,
+        GetImprovementType=function() return (idx==hutIdx or d.hut) and 8 or -1 end,
+        IsHills=function() return d.hills and true or false end,
+        IsMountain=function() return d.mountain and true or false end,
+        IsImpassable=function() return d.impassable and true or false end,
+        IsWater=function() return (d.water or d.lake) and true or false end,
+        IsLake=function() return d.lake and true or false end,
+        IsNaturalWonder=function() return false end,
+        GetOwner=function() return -1 end,
+        GetFeatureType=function() return -1 end,
+        IsRiverCrossingToPlot=function(_,other)
+          if not other then return false end
+          local k=idx..">"..other:GetIndex()
+          return riverEdges and riverEdges[k] and true or false
+        end,
+        IsRiverCrossing=function(_,dir)
+          if not riverEdges then return false end
+          local off=oddRDirs(d.y)[dir]
+          if not off then return false end
+          local np=byKey[(d.x+off[1])..","..(d.y+off[2])]
+          if not np then return false end
+          return riverEdges[idx..">"..np:GetIndex()] and true or false
+        end,
+      }
+      byIdx[idx]=p
+      byKey[d.x..","..d.y]=p
+    end
+    Map.GetPlotCount=function() return maxIdx+1 end
+    Map.GetPlotByIndex=function(i) return byIdx[i] end
+    Map.GetPlot=function(x,y) return byKey[x..","..y] end
+    Map.GetAdjacentPlot=function(x,y,dir)
+      local off=oddRDirs(y)[dir]
+      if not off then return nil end
+      return byKey[(x+off[1])..","..(y+off[2])]
+    end
+    Map.GetPlotDistance=hexDist
+    return byIdx,byKey
+  end
+
+  local function makeUnit(id,ut,x,y,moves,sight)
+    return {
+      GetID=function() return id end,
+      GetUnitType=function() return ut end,
+      GetType=function() return ut end,
+      GetX=function() return x end,
+      GetY=function() return y end,
+      GetMovesRemaining=function() return moves end,
+      GetDamage=function() return 0 end,
+      GetSight=function() return sight or 1 end,
+    }
+  end
+
+  -- Pick a seed where +1 changes the reward at turn 20 (speed=67).
+  Game.GetCurrentGameTurn=function() return 20 end
+  local pTestK=F.pool(20,true,false,67)
+  local kSeed=nil
+  for s=1,4000 do
+    local r0=F.roll(pTestK,s)
+    local r1=F.roll(pTestK,VLMath.step(s))
+    if r0 and r1 and r0~=r1 then kSeed=s break end
+  end
+  assert(kSeed, "Expected seed where +1 differs from base for 7k")
+  Game.GetRandomSeed=function() return kSeed end
+  GameInfo.Units={
+    [1]={UnitType="UNIT_WARRIOR",Name="勇士",Combat=20,RangedCombat=0},
+    [2]={UnitType="UNIT_SCOUT",Name="侦察兵",Combat=10,RangedCombat=0},
+  }
+  GameInfo.TerrainClasses={
+    TERRAIN_CLASS_GRASS={Index=0},
+    TERRAIN_CLASS_MOUNTAIN={Index=1},
+    TERRAIN_CLASS_PLAINS={Index=2},
+    TERRAIN_CLASS_DESERT={Index=3},
+    TERRAIN_CLASS_WATER={Index=6},
+  }
+  Units.GetUnitsInPlot=function() return {} end
+  UnitManager.CanStartOperation=function() return false end
+  RiverManager=nil
+
+  local function openPage2(unitList,reachMap,visSet,terrMap)
+    Players[0].GetUnits=function()
+      return {Members=function() local i=0 return function() i=i+1 if unitList[i] then return i,unitList[i] end end end}
+    end
+    UnitManager.GetReachableMovement=function(u) return reachMap[u:GetID()] or {} end
+    PlayersVisibility[0]={
+      IsVisible=function(_,x,y) return visSet[x..","..y] and true or false end,
+      IsRevealed=function(_,x,y) return visSet[x..","..y] and true or false end,
+    }
+    Territories={
+      GetTerritoryAt=function(idx)
+        local t=terrMap[idx]
+        if not t then return nil end
+        return {GetID=function() return t.id end,GetName=function() return nil end,GetTerrainClass=function() return t.tc or 1 end}
+      end
+    }
+    tick(9)
+    assert(pin, "7k expected village pin to exist")
+    pin.Ask.click()
+    Controls.PageBtn.click()
+  end
+
+  -- Helper triangle: A=(0,0) idx=0, B=(0,1) idx=1, V=(1,0) idx=2; fog T:301 at F1=(0,2),F2=(1,2),F3=(-1,2).
+  local triVis={["0,0"]=true,["0,1"]=true,["1,0"]=true}
+  local triTerr={[3]={id=301,tc=1},[4]={id=301,tc=1},[5]={id=301,tc=1}}
+  local function triDefs(bMod,vMod)
+    bMod,vMod=bMod or {},vMod or {}
+    return {
+      {idx=0,x=0,y=0},
+      {idx=1,x=0,y=1,mountain=bMod.mountain,hills=bMod.hills,impassable=bMod.impassable,lake=bMod.lake},
+      {idx=2,x=1,y=0,mountain=vMod.mountain,hills=vMod.hills,impassable=vMod.impassable,lake=vMod.lake},
+      {idx=3,x=0,y=2},
+      {idx=4,x=1,y=2},
+      {idx=5,x=-1,y=2},
+    }
+  end
+
+  -- 7k-1a: Picker Leg 1 blocked (B is Mountain) -> rejected!
+  makeHexWorld(triDefs({mountain=true}),nil,2)
+  local pk1=makeUnit(10,1,0,0,2,1)
+  openPage2({pk1},{[10]={1,2}},triVis,triTerr)
+  assert(not Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-1a Leg 1 Mountain must be rejected: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- 7k-1b: Picker Leg 1 crosses river (A->B) -> rejected!
+  makeHexWorld(triDefs(),{["0>1"]=true,["1>0"]=true},2)
+  openPage2({pk1},{[10]={1,2}},triVis,triTerr)
+  assert(not Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-1b Leg 1 river crossing must be rejected: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- 7k-2a: Exact repro of Dot's bug — Picker 2 MP, Leg 1 flat (1), Leg 2 crosses river (B->V) -> rejected!
+  makeHexWorld(triDefs(),{["1>2"]=true,["2>1"]=true},2)
+  openPage2({pk1},{[10]={1,2}},triVis,triTerr)
+  assert(not Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-2a Leg 2 river crossing must be rejected: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- 7k-2b: Picker 2 MP, Leg 1 flat (1), Leg 2 enters Hill (cost 2 > rem 1) -> rejected!
+  makeHexWorld(triDefs(nil,{hills=true}),nil,2)
+  openPage2({pk1},{[10]={1,2}},triVis,triTerr)
+  assert(not Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-2b Leg 2 Hill exceeding remaining 1 MP must be rejected: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- 7k-2c: Picker 2 MP, Leg 1 flat (1), Leg 2 is blocked (impassable) -> rejected!
+  makeHexWorld(triDefs(nil,{impassable=true}),nil,2)
+  openPage2({pk1},{[10]={1,2}},triVis,triTerr)
+  assert(not Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-2c Leg 2 impassable must be rejected: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- 7k-3a: Legal triangle detour — Picker 2 MP, A->B flat (1) + B->V flat (1) -> accepted with exact Leg 1 & Leg 2 text!
+  makeHexWorld(triDefs(),nil,2)
+  openPage2({pk1},{[10]={1,2}},triVis,triTerr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-3a Legal flat triangle detour must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右上1格",1,true), "7k-3a Leg 1 text mismatch: "..tostring(Controls.Step.text))
+  assert(Controls.Hint.text:find("向右下1格",1,true), "7k-3a Leg 2 text mismatch: "..tostring(Controls.Hint.text))
+  Controls.PageBtn.click()
+
+  -- 7k-3b: Legal triangle detour — Picker 3 MP, A->B flat (1) + B->V Hill (2) -> accepted (1+2=3 <= 3)!
+  makeHexWorld(triDefs(nil,{hills=true}),nil,2)
+  local pk3=makeUnit(10,1,0,0,3,1)
+  openPage2({pk3},{[10]={1,2}},triVis,triTerr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-3b Legal 1+2=3 triangle detour must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右上1格",1,true) and Controls.Hint.text:find("向右下1格",1,true),
+    "7k-3b route text mismatch: "..tostring(Controls.Step.text).." | "..tostring(Controls.Hint.text))
+  Controls.PageBtn.click()
+
+  -- 7k-4a: Legal longer picker detour — Picker 3 MP, A->B->C (2 flat avoiding V) + C->V (1 flat) = 3 MP!
+  makeHexWorld({
+    {idx=0,x=0,y=0}, {idx=1,x=0,y=1}, {idx=2,x=1,y=1}, {idx=3,x=1,y=0},
+    {idx=4,x=2,y=1}, {idx=5,x=2,y=2}, {idx=6,x=3,y=1},
+  },nil,3)
+  local longPVis={["0,0"]=true,["0,1"]=true,["1,1"]=true,["1,0"]=true}
+  local longPTerr={[4]={id=302,tc=1},[5]={id=302,tc=1},[6]={id=302,tc=1}}
+  openPage2({pk3},{[10]={1,2,3}},longPVis,longPTerr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-4a Longer picker detour must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右上1格 → 向右1格",1,true), "7k-4a Leg 1 route text mismatch: "..tostring(Controls.Step.text))
+  assert(Controls.Hint.text:find("向左下1格",1,true), "7k-4a Leg 2 route text mismatch: "..tostring(Controls.Hint.text))
+  Controls.PageBtn.click()
+
+  -- 7k-4b: Legal longer non-picker detour — scout (3 MP) routes around Mountain (11,0) via (10,1)->(11,1)->(12,0).
+  makeHexWorld({
+    {idx=0,x=0,y=0}, {idx=1,x=1,y=0},
+    {idx=10,x=10,y=0}, {idx=11,x=11,y=0,mountain=true}, {idx=12,x=12,y=0},
+    {idx=13,x=10,y=1}, {idx=14,x=11,y=1},
+    {idx=15,x=13,y=0}, {idx=16,x=14,y=0}, {idx=17,x=15,y=0},
+  },nil,1)
+  local detVis={["0,0"]=true,["1,0"]=true,["10,0"]=true,["11,0"]=true,["12,0"]=true,["10,1"]=true,["11,1"]=true}
+  local detTerr={[15]={id=303,tc=1},[16]={id=303,tc=1},[17]={id=303,tc=1}}
+  local sc3=makeUnit(20,2,10,0,3,1)
+  openPage2({pk1,sc3},{[10]={1},[20]={12}},detVis,detTerr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-4b Non-picker mountain detour must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右上1格 → 向右1格 → 向右下1格",1,true), "7k-4b route text mismatch: "..tostring(Controls.Step.text))
+  Controls.PageBtn.click()
+
+  -- 7k-4c: No legal path — walled off by Mountains/Lake -> MUST show "无合法通路", NEVER obstacle-crossing direction!
+  makeHexWorld({
+    {idx=0,x=0,y=0}, {idx=1,x=1,y=0,mountain=true}, {idx=2,x=0,y=1,lake=true},
+    {idx=3,x=0,y=-1,mountain=true}, {idx=4,x=2,y=0},
+  },nil,4)
+  openPage2({pk1},{[10]={}},{["0,0"]=true,["2,0"]=true},{})
+  assert(Controls.Title.text:find("无合法通路",1,true), "7k-4c Walled-off village must display 无合法通路: "..tostring(Controls.Title.text))
+  assert(not Controls.Title.text:find("向右1格",1,true), "7k-4c must NOT degrade into obstacle-crossing direction: "..tostring(Controls.Title.text))
+  Controls.PageBtn.click()
+
+  -- 7k-5a: Different-cost paths (non-picker 4 MP) — shorter 3-step rough path (2+2+1=5 > 4) vs longer 4-step flat path (1+1+1+1=4 <= 4)!
+  makeHexWorld({
+    {idx=0,x=0,y=0}, {idx=1,x=1,y=0},
+    {idx=10,x=10,y=0},
+    {idx=11,x=11,y=0,hills=true}, {idx=12,x=12,y=0,hills=true},
+    {idx=13,x=13,y=0},
+    {idx=14,x=10,y=1}, {idx=15,x=11,y=1}, {idx=16,x=12,y=1},
+    {idx=17,x=14,y=0}, {idx=18,x=15,y=0}, {idx=19,x=16,y=0},
+  },nil,1)
+  local dcVis={["0,0"]=true,["1,0"]=true,["10,0"]=true,["11,0"]=true,["12,0"]=true,["13,0"]=true,["10,1"]=true,["11,1"]=true,["12,1"]=true}
+  local dcTerr={[17]={id=304,tc=1},[18]={id=304,tc=1},[19]={id=304,tc=1}}
+  local sc4=makeUnit(20,2,10,0,4,1)
+  openPage2({pk1,sc4},{[10]={1},[20]={13}},dcVis,dcTerr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-5a Cost-feasible 4-step flat path must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右上1格 → 向右1格 → 向右1格 → 向右下1格",1,true),
+    "7k-5a route text must follow flat path (NOT rough path): "..tostring(Controls.Step.text))
+  assert(not Controls.Step.text:find("向右1格 → 向右1格 → 向右1格",1,true),
+    "7k-5a route text must NOT contain rough shortcut: "..tostring(Controls.Step.text))
+  Controls.PageBtn.click()
+
+  -- 7k-5a-river: Different-cost paths (non-picker 3 MP) — 2-step river path vs 3-step dry flat path!
+  makeHexWorld({
+    {idx=0,x=0,y=0}, {idx=1,x=1,y=0},
+    {idx=10,x=10,y=0}, {idx=11,x=11,y=0}, {idx=12,x=12,y=0},
+    {idx=13,x=10,y=1}, {idx=14,x=11,y=1},
+    {idx=15,x=13,y=0}, {idx=16,x=14,y=0}, {idx=17,x=15,y=0},
+  },{["11>12"]=true,["12>11"]=true},1)
+  openPage2({pk1,sc3},{[10]={1},[20]={12}},detVis,detTerr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-5a-river Dry 3-step detour must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右上1格 → 向右1格 → 向右下1格",1,true),
+    "7k-5a-river route text must follow dry detour: "..tostring(Controls.Step.text))
+  Controls.PageBtn.click()
+
+  -- 7k-5b: Different-cost paths (picker 4 MP) — d=0 hill path (2+2+1=5 > 3) vs d=2 flat path (1+1+1=3 <= 3), Leg 2 C->V (1)!
+  makeHexWorld({
+    {idx=0,x=0,y=1}, {idx=1,x=1,y=1},
+    {idx=2,x=1,y=2,hills=true}, {idx=3,x=2,y=2,hills=true},
+    {idx=4,x=1,y=0}, {idx=5,x=2,y=0},
+    {idx=6,x=2,y=1},
+    {idx=7,x=3,y=1}, {idx=8,x=4,y=1}, {idx=9,x=5,y=1},
+  },{["2>1"]=true,["1>2"]=true,["3>1"]=true,["1>3"]=true,["4>1"]=true,["1>4"]=true,["5>1"]=true,["1>5"]=true},1)
+  local pk4=makeUnit(10,1,0,1,4,1)
+  local p5Vis={["0,1"]=true,["1,1"]=true,["1,2"]=true,["2,2"]=true,["1,0"]=true,["2,0"]=true,["2,1"]=true}
+  local p5Terr={[7]={id=305,tc=1},[8]={id=305,tc=1},[9]={id=305,tc=1}}
+  openPage2({pk4},{[10]={1,2,3,4,5,6}},p5Vis,p5Terr)
+  assert(Controls.TurnSummary.text:find("黑盒+1",1,true), "7k-5b Flat Leg 1 + flat Leg 2 picker path must be accepted: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右下1格 → 向右1格 → 向右上1格",1,true),
+    "7k-5b route text must follow flat d=2 path (NOT hill d=0 path): "..tostring(Controls.Step.text))
+  assert(Controls.Hint.text:find("向左1格",1,true),
+    "7k-5b Leg 2 text mismatch: "..tostring(Controls.Hint.text))
+  Controls.PageBtn.click()
+
+  -- Restore globals
+  GameInfo.Units=origGameUnits
+  GameInfo.TerrainClasses=origTC
+  Units.GetUnitsInPlot=origUnitsInPlot
+  Map.GetAdjacentPlot=origAdj
+  Map.GetPlot=origGetPlot
+  Map.GetPlotByIndex=origGetPlotByIdx
+  Map.GetPlotDistance=origGetDist
+  Map.GetPlotCount=origPlotCount
+  UnitManager.CanStartOperation=origCanStart
+  UnitManager.GetReachableMovement=origGetReach
+  Players[0].GetUnits=origPlayers0Units
+  PlayersVisibility[0]=origVis0
+  Territories=origTerr
+  RiverManager=origRiver
+  Game.GetRandomSeed=origSeedFn
+  Game.GetCurrentGameTurn=origTurnFn
+  Controls.Close.click()
+end
+
 print=original
 Game.GetRandomSeed=function() return nil end
 pin.Ask.click()

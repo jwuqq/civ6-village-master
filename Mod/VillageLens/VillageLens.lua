@@ -145,55 +145,105 @@ local function crossesRiverBetween(fromPlot,toPlot,dir)
   return okR and res or false
 end
 
-local function singleStepMoveCost(fromPlot,toPlot,u)
-  if not fromPlot or not toPlot then return 99 end
-  if isPlotBlockedForUnit(toPlot,u) then return 99 end
-  local dir=nil
-  if Map and Map.GetAdjacentPlot then
+-- Conservative single-step land cost without modeled roads, bridges, or promotions.
+-- In Civ 6, crossing a river without a road/bridge/promotion ends movement, so we return
+-- (nil, "river") instead of treating an arbitrary sentinel (e.g. 99) as an empirical MP cost.
+local function stepMoveCost(fromPlot,toPlot,u,dir)
+  if not fromPlot or not toPlot then return nil,"blocked" end
+  if isPlotBlockedForUnit(toPlot,u) then return nil,"blocked" end
+  if dir==nil and Map and Map.GetAdjacentPlot then
     local fx,fy,tx,ty=fromPlot:GetX(),fromPlot:GetY(),toPlot:GetX(),toPlot:GetY()
     for d=0,5 do
       local okA,np=pcall(Map.GetAdjacentPlot,fx,fy,d)
       if okA and np and np:GetX()==tx and np:GetY()==ty then dir=d break end
     end
   end
-  if crossesRiverBetween(fromPlot,toPlot,dir) then return 99 end
-  if isRoughTerrain(toPlot) then return 2 end
-  return 1
+  if crossesRiverBetween(fromPlot,toPlot,dir) then return nil,"river" end
+  if isRoughTerrain(toPlot) then return 2,"rough" end
+  return 1,"flat"
 end
 
-local function bfsHexPath(fx,fy,tx,ty,avoidBlocked,u,avoidHutsId)
-  local q={{x=fx,y=fy,steps={}}}
-  local seen={[fx..","..fy]=true}
-  local qi=1
-  while qi<=#q do
-    local cur=q[qi]
-    qi=qi+1
-    if #cur.steps<6 then
-      for d=0,5 do
-        local okA,np=pcall(Map.GetAdjacentPlot,cur.x,cur.y,d)
-        if okA and np then
-          local nx,ny=np:GetX(),np:GetY()
-          local k=nx..","..ny
-          if not seen[k] then
-            local isDest=(nx==tx and ny==ty)
-            local passable=true
-            if avoidBlocked and not isDest then
-              if isPlotBlockedForUnit(np,u) then
+-- Unified Dijkstra lowest-cost pathfinder returning {steps, plots, cost} from ONE accepted path.
+local function findHexPath(fromPlot,toPlot,opts)
+  if not fromPlot or not toPlot or not Map or not Map.GetAdjacentPlot then return nil end
+  opts=opts or {}
+  local fx,fy=fromPlot:GetX(),fromPlot:GetY()
+  local tx,ty=toPlot:GetX(),toPlot:GetY()
+  if fx==tx and fy==ty then return {steps={},plots={},cost=0} end
+  local u=opts.unit
+  local avoidHutsId=opts.avoidHutsId
+  local forbidPlotIdx=opts.forbidPlotIdx
+  local maxSteps=opts.maxSteps or 6
+  local maxCost=opts.maxCost
+  local allowRiver=opts.allowRiver and true or false
+  local riverWeight=opts.riverWeight or 10
+
+  local startKey=fx..","..fy
+  local bestCost={[startKey]=0}
+  local bestLen={[startKey]=0}
+  local settled={}
+  local open={{x=fx,y=fy,plot=fromPlot,key=startKey,cost=0,len=0,steps={},plots={}}}
+
+  while #open>0 do
+    local bestI=1
+    local cur=open[1]
+    for i=2,#open do
+      local cand=open[i]
+      if cand.cost<cur.cost or (cand.cost==cur.cost and cand.len<cur.len) then
+        bestI=i
+        cur=cand
+      end
+    end
+    table.remove(open,bestI)
+    if not settled[cur.key] then
+      settled[cur.key]=true
+      if cur.x==tx and cur.y==ty then
+        return {steps=cur.steps,plots=cur.plots,cost=cur.cost}
+      end
+      if cur.len<maxSteps then
+        for d=0,5 do
+          local okA,np=pcall(Map.GetAdjacentPlot,cur.x,cur.y,d)
+          if okA and np then
+            local nx,ny=np:GetX(),np:GetY()
+            local nk=nx..","..ny
+            local nIdx=np.GetIndex and np:GetIndex() or nil
+            if not settled[nk] and (forbidPlotIdx==nil or nIdx~=forbidPlotIdx) then
+              local isDest=(nx==tx and ny==ty)
+              local stepCost,reason=stepMoveCost(cur.plot,np,u,d)
+              local passable=true
+              if reason=="blocked" then
                 passable=false
-              elseif avoidHutsId~=nil and hut(np,avoidHutsId) then
-                passable=false -- never route a detour straight through an unvisited village
-              elseif Units and Units.GetUnitsInPlot then
-                local okU,us=pcall(Units.GetUnitsInPlot,np)
-                if okU and type(us)=="table" and next(us)~=nil then passable=false end
+              elseif reason=="river" then
+                if not allowRiver then
+                  passable=false
+                else
+                  stepCost=riverWeight
+                end
               end
-            end
-            if passable then
-              seen[k]=true
-              local ns={}
-              for i,v in ipairs(cur.steps) do ns[i]=v end
-              ns[#ns+1]=HEX_DIRS[d]
-              if isDest then return ns end
-              q[#q+1]={x=nx,y=ny,steps=ns}
+              if passable and not isDest then
+                if avoidHutsId~=nil and hut(np,avoidHutsId) then
+                  passable=false -- never route a detour straight through an unvisited village
+                elseif Units and Units.GetUnitsInPlot then
+                  local okU,us=pcall(Units.GetUnitsInPlot,np)
+                  if okU and type(us)=="table" and next(us)~=nil then passable=false end
+                end
+              end
+              if passable and stepCost then
+                local newCost=cur.cost+stepCost
+                local newLen=cur.len+1
+                if (maxCost==nil or newCost<=maxCost)
+                  and (bestCost[nk]==nil or newCost<bestCost[nk] or (newCost==bestCost[nk] and newLen<bestLen[nk])) then
+                  bestCost[nk]=newCost
+                  bestLen[nk]=newLen
+                  local ns={}
+                  for i,v in ipairs(cur.steps) do ns[i]=v end
+                  ns[#ns+1]=HEX_DIRS[d]
+                  local npl={}
+                  for i,v in ipairs(cur.plots) do npl[i]=v end
+                  npl[#npl+1]=np
+                  open[#open+1]={x=nx,y=ny,plot=np,key=nk,cost=newCost,len=newLen,steps=ns,plots=npl}
+                end
+              end
             end
           end
         end
@@ -202,57 +252,21 @@ local function bfsHexPath(fx,fy,tx,ty,avoidBlocked,u,avoidHutsId)
   end
   return nil
 end
-local function bfsHexPlots(fx,fy,tx,ty,avoidBlocked,u,avoidHutsId)
-  local q={{x=fx,y=fy,plots={}}}
-  local seen={[fx..","..fy]=true}
-  local qi=1
-  while qi<=#q do
-    local cur=q[qi]
-    qi=qi+1
-    if #cur.plots<6 then
-      for d=0,5 do
-        local okA,np=pcall(Map.GetAdjacentPlot,cur.x,cur.y,d)
-        if okA and np then
-          local nx,ny=np:GetX(),np:GetY()
-          local k=nx..","..ny
-          if not seen[k] then
-            local isDest=(nx==tx and ny==ty)
-            local passable=true
-            if avoidBlocked and not isDest then
-              if isPlotBlockedForUnit(np,u) then
-                passable=false
-              elseif avoidHutsId~=nil and hut(np,avoidHutsId) then
-                passable=false -- never route a detour straight through an unvisited village
-              elseif Units and Units.GetUnitsInPlot then
-                local okU,us=pcall(Units.GetUnitsInPlot,np)
-                if okU and type(us)=="table" and next(us)~=nil then passable=false end
-              end
-            end
-            if passable then
-              seen[k]=true
-              local npl={}
-              for i,v in ipairs(cur.plots) do npl[i]=v end
-              npl[#npl+1]=np
-              if isDest then return npl end
-              q[#q+1]={x=nx,y=ny,plots=npl}
-            end
-          end
-        end
-      end
-    end
-  end
-  return nil
-end
-local function hexMoveText(fromPlot,toPlot,u,avoidHutsId)
+
+local function hexMoveText(fromPlot,toPlot,u,avoidHutsId,opts)
   if not fromPlot or not toPlot then return "" end
   local fx,fy=fromPlot:GetX(),fromPlot:GetY()
   local tx,ty=toPlot:GetX(),toPlot:GetY()
   if fx==tx and fy==ty then return "原地" end
   if Map and Map.GetAdjacentPlot then
-    local steps=bfsHexPath(fx,fy,tx,ty,true,u,avoidHutsId) or bfsHexPath(fx,fy,tx,ty,false,u,nil)
-    if steps and #steps>0 then
-      return formatStepByStep(steps)
+    local res=findHexPath(fromPlot,toPlot,{unit=u,avoidHutsId=avoidHutsId,maxSteps=6,maxCost=opts and opts.maxCost,allowRiver=false})
+    if not res and not (opts and opts.forbidRiver) then
+      res=findHexPath(fromPlot,toPlot,{unit=u,avoidHutsId=avoidHutsId,maxSteps=6,maxCost=opts and opts.maxCost,allowRiver=true})
     end
+    if res and res.steps and #res.steps>0 then
+      return formatStepByStep(res.steps)
+    end
+    return "（无合法通路）"
   end
   local d=Map and Map.GetPlotDistance and Map.GetPlotDistance(fx,fy,tx,ty) or 1
   local dir=hexDirFallback(fx,fy,tx,ty)
@@ -260,9 +274,9 @@ local function hexMoveText(fromPlot,toPlot,u,avoidHutsId)
   for i=1,math.min(math.max(1,d),6) do steps[i]=dir end
   return formatStepByStep(steps)
 end
-local function unitMoveText(u,toPlot,avoidHutsId)
+local function unitMoveText(u,toPlot,avoidHutsId,opts)
   if not u or not toPlot or not Map or not Map.GetPlot then return "" end
-  return hexMoveText(Map.GetPlot(u:GetX(),u:GetY()),toPlot,u,avoidHutsId)
+  return hexMoveText(Map.GetPlot(u:GetX(),u:GetY()),toPlot,u,avoidHutsId,opts)
 end
 local function advanceSeed(s,k)
   for _=1,(k or 0) do s=VLMath.step(s) end
@@ -910,42 +924,76 @@ local function scanBlackBoxFogMoves(player,id,allTrials,st)
     local isWho=(who and aid==who:GetID())
     local stepDist=Map.GetPlotDistance(t.actor:GetX(),t.actor:GetY(),t.p:GetX(),t.p:GetY())
     local canUse=false
-    local evalPlots=nil
+    local evalPlots,pathSteps,enterSteps,pathCost=nil,nil,nil,nil
     if isWho then
-      -- Picker detour MUST be 1 hex away, adjacent to village, passable, AND leave >=1 MP to enter the village THIS turn!
+      -- Picker detour MUST leave enough MP after Leg 1 (avoiding target, obstacles, rivers)
+      -- to execute Leg 2 (t.p -> target) THIS turn!
+      local moves=who and who:GetMovesRemaining() or 0
       local whoPlot=Map and Map.GetPlot and Map.GetPlot(who:GetX(),who:GetY())
-      if stepDist==1 and who and who:GetMovesRemaining()>=2
-        and Map.GetPlotDistance(t.p:GetX(),t.p:GetY(),target:GetX(),target:GetY())==1
+      if who and target and moves>=2
         and t.p:GetIndex()~=target:GetIndex()
-        and singleStepMoveCost(whoPlot,t.p,who)<=who:GetMovesRemaining()-1 then
-        canUse=true
-        evalPlots={t.p}
+        and Map.GetPlotDistance(t.p:GetX(),t.p:GetY(),target:GetX(),target:GetY())==1 then
+        local c2,d2=nil,nil
+        if Map and Map.GetAdjacentPlot then
+          local px,py,tx,ty=t.p:GetX(),t.p:GetY(),target:GetX(),target:GetY()
+          for d=0,5 do
+            local okA,np=pcall(Map.GetAdjacentPlot,px,py,d)
+            if okA and np and np:GetX()==tx and np:GetY()==ty then d2=d break end
+          end
+          if d2~=nil then
+            c2=stepMoveCost(t.p,target,who,d2)
+          end
+        else
+          c2=stepMoveCost(t.p,target,who,nil)
+        end
+        if c2~=nil and c2<moves then
+          local maxLeg1Cost=moves-c2
+          if maxLeg1Cost>=1 then
+            if Map and Map.GetAdjacentPlot then
+              local leg1=findHexPath(whoPlot,t.p,{
+                unit=who,avoidHutsId=id,forbidPlotIdx=target:GetIndex(),
+                maxSteps=5,maxCost=maxLeg1Cost,allowRiver=false
+              })
+              if leg1 and #leg1.plots>0 and leg1.cost<=maxLeg1Cost then
+                canUse=true
+                evalPlots=leg1.plots
+                pathSteps=leg1.steps
+                enterSteps={HEX_DIRS[d2]}
+                pathCost=leg1.cost+c2
+              end
+            elseif stepDist==1 then
+              local c1=stepMoveCost(whoPlot,t.p,who,nil)
+              if c1~=nil and c1<=maxLeg1Cost then
+                canUse=true
+                evalPlots={t.p}
+                pathCost=c1+c2
+              end
+            end
+          end
+        end
       end
     else
-      -- Other units: for multi-hex moves, verify a hut-free, obstacle-free (no lake/mountain/impassable wonder) path exists.
-      if stepDist==1 then
-        if not isPlotBlockedForUnit(t.p,t.actor) then
-          canUse=true
-          evalPlots={t.p}
-        end
-      elseif stepDist<=6 and Map and Map.GetAdjacentPlot then
-        local pathPlots=bfsHexPlots(t.actor:GetX(),t.actor:GetY(),t.p:GetX(),t.p:GetY(),true,t.actor,id)
-        if pathPlots and #pathPlots<=t.actor:GetMovesRemaining() then
-          local prev=Map.GetPlot(t.actor:GetX(),t.actor:GetY())
-          local cost=0
-          for _,pp in ipairs(pathPlots) do
-            cost=cost+singleStepMoveCost(prev,pp,t.actor)
-            prev=pp
-          end
-          if cost<=t.actor:GetMovesRemaining() then
+      -- Other units: use unified Dijkstra lowest-cost pathfinder avoiding obstacles, rivers, and unvisited huts.
+      local moves=t.actor:GetMovesRemaining()
+      local actorPlot=Map and Map.GetPlot and Map.GetPlot(t.actor:GetX(),t.actor:GetY())
+      if Map and Map.GetAdjacentPlot then
+        if stepDist>=1 and stepDist<=6 then
+          local res=findHexPath(actorPlot,t.p,{
+            unit=t.actor,avoidHutsId=id,maxSteps=6,maxCost=moves,allowRiver=false
+          })
+          if res and #res.plots>0 and res.cost<=moves then
             canUse=true
-            evalPlots=pathPlots
+            evalPlots=res.plots
+            pathSteps=res.steps
+            pathCost=res.cost
           end
         end
-      elseif stepDist<=6 then
-        if not isPlotBlockedForUnit(t.p,t.actor) then
+      elseif stepDist==1 then
+        local c1=stepMoveCost(actorPlot,t.p,t.actor,nil)
+        if c1~=nil and c1<=moves then
           canUse=true
           evalPlots={t.p}
+          pathCost=c1
         end
       end
     end
@@ -953,16 +1001,18 @@ local function scanBlackBoxFogMoves(player,id,allTrials,st)
       local ev=evaluateBlackBoxStep(player,id,t.actor,t.p,st,bbCtx,evalPlots)
       if ev and (ev.delta>0 or ev.csCount>0 or ev.nwSecret>0) then
         local sig=table.concat({aid,table.concat(ev.events or {},","),table.concat(ev.csEvents or {},",")},"|")
+        local pathLen=(evalPlots and #evalPlots) or stepDist
         local cur=bestBySig[sig]
         local better=(not cur)
-          or (stepDist==1 and cur.stepDist~=1)
-          or ((stepDist==1)==(cur.stepDist==1) and stepDist<cur.stepDist)
+          or (pathLen==1 and cur.pathLen~=1)
+          or ((pathLen==1)==(cur.pathLen==1) and (pathLen<cur.pathLen or (pathLen==cur.pathLen and (pathCost or 999)<(cur.pathCost or 999))))
         if better then
           bestBySig[sig]={
             actor=t.actor,actorId=aid,isWho=isWho,p=t.p,
             delta=ev.delta,csCount=ev.csCount,nwSecret=ev.nwSecret,
             events=ev.events,csEvents=ev.csEvents,
-            fog=ev.fogCount,stepDist=stepDist,code=t.code
+            fog=ev.fogCount,stepDist=stepDist,pathLen=pathLen,pathCost=pathCost,
+            pathSteps=pathSteps,enterSteps=enterSteps,code=t.code
           }
         end
       end
@@ -972,7 +1022,8 @@ local function scanBlackBoxFogMoves(player,id,allTrials,st)
   for _,v in pairs(bestBySig) do list[#list+1]=v end
   table.sort(list,function(a,b)
     if a.isWho~=b.isWho then return not a.isWho end
-    if a.stepDist~=b.stepDist then return a.stepDist<b.stepDist end
+    if a.pathLen~=b.pathLen then return a.pathLen<b.pathLen end
+    if (a.pathCost or 999)~=(b.pathCost or 999) then return (a.pathCost or 999)<(b.pathCost or 999) end
     if (a.csCount==0)~=(b.csCount==0) then return a.csCount==0 end
     if a.delta~=b.delta then return a.delta<b.delta end
     return a.actorId<b.actorId
@@ -1092,7 +1143,8 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
           bbPerActor[bm.actorId]=cntActor+1
           bbAdded=bbAdded+1
           local secNote=(bm.nwSecret and bm.nwSecret>0) and "；含结社判定" or ""
-          local baseDescPrefix=shortName(bm.actor)..unitMoveText(bm.actor,bm.p,id).."到"..xy(bm.p)
+          local bmMoveTxt=(bm.pathSteps and #bm.pathSteps>0) and formatStepByStep(bm.pathSteps) or unitMoveText(bm.actor,bm.p,id)
+          local baseDescPrefix=shortName(bm.actor)..bmMoveTxt.."到"..xy(bm.p)
           actions[#actions+1]={kind="blackbox",actor=bm.actor,actorId=bm.actorId,p=bm.p,delta=totalD,
             events=bm.events or {},baseDescPrefix=baseDescPrefix,secNote=secNote,
             desc=baseDescPrefix.."（黑盒预演 RNG+"..totalD..secNote.."）",
@@ -1238,8 +1290,8 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
   if useBlackBox then
     local pBase=VLForecast.poolForState(st)
     for _,bm in ipairs(blackBoxMoves or {}) do
-      local moveTxt=unitMoveText(bm.actor,bm.p,id)
-      local nextEnter=bm.isWho and hexMoveText(bm.p,target,who,nil) or enterDir
+      local moveTxt=(bm.pathSteps and #bm.pathSteps>0) and formatStepByStep(bm.pathSteps) or unitMoveText(bm.actor,bm.p,id)
+      local nextEnter=bm.isWho and ((bm.enterSteps and #bm.enterSteps>0) and formatStepByStep(bm.enterSteps) or hexMoveText(bm.p,target,who,nil)) or enterDir
       if bm.csCount==0 then
         local totalD=bm.delta+(bm.nwSecret or 0)
         if totalD>0 then
