@@ -314,7 +314,59 @@ do
   pin.Ask.click()
   Controls.PageBtn.click()
   assert(Controls.Step.text:find("RNG+5",1,true) and Controls.TurnSummary.text:find("近战+5",1,true), "Expected melee RNG+5 plan, got: "..tostring(Controls.Step.text).." | "..tostring(Controls.TurnSummary.text))
+
+  -- Case 3: Land warrior adjacent to water enemy -> must NOT offer melee+5!
+  GameInfo.Units[1].Domain="DOMAIN_LAND"
+  Map.GetAdjacentPlot=function(x,y,d)
+    if x==6 and y==0 and d==0 then return {GetX=function() return 7 end,GetY=function() return 0 end,GetIndex=function() return 7 end,IsWater=function() return true end} end
+    return nil
+  end
+  tick(1)
+  pin.Ask.click()
   Controls.PageBtn.click()
+  assert(not Controls.TurnSummary.text:find("近战+5",1,true), "Land unit must NOT melee water enemy: "..tostring(Controls.TurnSummary.text))
+
+  -- Case 4: Land warrior on land with 0 attacks remaining -> must NOT offer melee+5!
+  Map.GetAdjacentPlot=function(x,y,d)
+    if x==6 and y==0 and d==0 then return {GetX=function() return 7 end,GetY=function() return 0 end,GetIndex=function() return 7 end,IsWater=function() return false end} end
+    return nil
+  end
+  warrior.GetAttacksRemaining=function() return 0 end
+  tick(1)
+  pin.Ask.click()
+  Controls.PageBtn.click()
+  assert(not Controls.TurnSummary.text:find("近战+5",1,true), "Unit with 0 attacks remaining must NOT offer melee+5: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- Case 5: detectTechCivic excludes non-boostable / repeatable Future Tech & Future Civic when Boosts table exists!
+  GameInfo.Boosts=iter({{TechnologyType="TECH_SAILING"},{CivicType="CIVIC_CRAFTSMANSHIP"}})
+  GameInfo.Technologies=iter({
+    {Index=0,TechnologyType="TECH_SAILING"},
+    {Index=1,TechnologyType="TECH_FUTURE_TECH",Repeatable=1}
+  })
+  GameInfo.Civics=iter({
+    {Index=0,CivicType="CIVIC_CRAFTSMANSHIP"},
+    {Index=1,CivicType="CIVIC_FUTURE_CIVIC"}
+  })
+  local donePlayer={
+    GetCities=function() return {GetCount=function() return 1 end} end,
+    GetTechs=function() return {HasTech=function(_,i) return i==0 end,HasBoostBeenTriggered=function(_,i) return i==0 end} end,
+    GetCulture=function() return {HasCivic=function(_,i) return i==0 end,HasBoostBeenTriggered=function(_,i) return i==0 end} end
+  }
+  local stDone=F.inspect(donePlayer,picker,{turn=200,speed=100})
+  assert(stDone.hasTechBoost==false and stDone.hasCivicBoost==false and stDone.hasFreeTech==false,
+    "Exhausted boostable techs/civics + repeatable Future Tech must return false!")
+  GameInfo.Boosts=nil
+  GameInfo.Technologies=nil
+  GameInfo.Civics=nil
+
+  -- Case 6: Multiplayer hard-disable in refresh()
+  local origMP=GameConfiguration.IsAnyMultiplayer
+  GameConfiguration.IsAnyMultiplayer=function() return true end
+  tick(9)
+  assert(pin==nil and Controls.Panel.hidden, "Multiplayer must hide pins and panel")
+  GameConfiguration.IsAnyMultiplayer=origMP
+  tick(9)
 
   -- Restore mocks
   GameInfo.Units=origGameUnits

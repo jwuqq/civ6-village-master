@@ -138,16 +138,19 @@ end
 
 local history={}
 local function currentHistory(id)
-  local out={}
-  for k,v in pairs(history) do out[k]=v end
-  local ok,persisted=pcall(function()
-    return ExposedMembers and ExposedMembers.VLGetHistory and ExposedMembers.VLGetHistory(id)
-  end)
-  if ok and type(persisted)=="table" then
-    for k,v in pairs(persisted) do
-      if (out[k] or 0)<v then out[k]=v end
+  -- In live games (Game.GetProperty available), trust save-persisted history directly to avoid stale S/L cache.
+  if Game and Game.GetProperty then
+    local ok,persisted=pcall(function()
+      return ExposedMembers and ExposedMembers.VLGetHistory and ExposedMembers.VLGetHistory(id)
+    end)
+    if ok and type(persisted)=="table" then
+      local out={}
+      for k,v in pairs(persisted) do out[k]=v end
+      return out
     end
   end
+  local out={}
+  for k,v in pairs(history) do out[k]=v end
   return out
 end
 
@@ -307,27 +310,71 @@ local function scanCombatOptions(player,id,excludeId)
   pcall(function()
     for _,u in player:GetUnits():Members() do
       if u:GetID()~=excludeId and u:GetMovesRemaining()>0 then
-        local info=unitType(u)
-        local isMelee=info and (info.Combat or 0)>0
-        local isRanged=info and (info.RangedCombat or 0)>0
-        local ux,uy=u:GetX(),u:GetY()
-        if isMelee and Map and Map.GetAdjacentPlot then
-          for d=0,5 do
-            local np=Map.GetAdjacentPlot(ux,uy,d)
-            if np and visible(np,id) then
-              local isCamp=barbCampIdx~=nil and np.GetImprovementType and np:GetImprovementType()==barbCampIdx
-              for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
-                if isEnemyCombatUnit(player,id,eu) then
-                  melee[#melee+1]={actor=u,p=np,dir=HEX_DIRS[d],isBarbCamp=isCamp}
-                  break
+        local canAttack=true
+        if u.GetAttacksRemaining then
+          local okAtk,rem=pcall(function() return u:GetAttacksRemaining() end)
+          if okAtk and type(rem)=="number" and rem<=0 then canAttack=false end
+        end
+        if canAttack then
+          local info=unitType(u)
+          local isMelee=info and (info.Combat or 0)>0
+          local isRanged=info and (info.RangedCombat or 0)>0
+          local uDom=info and info.Domain
+          local ux,uy=u:GetX(),u:GetY()
+          local up=Map and Map.GetPlot and Map.GetPlot(ux,uy)
+          local unitWater=up and up.IsWater and up:IsWater() or false
+          if isMelee and Map and Map.GetAdjacentPlot then
+            for d=0,5 do
+              local np=Map.GetAdjacentPlot(ux,uy,d)
+              if np and visible(np,id) then
+                local badPlot=(np.IsImpassable and np:IsImpassable()) or (np.IsMountain and np:IsMountain())
+                local targetWater=np.IsWater and np:IsWater() or false
+                local domainOk=not badPlot
+                if domainOk and uDom=="DOMAIN_LAND" then
+                  domainOk=(not targetWater) and (not unitWater)
+                elseif domainOk and uDom=="DOMAIN_SEA" then
+                  domainOk=targetWater
+                elseif domainOk and np.IsWater and up and up.IsWater then
+                  domainOk=(targetWater==unitWater)
+                end
+                if domainOk then
+                  local isCamp=barbCampIdx~=nil and np.GetImprovementType and np:GetImprovementType()==barbCampIdx
+                  for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
+                    if isEnemyCombatUnit(player,id,eu) then
+                      melee[#melee+1]={actor=u,p=np,dir=HEX_DIRS[d],isBarbCamp=isCamp}
+                      break
+                    end
+                  end
                 end
               end
             end
           end
-        end
-        if isRanged and UnitOperationTypes and UnitOperationTypes.RANGE_ATTACK
-          and UnitManager.CanStartOperation and UnitManager.CanStartOperation(u,UnitOperationTypes.RANGE_ATTACK) then
-          ranged[#ranged+1]={actor=u,p=Map.GetPlot(ux,uy)}
+          if isRanged and UnitOperationTypes and UnitOperationTypes.RANGE_ATTACK
+            and UnitManager.CanStartOperation and UnitManager.CanStartOperation(u,UnitOperationTypes.RANGE_ATTACK) then
+            local targetPlot=nil
+            local rng=(info and info.Range and info.Range>0) and info.Range or 2
+            if Map and Map.GetPlot and Map.GetPlotDistance then
+              for dx=-rng,rng do
+                for dy=-rng,rng do
+                  if not targetPlot and (dx~=0 or dy~=0) then
+                    local tp=Map.GetPlot(ux+dx,uy+dy)
+                    if tp and visible(tp,id) then
+                      local okD,dist=pcall(Map.GetPlotDistance,ux,uy,tp:GetX(),tp:GetY())
+                      if okD and dist<=rng then
+                        for _,eu in pairs(Units.GetUnitsInPlot(tp) or {}) do
+                          if isEnemyCombatUnit(player,id,eu) then
+                            targetPlot=tp
+                            break
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+            ranged[#ranged+1]={actor=u,p=up,targetPlot=targetPlot}
+          end
         end
       end
     end
@@ -412,8 +459,9 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
   for _,rt in ipairs(rangedTargets) do
     if #actions<7 and not seenAct["R"..rt.actor:GetID()] then
       seenAct["R"..rt.actor:GetID()]=true
+      local tgtHint=rt.targetPlot and xy(rt.targetPlot) or ""
       actions[#actions+1]={kind="ranged",actor=rt.actor,actorId=rt.actor:GetID(),p=rt.p,
-        desc=shortName(rt.actor).."远程攻击敌方单位（RNG+4）",short="远程+4",code="R"..rt.actor:GetID()}
+        desc=shortName(rt.actor).."远程攻击"..tgtHint.."敌方单位（RNG+4）",short="远程+4",code="R"..rt.actor:GetID()}
     end
   end
 
@@ -1293,6 +1341,10 @@ end
 
 local function refresh()
   im:ResetInstances()
+  if GameConfiguration and GameConfiguration.IsAnyMultiplayer and GameConfiguration.IsAnyMultiplayer() then
+    close()
+    return
+  end
   local id=Game.GetLocalPlayer()
   if id<0 or not Players[id] or not PlayersVisibility[id] then close() return end
   local player=Players[id]
@@ -1326,6 +1378,11 @@ end
 local function softRefresh()
   dirty=true
 end
+Events.LoadScreenClose.Add(function()
+  history={}
+  lastPreview={}
+  pending=nil
+end)
 for _,e in ipairs({"GoodyHutReward","LocalPlayerTurnBegin","ImprovementAddedToMap","ImprovementRemovedFromMap","LoadScreenClose"}) do
   pcall(function() Events[e].Add(invalidate) end)
 end

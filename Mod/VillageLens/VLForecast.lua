@@ -188,14 +188,26 @@ end
 
 local function detectTechCivic(player)
   local techBoost,civicBoost,freeTech=true,true,true
+  local techBoostSet,civicBoostSet={},{}
+  pcall(function()
+    if GameInfo and GameInfo.Boosts then
+      for b in GameInfo.Boosts() do
+        if b.TechnologyType then techBoostSet[b.TechnologyType]=true end
+        if b.CivicType then civicBoostSet[b.CivicType]=true end
+      end
+    end
+  end)
+  local hasTechBoostTable=next(techBoostSet)~=nil
+  local hasCivicBoostTable=next(civicBoostSet)~=nil
   pcall(function()
     local techs=player and player.GetTechs and player:GetTechs()
     if techs and techs.HasTech and techs.HasBoostBeenTriggered and GameInfo and GameInfo.Technologies then
       local anyFree,anyBoost=false,false
       for t in GameInfo.Technologies() do
         if not techs:HasTech(t.Index) then
-          anyFree=true
-          if not techs:HasBoostBeenTriggered(t.Index) and (not techs.CanTriggerBoost or techs:CanTriggerBoost(t.Index)) then
+          if not yes(t.Repeatable) then anyFree=true end
+          local inBoosts=(not hasTechBoostTable) or techBoostSet[t.TechnologyType]==true
+          if inBoosts and not techs:HasBoostBeenTriggered(t.Index) and (not techs.CanTriggerBoost or techs:CanTriggerBoost(t.Index)) then
             anyBoost=true
           end
         end
@@ -209,7 +221,8 @@ local function detectTechCivic(player)
     if cult and cult.HasCivic and cult.HasBoostBeenTriggered and GameInfo and GameInfo.Civics then
       local anyBoost=false
       for c in GameInfo.Civics() do
-        if not cult:HasCivic(c.Index) and not cult:HasBoostBeenTriggered(c.Index)
+        local inBoosts=(not hasCivicBoostTable) or civicBoostSet[c.CivicType]==true
+        if inBoosts and not cult:HasCivic(c.Index) and not cult:HasBoostBeenTriggered(c.Index)
           and (not cult.CanTriggerBoost or cult:CanTriggerBoost(c.Index)) then
           anyBoost=true
           break
@@ -565,7 +578,7 @@ function VLForecast.resolveDetail(subId,afterSubSeed,player,speed)
   elseif subId=="GOODYHUT_GOVERNOR_TITLE" then
     return "总督头衔（+1）", base, {"ICON_GOVERNOR_THE_CARDINAL","ICON_GOVERNOR_IBRAHIM","ICON_ENVOY_BONUS_SUZERAIN"}, "+1"
   elseif subId=="GOODYHUT_FAVOR" then
-    return "外交支持（+20）","支持+20", {"ICON_DIPLOACTION_DIPLOMATIC_DELEGATION","FAVOR_20","ICON_POLICY_DIPLOMATIC"}, "+20"
+    return "外交支持（+20）","支持+20", {"ICON_DIPLOACTION_DIPLOMATIC_DELEGATION","ICON_POLICY_DIPLOMATIC"}, "+20"
   elseif subId=="GOODYHUT_ONE_TECH" then
     return base, base, {"ICON_YIELD_SCIENCE_5","ICON_YIELD_SCIENCE_1"}, "★"
   elseif subId=="GOODYHUT_RESOURCES" then
