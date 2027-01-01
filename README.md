@@ -3,8 +3,8 @@
 
   <br /><br />
 
-  <a href="https://github.com/jwuqq/civ6-village-master/releases/latest">
-    <img src="https://img.shields.io/badge/版本-v1.0--beta.2-E0B85A?style=for-the-badge&labelColor=0F2537" alt="版本 v1.0-beta.2" />
+  <a href="https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.3">
+    <img src="https://img.shields.io/badge/版本-v1.0--beta.3-E0B85A?style=for-the-badge&labelColor=0F2537" alt="版本 v1.0-beta.3" />
   </a>
   <img src="https://img.shields.io/badge/适配-文明%20VI%20风云变幻%20(GS)-5FB3A1?style=for-the-badge&labelColor=0F2537" alt="适配 文明 VI 风云变幻" />
   <img src="https://img.shields.io/badge/游玩模式-单人游戏-7AA6C2?style=for-the-badge&labelColor=0F2537" alt="单人游戏" />
@@ -27,6 +27,14 @@
     <a href="#附录说明与存档征集">📮 附录与存档征集</a>
   </p>
 </div>
+
+---
+
+## 最新公开测试版 v1.0-beta.3
+
+本版合入战斗资格过滤、科技/市政可鼓舞池和读档历史缓存修正，以及双页面板排版、README 横幅与反馈模板。仍在公开测试，**并非所有自然地图都已验收**。受控靶场 100/100、专项 24/24 和 20/20 是历史实测；正常远古地图仅有 4 次未锁定配对的拾取前预览观察一致，不计算正式准确率。逐格路线仍可能在不可达或隔水时给出错误走位；远程/近战估计及目标可执行性都以游戏实际判定为准。多人自动隐藏界面；仅单人测试并备份存档。当前 SL 快速存读档新功能仍在本地实机验收，不含于本发布。
+
+详见 [版本更新说明](RELEASE_NOTES.md)。
 
 ---
 
@@ -96,7 +104,7 @@
 ### 方式一：下载现成安装包（推荐）
 
 1. 下载最新安装包：
-   - **[前往 Releases 下载 VillageLens v1.0-beta.2](https://github.com/jwuqq/civ6-village-master/releases/latest)**（仓库镜像：[ZIP](releases/VillageLens-v1.0-beta.2.zip) · [SHA-256](releases/VillageLens-v1.0-beta.2.zip.sha256)）
+   - **[前往 Releases 下载 VillageLens v1.0-beta.3](https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.3)**（仓库镜像：[ZIP](releases/VillageLens-v1.0-beta.3.zip) · [SHA-256](releases/VillageLens-v1.0-beta.3.zip.sha256)）
 2. 解压后，将整个 `VillageLens` 文件夹复制到《文明 VI》本地模组目录：
    ```text
    Documents\My Games\Sid Meier's Civilization VI\Mods\VillageLens

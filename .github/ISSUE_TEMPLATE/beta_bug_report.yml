@@ -38,4 +38,4 @@ body:
     id: save_or_evidence
     attributes:
       label: 错误预测存档 / 截图（选填，非常欢迎！）
-      description: 如果方便，可以将进村前的 .Civ6Save 存档打包为 .zip 拖入下方，或附上界面截图 / 简要说明，感激不尽！
+      description: 如方便且确认存档无个人信息或不宜公开数据，可附进村前存档；也可只提供去标识截图或必要操作记录，请勿上传完整私人日志。
