@@ -1107,7 +1107,12 @@ local function scanCombatOptions(player,id,excludeId,opts)
     for _,u in player:GetUnits():Members() do
       local uid=u:GetID()
       local moves=u:GetMovesRemaining()
-      local actorOk=(onlyActorId~=nil) and (uid==onlyActorId) or (allowWho or uid~=excludeId)
+      local actorOk
+      if onlyActorId~=nil then
+        actorOk=(uid==onlyActorId)
+      else
+        actorOk=(allowWho or uid~=excludeId)
+      end
       if actorOk and moves>0 then
         local canAttack=true
         if u.GetAttacksRemaining then
@@ -1415,7 +1420,7 @@ local function scanFogMoves(id,allTrials)
 end
 
 -- BFS solver for ALL rewards obtainable THIS TURN via real unit combinations!
-local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox,cityRangedTargets)
+local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox,cityRangedTargets,selfCombat)
   local certainByReward={} -- rewardId -> list of {tag, shortTag, step1, step2, p, code, res, depth}
   local fogByReward={}     -- rewardId -> list of {tag, shortTag, step1, step2, p, code, res, k}
   local detailVariants={}  -- detail -> first plan where res.id==directRes.id and res.detail~=directRes.detail
@@ -1562,7 +1567,12 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
     end
   end
   if type(VL_TEST_CAPTURE)=="function" then
-    VL_TEST_CAPTURE({melee=meleeTargets,ranged=rangedTargets,cityRanged=cityRangedTargets or {},actions=actions})
+    VL_TEST_CAPTURE({
+      melee=meleeTargets,ranged=rangedTargets,cityRanged=cityRangedTargets or {},
+      selfMelee=(selfCombat and selfCombat.melee) or {},
+      selfRanged=(selfCombat and selfCombat.ranged) or {},
+      actions=actions
+    })
   end
 
   -- BFS over action combinations (depth 0..3, max 96 states) with cross-unit event-identity dedup.
@@ -1851,7 +1861,12 @@ end
         local totalCost=baseCost+evD
         local rSelf=VLForecast.rollDetailed(VLForecast.poolForState(st),advanceSeed(s,totalCost),st.secretSocieties,player,st.speed)
         if rSelf and (rSelf.id~=directRes.id or (rSelf.detail and rSelf.detail~=directRes.detail)) then
-          local dup=(rSelf.id==directRes.id) and addedDetail[rSelf.detail] or added[rSelf.id]
+          local dup
+          if rSelf.id==directRes.id then
+            dup=(addedDetail[rSelf.detail] and true or false)
+          else
+            dup=(added[rSelf.id] and true or false)
+          end
           if not dup then
             local isMoveAtk=(t.moveSteps and #t.moveSteps>0)
             local evNote=evD>0 and ("；途中探索+"..evD) or ""
@@ -2234,7 +2249,7 @@ local function show(prefer,keep,keepWant)
     if useBlackBox then
       blackBoxMoves=scanBlackBoxFogMoves(player,id,fogTrials,st)
     end
-    certainByReward,fogByReward,detailVariants=solveThisTurn(player,id,s,st,directRes,usableOtherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox,cityRangedTargets)
+    certainByReward,fogByReward,detailVariants=solveThisTurn(player,id,s,st,directRes,usableOtherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox,cityRangedTargets,{melee=selfMelee,ranged=selfRanged})
     allCand=VLForecast.candidateRewards(st,{canFound=(#settlers>0),canToggleHurt=true,canMeetCS=(not st.hasMetCityState)})
 
     local summaryParts,addedSum={},{}

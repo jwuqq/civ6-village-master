@@ -4,6 +4,20 @@
 
 ---
 
+## v1.0-beta.7（2027-01-02）
+
+公开测试版。基于 Beta.6，专项修复单位攻击预测与 `scanCombatOptions` 的 `onlyActorId` 筛选漏洞；安装包仍含 10 个标准 MOD 文件，不含本机 SL、私人存档或新增实际日志。Beta.6 保持原状不变。
+
+- **修复 `onlyActorId` 筛选漏洞（Dot 独立复测抓出）**：将 `scanCombatOptions` 的 Lua `and/or` 表达式改为显式 `if/else`，并在 `pushSelfCombat` 同步改用显式 `if/else` 判重，彻底杜绝指定拾取者时回退匹配其他单位的错误候选。
+- **ZoC（控制区）终点规则与骑兵豁免**：按《文明 VI》官方规则，进入敌方 ZoC 仅拦截中间移动格（`1..#path.plots-1`），停在终点且仍有剩余行动力时仍可攻击；补充轻/重骑兵与海军袭击者无视 ZoC，并放宽为 `moves > 1` 支持小数行动力。
+- **拾取者自身攻击、同类换项与同奖提示**：当 `reachableCount < 2` 时独立扫描拾取者自身攻击（`selfMelee` / `selfRanged`，严格隔离于换人组合）；保留同子类型不同细项（`detailVariants`，如尤里卡 A → B）；有可执行攻击但名义偏移同奖时改为显示 `POSS_COMBAT_SAME`（「战斗会改种子（当前偏移同奖）」），不再误报 `POSS_NONE` / `RNG+0`。
+- **引擎目标接口、敌城/区域与 AI 回合防护**：远程与城防优先调用 `UnitManager.GetOperationTargets` / `CityManager.GetCommandTargets`，支持无驻军敌城与有血量防御区域，解除射程 2 格截断；`CombatVisBegin` 校准新增 `player:IsTurnActive()` 与攻击方归属校验，防止 AI 回合战斗污染标准局偏移。
+- **回归验证**：`Tests/forecast.lua` 更新 `7l-1b` / `7l-2a`，新增 `7l-1b-mid`、`7l-6`~`7l-10` 以及严格校验候选单位 ID 归属的 `7l-8b` / `7l-8c`；全套 `Tests/run.py`（含 `RandCalls.csv` `28,506/28,506` 复算）通过。
+
+[下载 v1.0-beta.7 安装包](releases/VillageLens-v1.0-beta.7.zip)（[SHA-256](releases/VillageLens-v1.0-beta.7.zip.sha256)）。
+
+---
+
 ## v1.0-beta.6（2027-01-02）
 
 公开测试版。基于 Beta.5，合入独立验收的战斗推演与沙盘交互；安装包仍含 10 个标准 MOD 文件，不含本机 SL、私人存档或新增实际日志。

@@ -1735,6 +1735,83 @@ do
     assert(not Controls.Alt.text:find("无额外可能",1,true) and Controls.Alt.text:find("本单位近战+2",1,true),
       "7l-8 reachableCount==0 expected 本单位近战+2, got: "..tostring(Controls.Alt.text))
     Controls.PageBtn.click()
+
+    -- 7l-8b: Exact repro of Dot's onlyActorId leak — picker #10 has NO enemy nearby, other units #20 (Warrior) and #21 (Archer) DO.
+    -- selfMelee and selfRanged MUST remain strictly empty (never leak #20 or #21!).
+    local origUnitOps8,origCanStart8=UnitOperationTypes,UnitManager.CanStartOperation
+    local origUnitsPlot8=Units.GetUnitsInPlot
+    local origUnitsFn8,origReachFn8=Players[0].GetUnits,UnitManager.GetReachableMovement
+    local function openP2Custom(uList,reachMap,plotFn)
+      lastCap=nil
+      Players[0].GetUnits=function()
+        return {Members=function() local i=0 return function() i=i+1 if uList[i] then return i,uList[i] end end end}
+      end
+      UnitManager.GetReachableMovement=function(u) return reachMap[u:GetID()] or {} end
+      Units.GetUnitsInPlot=plotFn
+      tick(9)
+      assert(pin, "7l-8b/c expected village pin")
+      pin.Ask.click()
+      Controls.PageBtn.click()
+      assert(lastCap, "7l-8b/c expected VL_TEST_CAPTURE snapshot")
+    end
+    makeStrip(9,nil,nil,7,nil)
+    UnitOperationTypes={RANGE_ATTACK=101,FOUND_CITY=102,MOVE_TO=103}
+    UnitManager.CanStartOperation=function(u,op) return u:GetID()==21 and op==101 end
+    local pkSafe=mkU(10,5,6,0,2)   -- Scout at (6,0), reachable to (7,0), no enemy nearby
+    local wOther=mkU(20,1,1,0,2)   -- Warrior at (1,0), adjacent to enemy at (2,0)
+    local arOther=mkU(21,3,0,0,2)  -- Archer at (0,0), Range=2, enemy at (2,0)
+    openP2Custom({pkSafe,wOther,arOther},{[10]={7},[20]={},[21]={}},function(p)
+      if p and p:GetX()==2 then return {enemyWarrior} end
+      return {}
+    end)
+    assert(#lastCap.selfMelee==0 and #lastCap.selfRanged==0,
+      "7l-8b onlyActorId leaked other units into selfMelee/selfRanged: selfM="..#lastCap.selfMelee.." selfR="..#lastCap.selfRanged)
+    assert(#lastCap.melee==1 and lastCap.melee[1].actor:GetID()==20,
+      "7l-8b expected melee candidate strictly for #20")
+    assert(#lastCap.ranged==1 and lastCap.ranged[1].actor:GetID()==21,
+      "7l-8b expected ranged candidate strictly for #21")
+    Controls.PageBtn.click()
+    UnitOperationTypes=origUnitOps8
+    UnitManager.CanStartOperation=origCanStart8
+
+    -- 7l-8c: Both picker #10 AND other unit #20 have attack targets — verify strict actor-ID separation for reachableCount==1 and 0!
+    local pkBoth1=mkU(10,1,6,0,2)  -- Warrior at (6,0), reachable to (7,0), adjacent to enemy at (5,0)
+    local twoEnemies=function(p)
+      if p and (p:GetX()==2 or p:GetX()==5) then return {enemyWarrior} end
+      return {}
+    end
+    openP2Custom({pkBoth1,wOther},{[10]={7},[20]={}},twoEnemies)
+    assert(#lastCap.selfMelee>=1, "7l-8c reachableCount==1 expected selfMelee for #10")
+    for _,m in ipairs(lastCap.selfMelee) do
+      assert(m.actor:GetID()==10, "7l-8c selfMelee must contain ONLY #10, got #"..tostring(m.actor:GetID()))
+    end
+    for _,r in ipairs(lastCap.selfRanged) do
+      assert(r.actor:GetID()==10, "7l-8c selfRanged must contain ONLY #10, got #"..tostring(r.actor:GetID()))
+    end
+    assert(#lastCap.melee>=1, "7l-8c reachableCount==1 expected melee for #20")
+    for _,m in ipairs(lastCap.melee) do
+      assert(m.actor:GetID()==20, "7l-8c melee must contain ONLY #20, got #"..tostring(m.actor:GetID()))
+    end
+    Controls.PageBtn.click()
+
+    local pkBoth0=mkU(10,1,4,0,2)  -- Warrior at (4,0), unreachable to (7,0), adjacent to enemy at (5,0)
+    openP2Custom({pkBoth0,wOther},{[10]={},[20]={}},twoEnemies)
+    assert(#lastCap.selfMelee>=1, "7l-8c reachableCount==0 expected selfMelee for #10")
+    for _,m in ipairs(lastCap.selfMelee) do
+      assert(m.actor:GetID()==10, "7l-8c(0) selfMelee must contain ONLY #10, got #"..tostring(m.actor:GetID()))
+    end
+    for _,r in ipairs(lastCap.selfRanged) do
+      assert(r.actor:GetID()==10, "7l-8c(0) selfRanged must contain ONLY #10, got #"..tostring(r.actor:GetID()))
+    end
+    assert(#lastCap.melee>=1, "7l-8c reachableCount==0 expected melee for #20")
+    for _,m in ipairs(lastCap.melee) do
+      assert(m.actor:GetID()==20, "7l-8c(0) melee must contain ONLY #20, got #"..tostring(m.actor:GetID()))
+    end
+    Controls.PageBtn.click()
+
+    Units.GetUnitsInPlot=origUnitsPlot8
+    Players[0].GetUnits=origUnitsFn8
+    UnitManager.GetReachableMovement=origReachFn8
   end
 
   -- 7l-9: Engine UnitManager.GetOperationTargets (Range 3) & ungarrisoned enemy City melee target!
