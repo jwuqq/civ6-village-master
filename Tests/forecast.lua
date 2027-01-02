@@ -1437,10 +1437,89 @@ do
   assert(Controls.Step.text:find("向右1格",1,true) and Controls.Step.text:find("近战攻击",1,true), "7l-1a step text mismatch: "..tostring(Controls.Step.text))
   Controls.PageBtn.click()
 
-  -- 7l-1b: Move-then-melee REJECTED when staging plot (1,0) enters ZoC of enemy Warrior at (2,0) (no river).
+  -- 7l-1b: Move-then-melee ALLOWED when staging plot (1,0) enters ZoC of enemy Warrior at (2,0) (leaving 1 MP).
   openP2({pk,w0},{[10]={7},[20]={1}},2,enemyWarrior)
-  assert(#lastCap.melee==0, "7l-1b Entering enemy Warrior ZoC at staging endpoint must reject move-then-melee!")
+  assert(#lastCap.melee==1 and lastCap.melee[1].dir=="右" and #lastCap.melee[1].moveSteps==1,
+    "7l-1b Stopping in enemy Warrior ZoC with remaining MP must ALLOW move-then-melee!")
   Controls.PageBtn.click()
+
+  -- 7l-1b-mid: Passing THROUGH intermediate ZoC plot (1,0) blocked for Infantry, ALLOWED for Cavalry (IgnoreZoC)!
+  do
+    local zocGrid={}
+    local function zKey(x,y) return x..","..y end
+    local function addZ(idx,x,y)
+      local p={
+        GetIndex=function() return idx end,
+        GetX=function() return x end,
+        GetY=function() return y end,
+        GetImprovementType=function() return (idx==7) and 8 or -1 end,
+        IsHills=function() return false end,
+        IsMountain=function() return false end,
+        IsImpassable=function() return false end,
+        IsWater=function() return false end,
+        IsNaturalWonder=function() return false end,
+        GetFeatureType=function() return -1 end,
+        GetOwner=function() return -1 end,
+        IsRiverCrossingToPlot=function() return false end,
+        IsRiverCrossing=function() return false end,
+      }
+      zocGrid[idx]=p
+      zocGrid[zKey(x,y)]=p
+    end
+    for x=0,8 do addZ(x,x,0) end
+    addZ(101,1,1) -- Enemy Warrior A adjacent to intermediate (1,0)
+    Map.GetPlotCount=function() return 102 end
+    Map.GetPlotByIndex=function(i) return zocGrid[i] end
+    Map.GetPlot=function(x,y) return zocGrid[zKey(x,y)] end
+    Map.GetAdjacentPlot=function(x,y,dir)
+      local off=oddRDirs(y)[dir]
+      if not off then return nil end
+      return zocGrid[zKey(x+off[1],y+off[2])]
+    end
+    local origU7,origU8=GameInfo.Units[7],GameInfo.Units[8]
+    GameInfo.Units[7]={UnitType="UNIT_HORSEMAN",Name="骑手",Combat=36,RangedCombat=0,Domain="DOMAIN_LAND",PromotionClass="PROMOTION_CLASS_LIGHT_CAVALRY"}
+    GameInfo.Units[8]={UnitType="UNIT_KNIGHT",Name="骑士",Combat=50,RangedCombat=0,Domain="DOMAIN_LAND",PromotionClass="PROMOTION_CLASS_HEAVY_CAVALRY"}
+    local wMid=mkU(20,1,0,0,3)
+    local hMid=mkU(20,7,0,0,3)
+    local kMid=mkU(20,8,0,0,3)
+    Units.GetUnitsInPlot=function(p)
+      if p and ((p:GetX()==1 and p:GetY()==1) or (p:GetX()==3 and p:GetY()==0)) then
+        return { (p:GetX()==1) and enemyWarrior or enemySlinger }
+      end
+      return {}
+    end
+    -- Check non-cavalry blocked at intermediate (1,0) on path (0,0)->(1,0)->(2,0)
+    lastCap=nil
+    Players[0].GetUnits=function()
+      local ul={pk,wMid}
+      return {Members=function() local i=0 return function() i=i+1 if ul[i] then return i,ul[i] end end end}
+    end
+    UnitManager.GetReachableMovement=function(u) return (u:GetID()==10) and {7} or {2} end
+    tick(9) pin.Ask.click() Controls.PageBtn.click()
+    assert(#lastCap.melee==0, "7l-1b-mid Non-cavalry passing through intermediate ZoC (1,0) must be blocked!")
+    Controls.PageBtn.click()
+    -- Check light cavalry (IgnoreZoC) allowed
+    lastCap=nil
+    Players[0].GetUnits=function()
+      local ul={pk,hMid}
+      return {Members=function() local i=0 return function() i=i+1 if ul[i] then return i,ul[i] end end end}
+    end
+    tick(9) pin.Ask.click() Controls.PageBtn.click()
+    assert(#lastCap.melee==1 and lastCap.melee[1].stagePlot and lastCap.melee[1].stagePlot:GetX()==2,
+      "7l-1b-mid Light cavalry must ignore intermediate ZoC!")
+    Controls.PageBtn.click()
+    -- Check heavy cavalry (IgnoreZoC) allowed
+    lastCap=nil
+    Players[0].GetUnits=function()
+      local ul={pk,kMid}
+      return {Members=function() local i=0 return function() i=i+1 if ul[i] then return i,ul[i] end end end}
+    end
+    tick(9) pin.Ask.click() Controls.PageBtn.click()
+    assert(#lastCap.melee==1 and lastCap.melee[1].stagePlot and lastCap.melee[1].stagePlot:GetX()==2,
+      "7l-1b-mid Heavy cavalry must ignore intermediate ZoC!")
+    Controls.PageBtn.click()
+    GameInfo.Units[7],GameInfo.Units[8]=origU7,origU8
+  end
 
   -- 7l-1c: Move-then-melee ACCEPTED when river separates staging plot (1,0) and enemy Warrior (2,0) (ZoC does not cross river!).
   makeStrip(9,nil,{["1>2"]=true,["2>1"]=true},7,nil)
@@ -1458,12 +1537,16 @@ do
   assert(#lastCap.melee==0, "7l-1d River staging must be rejected!")
   Controls.PageBtn.click()
 
-  -- 7l-2a: Slinger (2 MP, Range=1) moving to (1,0) adjacent to enemy Warrior at (2,0) (ZoC!) -> 0 melee AND 0 ranged!
+  -- 7l-2a: Slinger (2 MP, Range=1) moving to (1,0) adjacent to enemy Warrior at (2,0) -> 0 melee, 1 ranged (stopping in ZoC still permits attacking!).
+  Game.GetRandomSeed=function() return sRangedOnly end
   makeStrip(9,nil,nil,7,nil)
   local sl0=mkU(20,2,0,0,2)
   openP2({pk,sl0},{[10]={7},[20]={1}},2,enemyWarrior)
-  assert(#lastCap.melee==0 and #lastCap.ranged==0, "7l-2a Slinger entering enemy Warrior ZoC must emit 0 melee and 0 ranged!")
+  assert(#lastCap.melee==0 and #lastCap.ranged==1 and lastCap.ranged[1].targetPlot and lastCap.ranged[1].targetPlot:GetX()==2,
+    "7l-2a Slinger stopping in enemy Warrior ZoC with remaining MP must emit 0 melee and 1 ranged!")
+  assert(Controls.TurnSummary.text:find("走远程+1",1,true), "7l-2a expected 走远程+1, got: "..tostring(Controls.TurnSummary.text))
   Controls.PageBtn.click()
+  Game.GetRandomSeed=function() return sAll end
 
   -- 7l-2a2: Slinger (2 MP, Range=1) moving to (1,0) adjacent to enemy Slinger (no ZoC!) -> 0 melee, 1 ranged (走远程+1)!
   Game.GetRandomSeed=function() return sRangedOnly end
@@ -1551,7 +1634,7 @@ do
   Players[0].GetGovernors=origPlayers0Gov
   GameConfiguration.GetValue=function() return false end
 
-  -- 7l-5: Picker `who` attacks + reachable `u2` swaps in (offered when u2 reachable; rejected when u2 unreachable!)
+  -- 7l-5: Picker `who` attacks + reachable `u2` swaps in (offered when u2 reachable; excluded from swap combos when u2 unreachable!)
   Game.GetRandomSeed=function() return sAll end
   makeStrip(9,nil,nil,7,nil)
   local pkW=mkU(10,1,6,0,2) -- Warrior adjacent to village (7) AND enemy (5)
@@ -1562,8 +1645,170 @@ do
   Controls.PageBtn.click()
   local u2Far=mkU(20,5,0,0,2) -- NOT reachable to village (7)
   openP2({pkW,u2Far},{[10]={7},[20]={}},5,enemyWarrior)
-  assert(#lastCap.melee==0, "7l-5 picker must NOT emit melee candidate when no other unit can enter village!")
+  assert(#lastCap.melee==0, "7l-5 picker must NOT emit swap-combo melee candidate when no other unit can enter village!")
   Controls.PageBtn.click()
+
+  -- 7l-6: Same subtype `id`, DIFFERENT `detail` (e.g. Eureka A -> Eureka B via combat) must appear on Page 2 (NOT POSS_NONE)!
+  do
+    local origHuts6,origSub6=GameInfo.GoodyHuts,GameInfo.GoodyHutSubTypes
+    local origEras6,origBoosts6,origTechs6=GameInfo.Eras,GameInfo.Boosts,GameInfo.Technologies
+    local origGetEra6,origGetTechs6=Players[0].GetEra,Players[0].GetTechs
+    GameInfo.GoodyHuts=iter({{GoodyHutType="GOODYHUT_SCIENCE",ImprovementType="IMPROVEMENT_GOODY_HUT",Weight=100}})
+    GameInfo.GoodyHutSubTypes=iter({{GoodyHut="GOODYHUT_SCIENCE",SubTypeGoodyHut="GOODYHUT_ONE_TECH_BOOST",Weight=100}})
+    GameInfo.Eras=iter({{EraType="ERA_ANCIENT",Index=0}})
+    GameInfo.Boosts=iter({
+      {TechnologyType="TECH_SAILING"},{TechnologyType="TECH_ASTROLOGY"},{TechnologyType="TECH_IRRIGATION"},
+      {TechnologyType="TECH_ARCHERY"},{TechnologyType="TECH_WRITING"},{TechnologyType="TECH_MASONRY"},
+    })
+    GameInfo.Technologies=iter({
+      {Index=3,TechnologyType="TECH_SAILING",EraType="ERA_ANCIENT",Name="航海术"},
+      {Index=4,TechnologyType="TECH_ASTROLOGY",EraType="ERA_ANCIENT",Name="占星术"},
+      {Index=5,TechnologyType="TECH_IRRIGATION",EraType="ERA_ANCIENT",Name="灌溉"},
+      {Index=6,TechnologyType="TECH_ARCHERY",EraType="ERA_ANCIENT",Name="箭术"},
+      {Index=7,TechnologyType="TECH_WRITING",EraType="ERA_ANCIENT",Name="写作"},
+      {Index=8,TechnologyType="TECH_MASONRY",EraType="ERA_ANCIENT",Name="砌砖"},
+    })
+    Players[0].GetEra=function() return 0 end
+    Players[0].GetTechs=function() return {HasTech=function() return false end,HasBoostBeenTriggered=function() return false end,CanTriggerBoost=function() return true end} end
+    local pSci=F.pool(20,true,false,67)
+    local sDiffDet=nil
+    for s=1,2000 do
+      local d0=F.rollDetailed(pSci,s,false,Players[0],67)
+      local d2=F.rollDetailed(pSci,stepN(s,2),false,Players[0],67)
+      if d0 and d2 and d0.id==d2.id and d0.detail~=d2.detail then sDiffDet=s break end
+    end
+    assert(sDiffDet, "7l-6 expected seed with same tech-boost id and different detail")
+    local altDet=F.rollDetailed(pSci,stepN(sDiffDet,2),false,Players[0],67).detail
+    Game.GetRandomSeed=function() return sDiffDet end
+    makeStrip(9,nil,nil,7,nil)
+    local w6=mkU(20,1,1,0,2)
+    openP2({pk,w6},{[10]={7},[20]={}},2,enemyWarrior)
+    assert(not Controls.Alt.text:find("无额外可能",1,true), "7l-6 must NOT show POSS_NONE when detail changes!")
+    assert(Controls.Alt.text:find("同类换项",1,true) and Controls.Alt.text:find(altDet,1,true),
+      "7l-6 expected 同类换项 with "..altDet..", got: "..tostring(Controls.Alt.text))
+    Controls.PageBtn.click()
+    GameInfo.GoodyHuts,GameInfo.GoodyHutSubTypes=origHuts6,origSub6
+    GameInfo.Eras,GameInfo.Boosts,GameInfo.Technologies=origEras6,origBoosts6,origTechs6
+    Players[0].GetEra,Players[0].GetTechs=origGetEra6,origGetTechs6
+  end
+
+  -- 7l-7: Combat nominal offset rolls exact same reward/detail as directRes -> must show 战斗会改种子 (NOT POSS_NONE / RNG+0)!
+  do
+    Events.LoadScreenClose.run()
+    local st7=F.inspect(Players[0],pk,{speed=67,history={},hurt=false})
+    local st7H=F.inspect(Players[0],pk,{speed=67,history={},hurt=true})
+    local p7=F.poolForState(st7)
+    local p7H=F.poolForState(st7H)
+    local sSame=nil
+    for s=1,6000 do
+      local r0=F.rollDetailed(p7,s,st7.secretSocieties,Players[0],st7.speed)
+      local r2=F.rollDetailed(p7,stepN(s,2),st7.secretSocieties,Players[0],st7.speed)
+      local rH=F.rollDetailed(p7H,s,st7H.secretSocieties,Players[0],st7H.speed)
+      if r0 and r2 and rH and r0.id==r2.id and r0.detail==r2.detail and rH.id==r0.id then sSame=s break end
+    end
+    assert(sSame, "7l-7 expected seed where r0.detail == r2.detail and hurt toggle does not change reward")
+    Game.GetRandomSeed=function() return sSame end
+    makeStrip(9,nil,nil,7,nil)
+    local w7=mkU(20,1,1,0,2)
+    openP2({pk,w7},{[10]={7},[20]={}},2,enemyWarrior)
+    assert(not Controls.Alt.text:find("无额外可能",1,true) and not Controls.Step.text:find("RNG+0",1,true),
+      "7l-7 must NOT emit POSS_NONE/RNG+0 when combat exists: "..tostring(Controls.Alt.text).." | "..tostring(Controls.Step.text))
+    assert(Controls.Alt.text:find("战斗会改种子",1,true),
+      "7l-7 expected 战斗会改种子, got: "..tostring(Controls.Alt.text))
+    Controls.PageBtn.click()
+  end
+
+  -- 7l-8: Picker `who` alone can attack (reachableCount==1 AND reachableCount==0) -> Page 2 surfaces self-attack instead of POSS_NONE!
+  do
+    Game.GetRandomSeed=function() return sAll end
+    makeStrip(9,nil,nil,7,nil)
+    local pkAlone=mkU(10,1,6,0,2) -- reachable to village (7), adjacent to enemy (5)
+    local u2Far8=mkU(20,5,0,0,2)  -- unreachable to village (7)
+    openP2({pkAlone,u2Far8},{[10]={7},[20]={}},5,enemyWarrior)
+    assert(#lastCap.melee==0, "7l-8 reachableCount==1 must keep #lastCap.melee==0 for swap combos")
+    assert(not Controls.Alt.text:find("无额外可能",1,true) and Controls.Alt.text:find("本单位近战+2",1,true),
+      "7l-8 reachableCount==1 expected 本单位近战+2, got: "..tostring(Controls.Alt.text))
+    Controls.PageBtn.click()
+
+    local pkUnreach=mkU(10,1,5,0,2) -- 2 hexes from village (7) -> unreachableCount==0, adjacent to enemy (4)
+    openP2({pkUnreach},{[10]={}},4,enemyWarrior)
+    assert(not Controls.Alt.text:find("无额外可能",1,true) and Controls.Alt.text:find("本单位近战+2",1,true),
+      "7l-8 reachableCount==0 expected 本单位近战+2, got: "..tostring(Controls.Alt.text))
+    Controls.PageBtn.click()
+  end
+
+  -- 7l-9: Engine UnitManager.GetOperationTargets (Range 3) & ungarrisoned enemy City melee target!
+  do
+    local origOpRes9,origGetOpTargets9=UnitOperationResults,UnitManager.GetOperationTargets
+    local origU9,origDip9=GameInfo.Units[9],Players[0].GetDiplomacy
+    GameInfo.Units[9]={UnitType="UNIT_ARCHER_R3",Name="长弓手",Combat=20,RangedCombat=35,Range=3,Domain="DOMAIN_LAND"}
+    UnitOperationTypes={RANGE_ATTACK=101,FOUND_CITY=102,MOVE_TO=103}
+    UnitOperationResults={PLOTS=1,MODIFIERS=2,MODIFIER_IS_TARGET=99}
+    UnitManager.CanStartOperation=function(u,op) return u:GetID()==20 and op==101 end
+    UnitManager.GetOperationTargets=function(u,op)
+      if u:GetID()==20 and op==101 then
+        return {[1]={4},[2]={99}}
+      end
+      return nil
+    end
+    makeStrip(9,nil,nil,7,nil)
+    local ar3=mkU(20,9,1,0,2)
+    openP2({pk,ar3},{[10]={7},[20]={}},4,enemyWarrior)
+    assert(#lastCap.ranged==1 and lastCap.ranged[1].targetPlot and lastCap.ranged[1].targetPlot:GetX()==4,
+      "7l-9 GetOperationTargets must accept Range 3 target (4,0)")
+    Controls.PageBtn.click()
+    UnitOperationResults=origOpRes9
+    UnitManager.GetOperationTargets=origGetOpTargets9
+    UnitManager.CanStartOperation=function() return false end
+    UnitOperationTypes=origUnitOps
+    GameInfo.Units[9]=origU9
+
+    -- Ungarrisoned enemy City at (2,0) owned by player 1 at war with player 0
+    local cityStrip=makeStrip(9,nil,nil,7,nil)
+    cityStrip[2].IsCity=function() return true end
+    cityStrip[2].GetOwner=function() return 1 end
+    Players[0].GetDiplomacy=function() return {IsAtWarWith=function(_,ow) return ow==1 end} end
+    local wCity=mkU(20,1,1,0,2)
+    openP2({pk,wCity},{[10]={7},[20]={}},nil,nil)
+    assert(#lastCap.melee==1 and lastCap.melee[1].dir=="右",
+      "7l-9 Ungarrisoned enemy City must emit melee attack candidate")
+    Controls.PageBtn.click()
+    Players[0].GetDiplomacy=origDip9
+  end
+
+  -- 7l-10: CombatVisBegin calibration MUST ignore AI-turn combats and accept active-player-turn combats!
+  do
+    local origTurnActive=Players[0].IsTurnActive
+    Events.LoadScreenClose.run()
+    GameConfiguration.GetValue=function() return false end
+    Game.GetRandomSeed=function() return sAll end
+    makeStrip(9,nil,nil,7,nil)
+    local wCal=mkU(20,1,1,0,2)
+    Players[0].IsTurnActive=function() return false end
+    openP2({pk,wCal},{[10]={7},[20]={}},2,enemyWarrior)
+    Game.GetRandomSeed=function() return stepN(sAll,5) end
+    Events.CombatVisBegin.run()
+    Game.GetRandomSeed=function() return sAll end
+    openP2({pk,wCal},{[10]={7},[20]={}},2,enemyWarrior)
+    local actAI=findAction("M20")
+    assert(actAI and actAI.cost==2, "7l-10 AI-turn CombatVisBegin must NOT corrupt melee cost to 5, got: "..tostring(actAI and actAI.cost))
+    Controls.PageBtn.click()
+
+    -- Now simulate active-player-turn CombatVisBegin with +5 delta
+    Players[0].IsTurnActive=function() return true end
+    Game.GetRandomSeed=function() return sAll end
+    openP2({pk,wCal},{[10]={7},[20]={}},2,enemyWarrior)
+    Game.GetRandomSeed=function() return stepN(sAll,5) end
+    Events.CombatVisBegin.run()
+    Game.GetRandomSeed=function() return sAll end
+    openP2({pk,wCal},{[10]={7},[20]={}},2,enemyWarrior)
+    local actP=findAction("M20")
+    assert(actP and actP.cost==5, "7l-10 Player-turn CombatVisBegin(+5) must calibrate melee cost to 5, got: "..tostring(actP and actP.cost))
+    Controls.PageBtn.click()
+
+    Events.LoadScreenClose.run()
+    Players[0].IsTurnActive=origTurnActive
+  end
 
   -- Restore globals
   VL_TEST_CAPTURE=origCapture
