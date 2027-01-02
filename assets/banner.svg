@@ -1,193 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="村庄 · 手到擒来！VillageLens 模组横幅">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="村庄 · 手到擒来！VillageLens 模组横幅">
   <defs>
-    <!-- Deep Civ VI Midnight Slate-Navy Background -->
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#091522"/>
-      <stop offset="52%" stop-color="#102538"/>
-      <stop offset="100%" stop-color="#0B1A29"/>
-    </linearGradient>
-
-    <!-- Heroic Age Warm Gold Aura -->
-    <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FFD878" stop-opacity="0.34"/>
-      <stop offset="48%" stop-color="#C98F32" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#0B1A29" stop-opacity="0"/>
+    <radialGradient id="sea" cx="25%" cy="50%" r="85%">
+      <stop offset="0" stop-color="#16293F"/>
+      <stop offset="1" stop-color="#0B1622"/>
     </radialGradient>
-
-    <!-- Ambient Right Jade Glow -->
-    <radialGradient id="jadeAura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#5FD3B3" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#0B1A29" stop-opacity="0"/>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E0B560"/>
+      <stop offset=".5" stop-color="#A8844A"/>
+      <stop offset="1" stop-color="#6E5530"/>
+    </linearGradient>
+    <linearGradient id="brassFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E0B560"/>
+      <stop offset=".65" stop-color="#A8844A" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#A8844A" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="medal" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#223D54"/>
+      <stop offset="1" stop-color="#0E1C2B"/>
     </radialGradient>
-
-    <!-- Heroic Gold Metallic Rim -->
-    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF2C2"/>
-      <stop offset="35%" stop-color="#F2C86B"/>
-      <stop offset="70%" stop-color="#C4892B"/>
-      <stop offset="100%" stop-color="#FFE490"/>
-    </linearGradient>
-
-    <!-- Dark Bronze Medallion Core -->
-    <radialGradient id="bronzeCore" cx="42%" cy="34%" r="68%">
-      <stop offset="0%" stop-color="#5C3B14"/>
-      <stop offset="60%" stop-color="#362109"/>
-      <stop offset="100%" stop-color="#1D1105"/>
+    <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#E0B560" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#0B1622" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- Title Gold Shimmer -->
-    <linearGradient id="titleGold" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFF8DF"/>
-      <stop offset="55%" stop-color="#FFE08F"/>
-      <stop offset="100%" stop-color="#D9A043"/>
-    </linearGradient>
-
-    <!-- Accent Divider Line -->
-    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#FFE490" stop-opacity="0.9"/>
-      <stop offset="45%" stop-color="#92ECC6" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#92ECC6" stop-opacity="0"/>
-    </linearGradient>
-
-    <!-- Border Stroke -->
-    <linearGradient id="frameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFE490" stop-opacity="0.45"/>
-      <stop offset="50%" stop-color="#4A7A90" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#FFE490" stop-opacity="0.35"/>
-    </linearGradient>
-
-    <!-- Subtle Hex Pattern -->
-    <pattern id="hexGrid" width="76" height="65.8" patternUnits="userSpaceOnUse">
-      <path d="M19 0 L57 0 L76 32.9 L57 65.8 L19 65.8 L0 32.9 Z"
-            fill="none" stroke="#FFE490" stroke-width="0.9" stroke-opacity="0.065"/>
-      <path d="M57 32.9 L95 32.9 M-19 32.9 L0 32.9"
-            fill="none" stroke="#FFE490" stroke-width="0.9" stroke-opacity="0.045"/>
+    <pattern id="hex" width="34.64" height="60" patternUnits="userSpaceOnUse">
+      <path d="M17.32 0 L34.64 10 L34.64 30 L17.32 40 L0 30 L0 10 Z M17.32 40 L17.32 60" fill="none" stroke="#C9B68E" stroke-width=".6"/>
     </pattern>
-
-    <!-- Clip for Rounded Banner -->
-    <clipPath id="bannerClip">
-      <rect x="0" y="0" width="1200" height="320" rx="18" ry="18"/>
-    </clipPath>
+    <g id="corner">
+      <path d="M22 70 L22 22 L70 22" fill="none" stroke="url(#brass)" stroke-width="2"/>
+      <path d="M32 58 L32 32 L58 32" fill="none" stroke="#A8844A" stroke-width="1"/>
+      <path d="M22 22 L40 22 L22 40 Z" fill="#A8844A" opacity=".85"/>
+      <rect x="-4" y="-4" width="8" height="8" transform="translate(32 32) rotate(45)" fill="#E0B560"/>
+    </g>
   </defs>
 
-  <g clip-path="url(#bannerClip)">
-    <!-- Base Fill -->
-    <rect x="0" y="0" width="1200" height="320" fill="url(#bgGrad)"/>
+  <!-- Classical Maritime Cartography Backdrop -->
+  <rect width="1200" height="320" fill="url(#sea)"/>
+  <rect width="1200" height="320" fill="url(#hex)" opacity=".055"/>
+  <circle cx="170" cy="160" r="185" fill="url(#heroGlow)"/>
 
-    <!-- Subtle Hex Map Texture -->
-    <rect x="0" y="0" width="1200" height="320" fill="url(#hexGrid)"/>
+  <!-- Latitude / Longitude & Rhumb Lines -->
+  <g fill="none" stroke="#C9B68E" stroke-width=".7" opacity=".12">
+    <ellipse cx="600" cy="160" rx="560" ry="420"/>
+    <ellipse cx="600" cy="160" rx="420" ry="420"/>
+    <ellipse cx="600" cy="160" rx="260" ry="420"/>
+    <ellipse cx="600" cy="160" rx="100" ry="420"/>
+    <path d="M0 80 Q600 40 1200 80 M0 160 L1200 160 M0 240 Q600 280 1200 240"/>
+  </g>
+  <g stroke="#A8844A" stroke-width=".6" opacity=".16">
+    <path d="M170 160 L1180 20 M170 160 L1180 300 M170 160 L1180 160"/>
+  </g>
 
-    <!-- Soft Atmospheric Glows -->
-    <circle cx="195" cy="160" r="195" fill="url(#goldAura)"/>
-    <circle cx="980" cy="70" r="240" fill="url(#jadeAura)"/>
+  <!-- Double Brass Frame & Corner Filigree -->
+  <rect x="12" y="12" width="1176" height="296" fill="none" stroke="url(#brass)" stroke-width="2"/>
+  <rect x="22" y="22" width="1156" height="276" fill="none" stroke="#A8844A" stroke-width=".8" opacity=".7"/>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(1200 0) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 320) scale(1 -1)"/>
+  <use href="#corner" transform="translate(1200 320) scale(-1 -1)"/>
 
-    <!-- Delicate Astrolabe / Cartography Arcs -->
-    <g fill="none" stroke="#FFE490" stroke-opacity="0.12">
-      <circle cx="195" cy="160" r="118" stroke-width="1" stroke-dasharray="4 6"/>
-      <circle cx="195" cy="160" r="148" stroke-width="0.8"/>
-      <path d="M 195 10 L 195 38 M 195 282 L 195 310 M 45 160 L 73 160" stroke-width="1"/>
+  <!-- Heroic Age Brass Astrolabe Medallion -->
+  <g transform="translate(170 160)">
+    <circle r="120" fill="url(#medal)" stroke="url(#brass)" stroke-width="3"/>
+    <circle r="112" fill="none" stroke="#A8844A" stroke-width="1"/>
+    <circle r="104" fill="none" stroke="#E0B560" stroke-width="7" stroke-dasharray="1.2 7.87" opacity=".88"/>
+    <circle r="104" fill="none" stroke="#A8844A" stroke-width="12" stroke-dasharray="2 79.7" opacity=".88"/>
+    <circle r="96" fill="none" stroke="#A8844A" stroke-width="1"/>
+    <circle r="76" fill="none" stroke="#5E9C8F" stroke-width=".8" opacity=".55" stroke-dasharray="4 4"/>
+    <g stroke="#A8844A" stroke-width=".7" opacity=".48">
+      <path d="M-96 0 L96 0 M0 -96 L0 96 M-68 -68 L68 68 M-68 68 L68 -68"/>
     </g>
 
-    <!-- Decorative Right Corner Hex Highlight -->
-    <g fill="none" stroke="#92ECC6" stroke-opacity="0.14" stroke-width="1.2">
-      <polygon points="1070,42 1110,42 1130,76.6 1110,111.2 1070,111.2 1050,76.6"/>
-      <polygon points="1114,116 1154,116 1174,150.6 1154,185.2 1114,185.2 1094,150.6" stroke="#FFE490" stroke-opacity="0.15"/>
-      <polygon points="1026,116 1066,116 1086,150.6 1066,185.2 1026,185.2 1006,150.6" stroke-opacity="0.09"/>
+    <!-- Classical Tribal Village Silhouette -->
+    <g fill="none" stroke="#E0B560" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-52 38 L-22 8 L8 38"/>
+      <path d="M-44 38 L-44 56 L0 56 L0 38"/>
+      <path d="M-8 30 L22 -6 L54 30"/>
+      <path d="M0 30 L0 56 M46 30 L46 56 L0 56"/>
+      <path d="M17 56 L17 42 L28 42 L28 56"/>
+      <path d="M22 -6 L22 -14"/>
+    </g>
+    <path d="M-70 56 L70 56" stroke="#A8844A" stroke-width="1.5"/>
+
+    <!-- Oracle Eight-Pointed Star -->
+    <g transform="translate(0 -46)" fill="#E0B560">
+      <path d="M0 -22 L5 -5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5 -5 Z"/>
+      <path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" transform="rotate(45)" opacity=".75"/>
+      <circle r="3" fill="#F2E8D0"/>
     </g>
 
-    <!-- Heroic Age Golden Medallion (Matches VillageLens.xml In-Game Badge) -->
-    <g transform="translate(195, 160)">
-      <!-- Drop shadow -->
-      <circle cx="3" cy="6" r="82" fill="#000000" fill-opacity="0.42"/>
-      <!-- Outer Heroic Gold Ring -->
-      <circle cx="0" cy="0" r="78" fill="url(#goldRim)"/>
-      <!-- Inner Bronze Disc -->
-      <circle cx="0" cy="0" r="67" fill="url(#bronzeCore)"/>
-      <!-- Delicate Inner Gold Filigree Ring -->
-      <circle cx="0" cy="0" r="61" fill="none" stroke="#FFE490" stroke-width="1.4" stroke-opacity="0.72"/>
-      <circle cx="0" cy="0" r="56" fill="none" stroke="#FFE490" stroke-width="0.6" stroke-opacity="0.32" stroke-dasharray="2 4"/>
-
-      <!-- Stylized Tribal Village Roof + Rising Oracle Star -->
-      <!-- Horizon arc -->
-      <path d="M -38 24 Q 0 14 38 24" fill="none" stroke="#F5CA6E" stroke-width="2" stroke-linecap="round" stroke-opacity="0.85"/>
-      <!-- Hut Silhouette -->
-      <path d="M -26 20 L -21 2 L -29 2 L 0 -22 L 29 2 L 21 2 L 26 20 Z"
-            fill="#F4C76A" fill-opacity="0.20" stroke="url(#goldRim)" stroke-width="2.4" stroke-linejoin="round"/>
-      <!-- Hut Roof Ridge -->
-      <path d="M -13 20 L -13 6 Q 0 -3 13 6 L 13 20"
-            fill="#1D1105" stroke="#FFE490" stroke-width="1.8" stroke-linejoin="round"/>
-      <!-- Warm Hearth Glow inside doorway -->
-      <ellipse cx="0" cy="14" rx="5" ry="6" fill="#FFE08F" fill-opacity="0.72"/>
-      <!-- 4-Point Oracle Star above roof -->
-      <path d="M 0 -46 L 3.4 -35.4 L 14 -32 L 3.4 -28.6 L 0 -18 L -3.4 -28.6 L -14 -32 L -3.4 -35.4 Z"
-            fill="#FFF7D6"/>
+    <!-- 8 Restrained Starlight Particles -->
+    <g fill="#F2E8D0" opacity=".82">
+      <circle cx="-58" cy="-52" r="1.6"/><circle cx="56" cy="-58" r="1.4"/>
+      <circle cx="-74" cy="-10" r="1.2"/><circle cx="72" cy="-18" r="1.6"/>
+      <circle cx="-30" cy="-74" r="1.1"/><circle cx="34" cy="-76" r="1.3"/>
+      <circle cx="-80" cy="28" r="1"/><circle cx="80" cy="20" r="1.1"/>
     </g>
 
-    <!-- 8 Minimalist Twinkling Starlight Particles (Echoing P1-P8 in VillageLens.xml) -->
-    <g>
-      <!-- P1 -->
-      <circle cx="112" cy="100" r="3.4" fill="#FFFAE0" fill-opacity="0.92"/>
-      <circle cx="112" cy="100" r="8" fill="#FFFAE0" fill-opacity="0.16"/>
-      <!-- P2 -->
-      <circle cx="272" cy="86" r="2.8" fill="#FFECAC" fill-opacity="0.88"/>
-      <circle cx="272" cy="86" r="7" fill="#FFECAC" fill-opacity="0.14"/>
-      <!-- P3 -->
-      <circle cx="294" cy="148" r="2.2" fill="#FFFFF2" fill-opacity="0.86"/>
-      <!-- P4 -->
-      <circle cx="92" cy="172" r="2.2" fill="#FFF4C8" fill-opacity="0.82"/>
-      <!-- P5 -->
-      <circle cx="278" cy="224" r="3.0" fill="#FFFCE8" fill-opacity="0.90"/>
-      <circle cx="278" cy="224" r="7.5" fill="#FFFCE8" fill-opacity="0.14"/>
-      <!-- P6 -->
-      <circle cx="122" cy="232" r="2.6" fill="#FFE8A2" fill-opacity="0.84"/>
-      <!-- P7 (4-point sparkle) -->
-      <path d="M 186 52 L 187.8 57.2 L 193 59 L 187.8 60.8 L 186 66 L 184.2 60.8 L 179 59 L 184.2 57.2 Z"
-            fill="#FFFFF4" fill-opacity="0.94"/>
-      <!-- P8 -->
-      <circle cx="232" cy="64" r="2.0" fill="#FFF0B8" fill-opacity="0.78"/>
+    <!-- Cinnabar Seal North Diamond -->
+    <path d="M0 -120 L6 -128 L0 -136 L-6 -128 Z" fill="#9E3B2C" stroke="#E0B560" stroke-width="1"/>
+  </g>
+
+  <!-- Editorial Serif Typography -->
+  <g font-family="'Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',Georgia,'Times New Roman',serif">
+    <text x="340" y="82" font-size="14" letter-spacing="6" fill="#A8844A">CIVILIZATION VI · GATHERING STORM</text>
+    <path d="M340 96 L700 96" stroke="url(#brassFade)" stroke-width="1.1"/>
+    <rect x="703" y="93" width="6" height="6" transform="rotate(45 706 96)" fill="#E0B560"/>
+
+    <text x="336" y="164" font-size="60" font-weight="700" letter-spacing="4" fill="#F2E8D0">村庄 <tspan fill="#E0B560">·</tspan> 手到擒来！</text>
+    <text x="340" y="206" font-size="19" letter-spacing="1.4" fill="#C9B68E"><tspan fill="#E0B560" font-style="italic">VillageLens</tspan> · 部落村庄奖励精细预测与本回合单位行动规划</text>
+
+    <path d="M340 230 L1140 230" stroke="#A8844A" stroke-width=".7" opacity=".55"/>
+
+    <!-- Classical Roman-Numeral Pillar Inscriptions -->
+    <g font-size="15" letter-spacing="2.8" fill="#C9B68E">
+      <text x="340" y="264"><tspan fill="#5E9C8F" font-weight="700">I</tspan>   三阶段精细预测</text>
+      <path d="M562 248 L562 271" stroke="#A8844A" stroke-width="1" opacity=".8"/>
+      <text x="588" y="264"><tspan fill="#5E9C8F" font-weight="700">II</tspan>   单位行动改命</text>
+      <path d="M806 248 L806 271" stroke="#A8844A" stroke-width="1" opacity=".8"/>
+      <text x="832" y="264"><tspan fill="#5E9C8F" font-weight="700">III</tspan>   英雄时代星辉界面</text>
     </g>
-
-    <!-- Right Typography & Metadata Block -->
-    <g transform="translate(334, 0)">
-      <!-- Eyebrow Label -->
-      <rect x="0" y="54" width="396" height="26" rx="13" fill="#14303E" fill-opacity="0.88" stroke="#FFE490" stroke-opacity="0.34" stroke-width="1"/>
-      <text x="198" y="71" text-anchor="middle" fill="#FFE490" font-size="11.5" font-weight="600" letter-spacing="1.6"
-            font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
-        CIVILIZATION VI · GATHERING STORM MOD
-      </text>
-
-      <!-- Main Title -->
-      <text x="0" y="142" fill="url(#titleGold)" font-size="52" font-weight="700" letter-spacing="2"
-            font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif">
-        村庄 · 手到擒来！
-      </text>
-
-      <!-- Subtitle -->
-      <text x="2" y="180" fill="#DCECF5" font-size="19" font-weight="400" letter-spacing="0.6"
-            font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif">
-        VillageLens — 部落村庄奖励精细预测与本回合单位行动规划
-      </text>
-
-      <!-- Accent Divider -->
-      <rect x="0" y="202" width="660" height="2" rx="1" fill="url(#accentLine)"/>
-
-      <!-- 3 Feature Pills -->
-      <g transform="translate(0, 226)" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="500">
-        <!-- Pill 1 -->
-        <rect x="0" y="0" width="168" height="36" rx="10" fill="#14303E" fill-opacity="0.92" stroke="#FFE490" stroke-opacity="0.36" stroke-width="1"/>
-        <text x="84" y="23" text-anchor="middle" fill="#FFE8A8">✦ 三阶段精细预测</text>
-
-        <!-- Pill 2 -->
-        <rect x="184" y="0" width="184" height="36" rx="10" fill="#14303E" fill-opacity="0.92" stroke="#92ECC6" stroke-opacity="0.36" stroke-width="1"/>
-        <text x="276" y="23" text-anchor="middle" fill="#A1E7DE">✦ 单位行动改命规划</text>
-
-        <!-- Pill 3 -->
-        <rect x="384" y="0" width="184" height="36" rx="10" fill="#14303E" fill-opacity="0.92" stroke="#FFE490" stroke-opacity="0.36" stroke-width="1"/>
-        <text x="476" y="23" text-anchor="middle" fill="#FFE8A8">✦ 英雄时代星辉徽章</text>
-      </g>
-    </g>
-
-    <!-- Subtle Inner Border Frame -->
-    <rect x="1" y="1" width="1198" height="318" rx="17" ry="17" fill="none" stroke="url(#frameBorder)" stroke-width="1.5"/>
   </g>
 </svg>
