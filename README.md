@@ -3,8 +3,8 @@
 
   <br /><br />
 
-  <a href="https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.8">
-    <img src="https://img.shields.io/badge/版本-v1.0--beta.8-E0B85A?style=for-the-badge&labelColor=0F2537" alt="版本 v1.0-beta.8" />
+  <a href="https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.9">
+    <img src="https://img.shields.io/badge/版本-v1.0--beta.9-E0B85A?style=for-the-badge&labelColor=0F2537" alt="版本 v1.0-beta.9" />
   </a>
   <img src="https://img.shields.io/badge/适配-文明%20VI%20风云变幻%20(GS)-5FB3A1?style=for-the-badge&labelColor=0F2537" alt="适配 文明 VI 风云变幻" />
   <img src="https://img.shields.io/badge/游玩模式-单人游戏-7AA6C2?style=for-the-badge&labelColor=0F2537" alt="单人游戏" />
@@ -30,9 +30,9 @@
 
 ---
 
-## 最新公开测试版 v1.0-beta.8
+## 最新公开测试版 v1.0-beta.9
 
-本版在 Beta.7 基础上修复「两项鼓舞/尤里卡」在最低时代仅剩 1 项时的显示与 RNG 步数偏差（明确标注 `仅实得1项`、取消 `×2` 徽章并按实耗 3 次 RNG 计算），并新增面板标题栏原生拖拽与避让城市生产界面的左上默认位置（支持边界夹紧与位置记忆）。Beta.6 / Beta.7 保持原状不变。原 Beta.7 说明：修复单位攻击预测的多项边界问题，重点修正 `scanCombatOptions` 的 `onlyActorId` 筛选漏洞（确保指定拾取者时绝不回退到其他单位），同时修正 ZoC 终点判定与骑兵豁免、补充拾取者自身攻击与同类换项提示、增加战斗同奖种子推进提醒、接入引擎远程/城防目标接口及空城/防御区域识别，并为 `CombatVisBegin` 校准加上 AI 回合防护。Beta.6 保持原状不变。原 Beta.6 说明：扩展战斗条件推演（先移动再攻击、城市射击、清营血盟额外判定、拾取者攻击后换人），修复远程/攻城单位被误判可近战的问题，并筛选无合法远程目标、移动路径及控制区。沙盘新增指挥和地形工坊、村庄预测徽章、地图可执行与条件假设双页；直接进村预测与实际路径使用同一模拟引擎，包含移动、揭雾、城邦接触消耗。**公开测试，非真实地图准确率保证**。新增功能通过离线回归与独立复核；城市射击/清营、特殊晋升、控制区与模拟事件并非完整实机规则，仍须执行后刷新核对。沙盘地图的路径仅由离线引擎验证。历史受控靶场 100/100、专项 24/24、20/20 不是自然地图命中率；新增 T22 尤里卡、T31 商人与进村前预测一致，但仍非严格锁定样本。仅单人测试，先备份存档。独立 SL 快速读档不含于本发布。
+本版在 Beta.8 基础上修复两项边界问题：候选池不可用时保留双鼓舞/双尤里卡的默认额外 RNG 消耗（不再误置为 `0`），并在拖动面板中途关闭、失效或卸载时自动恢复地图拖拽。Beta.6 / Beta.7 / Beta.8 保持原状不变。原 Beta.8 说明：修复「两项鼓舞/尤里卡」在最低时代仅剩 1 项时的显示与 RNG 步数偏差（明确标注 `仅实得1项`、取消 `×2` 徽章并按实耗 3 次 RNG 计算），并新增面板标题栏原生拖拽与避让城市生产界面的左上默认位置（支持边界夹紧与位置记忆）。Beta.6 / Beta.7 保持原状不变。原 Beta.7 说明：修复单位攻击预测的多项边界问题，重点修正 `scanCombatOptions` 的 `onlyActorId` 筛选漏洞（确保指定拾取者时绝不回退到其他单位），同时修正 ZoC 终点判定与骑兵豁免、补充拾取者自身攻击与同类换项提示、增加战斗同奖种子推进提醒、接入引擎远程/城防目标接口及空城/防御区域识别，并为 `CombatVisBegin` 校准加上 AI 回合防护。Beta.6 保持原状不变。原 Beta.6 说明：扩展战斗条件推演（先移动再攻击、城市射击、清营血盟额外判定、拾取者攻击后换人），修复远程/攻城单位被误判可近战的问题，并筛选无合法远程目标、移动路径及控制区。沙盘新增指挥和地形工坊、村庄预测徽章、地图可执行与条件假设双页；直接进村预测与实际路径使用同一模拟引擎，包含移动、揭雾、城邦接触消耗。**公开测试，非真实地图准确率保证**。新增功能通过离线回归与独立复核；城市射击/清营、特殊晋升、控制区与模拟事件并非完整实机规则，仍须执行后刷新核对。沙盘地图的路径仅由离线引擎验证。历史受控靶场 100/100、专项 24/24、20/20 不是自然地图命中率；新增 T22 尤里卡、T31 商人与进村前预测一致，但仍非严格锁定样本。仅单人测试，先备份存档。独立 SL 快速读档不含于本发布。
 
 详见 [版本更新说明](RELEASE_NOTES.md)。
 
@@ -104,7 +104,7 @@
 ### 方式一：下载现成安装包（推荐）
 
 1. 下载最新安装包：
-   - **[前往 Releases 下载 VillageLens v1.0-beta.8](https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.8)**（仓库镜像：[ZIP](releases/VillageLens-v1.0-beta.8.zip) · [SHA-256](releases/VillageLens-v1.0-beta.8.zip.sha256)）
+   - **[前往 Releases 下载 VillageLens v1.0-beta.9](https://github.com/jwuqq/civ6-village-master/releases/tag/v1.0-beta.9)**（仓库镜像：[ZIP](releases/VillageLens-v1.0-beta.9.zip) · [SHA-256](releases/VillageLens-v1.0-beta.9.zip.sha256)）
 2. 解压后，将整个 `VillageLens` 文件夹复制到《文明 VI》本地模组目录：
    ```text
    Documents\My Games\Sid Meier's Civilization VI\Mods\VillageLens

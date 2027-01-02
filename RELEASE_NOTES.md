@@ -4,6 +4,18 @@
 
 ---
 
+## v1.0-beta.9（2027-01-02）
+
+公开测试版。基于 Beta.8，修复 Dot 独立复现的两个边界问题；安装包仍含 10 个标准 MOD 文件，不含本机 SL、私人存档或新增实际日志。Beta.6 / Beta.7 / Beta.8 保持原状不变。
+
+- **修复科技/市政候选池不可用时额外 RNG 步数被误置为 `0`**：`pickBoostItems` 在候选池未知或为空时改返回 `nil, nil`，`resolveDetail` 仅在确实抽到结果时透传正数 `rolls`，`rollDetailed` 仅在 `boostRolls > 0` 时覆盖 `extra`，避免 `player == nil` 或表不可用时把双尤里卡/双鼓舞的额外 RNG 从 `2` 错降为 `0`（或秘密结社模式下从 `3` 错降为 `1`）。
+- **修复拖动面板期间关闭/隐藏/卸载导致地图拖拽卡死**：新增 `panelDragging` 状态与 `endPanelDrag()`，在 `Drag.eDrop`、`close()`、`invalidate()` 及 `ContextPtr:SetShutdown` 全部收尾路径清理拖拽起点并恢复 `LuaEvents.Tutorial_DisableMapDrag(false)`。
+- **回归验证**：`Tests/forecast.lua` 新增 `player == nil`（含秘密结社开关）双鼓舞/双尤里卡 `extra` / `calls` 保留断言，以及拖动中途触发 `close()` 与 `invalidate()` 时恢复地图拖拽的断言；全套 `Tests/run.py` 通过。
+
+[下载 v1.0-beta.9 安装包](releases/VillageLens-v1.0-beta.9.zip)（[SHA-256](releases/VillageLens-v1.0-beta.9.zip.sha256)）。
+
+---
+
 ## v1.0-beta.8（2027-01-02）
 
 公开测试版。基于 Beta.7，依据 `real_04` 实测反馈修复「两项鼓舞/尤里卡」在最低时代仅剩 1 项时的显示与 RNG 步数偏差，并新增面板原生拖拽与避让城市生产界面的默认布局；安装包仍含 10 个标准 MOD 文件，不含本机 SL、私人存档或新增实际日志。Beta.6 / Beta.7 保持原状不变。

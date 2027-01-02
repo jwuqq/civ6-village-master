@@ -257,6 +257,22 @@ do
     "Two tech boosts on 1-item minEra must honestly report 1 granted, got "..tostring(tTwoMin).." | "..tostring(tTwoShort).." | "..tostring(tTwoBadge).." | "..tostring(tTwoRolls))
   GameInfo.Technologies,GameInfo.Boosts=origTechs2B,origBoosts2B
 end
+-- Regression: Unavailable tech/civic candidate pool (player==nil) must NOT overwrite extra RNG calls down to 0!
+do
+  local origHutsNil,origSubNil=GameInfo.GoodyHuts,GameInfo.GoodyHutSubTypes
+  for _,subId in ipairs({"GOODYHUT_TWO_CIVIC_BOOSTS","GOODYHUT_TWO_TECH_BOOSTS"}) do
+    GameInfo.GoodyHuts=iter({{GoodyHutType="GOODYHUT_TEST",ImprovementType="IMPROVEMENT_GOODY_HUT",Weight=100}})
+    GameInfo.GoodyHutSubTypes=iter({{GoodyHut="GOODYHUT_TEST",SubTypeGoodyHut=subId,Weight=100}})
+    local pNil=F.poolForState({turn=25,speed=100,hasCity=true,history={}})
+    local rNil=F.rollDetailed(pNil,4092953599,false,nil,100)
+    assert(rNil and rNil.extra==2 and rNil.calls==4,
+      subId.." with nil player must preserve extra=2, calls=4; got extra="..tostring(rNil and rNil.extra).." calls="..tostring(rNil and rNil.calls))
+    local rNilSS=F.rollDetailed(pNil,4092953599,true,nil,100)
+    assert(rNilSS and rNilSS.extra==3 and rNilSS.calls==5,
+      subId.." with nil player + SS must preserve extra=3, calls=5; got extra="..tostring(rNilSS and rNilSS.extra).." calls="..tostring(rNilSS and rNilSS.calls))
+  end
+  GameInfo.GoodyHuts,GameInfo.GoodyHutSubTypes=origHutsNil,origSubNil
+end
 
 -- Regression: mostAdvancedStrategic must rank by PrereqTech Era/Cost, NOT alphabetical Resources table order!
 GameInfo.Technologies=iter({
@@ -1941,14 +1957,16 @@ end
 
 -- Subcase 8: Draggable panel position, screen clamping, and persistence across re-opens.
 do
-  local origDrag,origUIMgr=Drag,UIManager
+  local origDrag,origUIMgr,origLuaEvents=Drag,UIManager,LuaEvents
   local origSetOffset=Controls.Panel.SetOffsetVal
   local origGetSX,origGetSY=Controls.Panel.GetSizeX,Controls.Panel.GetSizeY
   local origReg=Controls.PanelDrag.RegisterCallback
   local cbs={}
   local curMX,curMY=0,0
   local ox,oy=nil,nil
+  local mapDragDisabled=false
   Drag={eDown=1,eDrag=2,eDrop=3}
+  LuaEvents={Tutorial_DisableMapDrag=function(v) mapDragDisabled=v end}
   UIManager={
     GetScreenSizeVal=function() return 1920,1080 end,
     GetMousePos=function() return curMX,curMY end
@@ -1965,13 +1983,32 @@ do
   curMX,curMY=350,270
   cbs[2]()
   assert(ox==274 and oy==252, "Dragged panel offset expected (274,252), got "..tostring(ox)..","..tostring(oy))
+  assert(mapDragDisabled==true, "Map drag must be disabled while dragging panel")
   curMX,curMY=5000,-500
   cbs[2]()
   assert(ox==1444 and oy==36, "Clamped panel offset expected (1444,36), got "..tostring(ox)..","..tostring(oy))
   cbs[3]()
+  assert(mapDragDisabled==false, "Map drag must be re-enabled on drop")
   pin.Ask.click()
   assert(ox==1444 and oy==36, "Panel offset must persist across re-opens, got "..tostring(ox)..","..tostring(oy))
-  Drag,UIManager=origDrag,origUIMgr
+  -- Mid-drag close() MUST restore map drag even if eDrop never fires!
+  curMX,curMY=100,100
+  cbs[1]()
+  curMX,curMY=120,120
+  cbs[2]()
+  assert(mapDragDisabled==true, "Expected map drag disabled mid-drag before close()")
+  Controls.Close.click()
+  assert(mapDragDisabled==false, "close() mid-drag must restore map drag!")
+  -- Mid-drag invalidate() (e.g. LocalPlayerTurnBegin) MUST restore map drag even if eDrop never fires!
+  pin.Ask.click()
+  curMX,curMY=100,100
+  cbs[1]()
+  curMX,curMY=120,120
+  cbs[2]()
+  assert(mapDragDisabled==true, "Expected map drag disabled mid-drag before invalidate()")
+  Events.LocalPlayerTurnBegin.run()
+  assert(mapDragDisabled==false, "invalidate() mid-drag must restore map drag!")
+  Drag,UIManager,LuaEvents=origDrag,origUIMgr,origLuaEvents
   Controls.Panel.SetOffsetVal=origSetOffset
   Controls.Panel.GetSizeX,Controls.Panel.GetSizeY=origGetSX,origGetSY
   Controls.PanelDrag.RegisterCallback=origReg

@@ -13,6 +13,7 @@ local boundEvents={}
 local lastPreview,prevPreview,activePlanLock={},{},{}
 local panelPosX,panelPosY=24,132
 local panelDragBound=false
+local panelDragging=false
 local dragStartMouseX,dragStartMouseY,dragStartPanelX,dragStartPanelY=nil,nil,nil,nil
 local unitType,hut
 
@@ -49,6 +50,19 @@ local function applyPanelPos()
   end
 end
 
+local function endPanelDrag()
+  dragStartMouseX,dragStartMouseY=nil,nil
+  dragStartPanelX,dragStartPanelY=nil,nil
+  if panelDragging then
+    panelDragging=false
+    pcall(function()
+      if LuaEvents and LuaEvents.Tutorial_DisableMapDrag then
+        LuaEvents.Tutorial_DisableMapDrag(false)
+      end
+    end)
+  end
+end
+
 local function setupPanelDrag()
   if panelDragBound then return end
   if not (Controls and Controls.PanelDrag and Controls.PanelDrag.RegisterCallback and Drag and Drag.eDrag~=nil) then
@@ -75,23 +89,20 @@ local function setupPanelDrag()
         end
         panelPosX,panelPosY=clampPanelPos(dragStartPanelX+(mx-dragStartMouseX),dragStartPanelY+(my-dragStartMouseY))
         applyPanelPos()
-        pcall(function()
-          if LuaEvents and LuaEvents.Tutorial_DisableMapDrag then
-            LuaEvents.Tutorial_DisableMapDrag(true)
-          end
-        end)
+        if not panelDragging then
+          panelDragging=true
+          pcall(function()
+            if LuaEvents and LuaEvents.Tutorial_DisableMapDrag then
+              LuaEvents.Tutorial_DisableMapDrag(true)
+            end
+          end)
+        end
       end
     end
   end)
   if Drag.eDrop~=nil then
     Controls.PanelDrag:RegisterCallback(Drag.eDrop,function()
-      dragStartMouseX,dragStartMouseY=nil,nil
-      dragStartPanelX,dragStartPanelY=nil,nil
-      pcall(function()
-        if LuaEvents and LuaEvents.Tutorial_DisableMapDrag then
-          LuaEvents.Tutorial_DisableMapDrag(false)
-        end
-      end)
+      endPanelDrag()
     end)
   end
   panelDragBound=true
@@ -460,6 +471,7 @@ end
 local choices,choiceMeta,currentKey,currentSeed={},{},nil,nil
 local simulate=true
 local function close()
+  endPanelDrag()
   currentKey=nil
   page=1
   page1Rows,page2Rows={},{}
@@ -2836,6 +2848,7 @@ Controls.Locate:RegisterCallback(Mouse.eLClick,function()
   if r and r.p then UI.LookAtPlot(r.p:GetX(),r.p:GetY()) end
 end)
 local function invalidate()
+  endPanelDrag()
   at=1 dirty=true
   if Controls and Controls.Panel and Controls.Panel.SetHide then
     Controls.Panel:SetHide(true)
@@ -3128,6 +3141,7 @@ end)
 if ContextPtr and ContextPtr.SetShutdown then
   ContextPtr:SetShutdown(function()
     alive=false
+    endPanelDrag()
     for _,b in ipairs(boundEvents) do
       pcall(function()
         if Events and Events[b[1]] and Events[b[1]].Remove then

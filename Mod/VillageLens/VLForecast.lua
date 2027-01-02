@@ -527,9 +527,9 @@ end
 -- if the minEra pool has only 1 item when `count==2`, C++ exits after 1 RNG roll.
 local function pickBoostItems(isTech,count,afterSubSeed,player)
   local data=boostableByEra(isTech,player)
-  if not data or not afterSubSeed then return nil,0 end
+  if not data or not afterSubSeed then return nil,nil end
   local list=earliestEraBucket(data.byEra,data.maxEra)
-  if #list==0 then return nil,0 end
+  if #list==0 then return nil,nil end
   local picked={}
   local cur=afterSubSeed
   local rolls=0
@@ -680,7 +680,7 @@ function VLForecast.resolveDetail(subId,afterSubSeed,player,speed)
       local badge=(actualCnt>=2) and "×2" or ""
       return detail, short, {"ICON_"..picked[1].id,"ICON_YIELD_SCIENCE_1"}, badge, rolls
     end
-    return base, base, {"ICON_YIELD_SCIENCE_1"}, (cnt==2 and "×2" or ""), rolls
+    return base, base, {"ICON_YIELD_SCIENCE_1"}, (cnt==2 and "×2" or ""), nil
   elseif subId=="GOODYHUT_ONE_CIVIC_BOOST" or subId=="GOODYHUT_TWO_CIVIC_BOOSTS" then
     local cnt=(subId=="GOODYHUT_TWO_CIVIC_BOOSTS") and 2 or 1
     local picked,rolls=pickBoostItems(false,cnt,afterSubSeed,player)
@@ -694,7 +694,7 @@ function VLForecast.resolveDetail(subId,afterSubSeed,player,speed)
       local badge=(actualCnt>=2) and "×2" or ""
       return detail, short, {"ICON_"..picked[1].id,"ICON_ENVOY_BONUS_CULTURE"}, badge, rolls
     end
-    return base, base, {"ICON_ENVOY_BONUS_CULTURE"}, (cnt==2 and "×2" or ""), rolls
+    return base, base, {"ICON_ENVOY_BONUS_CULTURE"}, (cnt==2 and "×2" or ""), nil
   end
   return base, base, {}, ""
 end
@@ -711,7 +711,7 @@ function VLForecast.rollDetailed(pool,stateSeed,secretSocieties,player,speed)
   if not sub then return nil end
   local extra=VLForecast.extraCalls(sub.id,secretSocieties)
   local detail,short,icons,badge,boostRolls=VLForecast.resolveDetail(sub.id,b,player,speed)
-  if type(boostRolls)=="number" and (sub.id=="GOODYHUT_TWO_TECH_BOOSTS" or sub.id=="GOODYHUT_TWO_CIVIC_BOOSTS") then
+  if type(boostRolls)=="number" and boostRolls>0 and (sub.id=="GOODYHUT_TWO_TECH_BOOSTS" or sub.id=="GOODYHUT_TWO_CIVIC_BOOSTS") then
     extra=boostRolls+(secretSocieties and 1 or 0)
   end
   return {
