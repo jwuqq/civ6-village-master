@@ -669,24 +669,32 @@ function VLForecast.resolveDetail(subId,afterSubSeed,player,speed)
     return "战略资源（+"..amt.."）","资源+"..amt, {"ICON_RESOURCE_HORSES"}, "+"..amt
   elseif subId=="GOODYHUT_ONE_TECH_BOOST" or subId=="GOODYHUT_TWO_TECH_BOOSTS" then
     local cnt=(subId=="GOODYHUT_TWO_TECH_BOOSTS") and 2 or 1
-    local picked=pickBoostItems(true,cnt,afterSubSeed,player)
+    local picked,rolls=pickBoostItems(true,cnt,afterSubSeed,player)
     if picked then
+      local actualCnt=#picked
       local namesOnly={}
       for i,it in ipairs(picked) do namesOnly[i]=it.name end
       local joined=table.concat(namesOnly,"、")
-      return base.."（"..joined.."）", (cnt==2 and "双尤:" or "尤:")..picked[1].name, {"ICON_"..picked[1].id,"ICON_YIELD_SCIENCE_1"}, (cnt==2 and "×2" or "")
+      local detail=(cnt==2 and actualCnt==1) and (base.."（仅实得1项："..joined.."）") or (base.."（"..joined.."）")
+      local short=(actualCnt>=2 and "双尤:" or "尤:")..picked[1].name
+      local badge=(actualCnt>=2) and "×2" or ""
+      return detail, short, {"ICON_"..picked[1].id,"ICON_YIELD_SCIENCE_1"}, badge, rolls
     end
-    return base, base, {"ICON_YIELD_SCIENCE_1"}, (cnt==2 and "×2" or "")
+    return base, base, {"ICON_YIELD_SCIENCE_1"}, (cnt==2 and "×2" or ""), rolls
   elseif subId=="GOODYHUT_ONE_CIVIC_BOOST" or subId=="GOODYHUT_TWO_CIVIC_BOOSTS" then
     local cnt=(subId=="GOODYHUT_TWO_CIVIC_BOOSTS") and 2 or 1
-    local picked=pickBoostItems(false,cnt,afterSubSeed,player)
+    local picked,rolls=pickBoostItems(false,cnt,afterSubSeed,player)
     if picked then
+      local actualCnt=#picked
       local namesOnly={}
       for i,it in ipairs(picked) do namesOnly[i]=it.name end
       local joined=table.concat(namesOnly,"、")
-      return base.."（"..joined.."）", (cnt==2 and "双鼓:" or "鼓:")..picked[1].name, {"ICON_"..picked[1].id,"ICON_ENVOY_BONUS_CULTURE"}, (cnt==2 and "×2" or "")
+      local detail=(cnt==2 and actualCnt==1) and (base.."（仅实得1项："..joined.."）") or (base.."（"..joined.."）")
+      local short=(actualCnt>=2 and "双鼓:" or "鼓:")..picked[1].name
+      local badge=(actualCnt>=2) and "×2" or ""
+      return detail, short, {"ICON_"..picked[1].id,"ICON_ENVOY_BONUS_CULTURE"}, badge, rolls
     end
-    return base, base, {"ICON_ENVOY_BONUS_CULTURE"}, (cnt==2 and "×2" or "")
+    return base, base, {"ICON_ENVOY_BONUS_CULTURE"}, (cnt==2 and "×2" or ""), rolls
   end
   return base, base, {}, ""
 end
@@ -702,7 +710,10 @@ function VLForecast.rollDetailed(pool,stateSeed,secretSocieties,player,speed)
   local sub=pick(group,y)
   if not sub then return nil end
   local extra=VLForecast.extraCalls(sub.id,secretSocieties)
-  local detail,short,icons,badge=VLForecast.resolveDetail(sub.id,b,player,speed)
+  local detail,short,icons,badge,boostRolls=VLForecast.resolveDetail(sub.id,b,player,speed)
+  if type(boostRolls)=="number" and (sub.id=="GOODYHUT_TWO_TECH_BOOSTS" or sub.id=="GOODYHUT_TWO_CIVIC_BOOSTS") then
+    extra=boostRolls+(secretSocieties and 1 or 0)
+  end
   return {
     id=sub.id,
     label=VLForecast.label(sub.id),

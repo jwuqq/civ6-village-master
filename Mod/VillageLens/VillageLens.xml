@@ -60,8 +60,8 @@
 </Container>
 </WorldAnchor></Instance>
 
-<!-- Classical Civ VI Framed 2-Page Panel: Deep Maritime Slate + Antique Brass Hairlines + Parchment Ivory Ink -->
-<Grid ID="Panel" Anchor="R,C" Offset="36,0" Size="468,416" Style="WindowFrameHUD" ConsumeMouse="1">
+<!-- Classical Civ VI Framed 2-Page Draggable Panel (defaults top-left away from City Production) -->
+<Grid ID="Panel" Anchor="L,T" Offset="24,132" Size="468,416" Style="WindowFrameHUD" ConsumeMouse="1">
   <!-- Deep Ocean Base & 1px Inner Brass Border -->
   <Box Anchor="L,T" Offset="6,6" Size="456,404" Color="11,22,34,250"/>
   <Box Anchor="L,T" Offset="7,7" Size="454,1" Color="168,132,74,215"/>
@@ -69,10 +69,16 @@
   <Box Anchor="L,T" Offset="7,7" Size="1,402" Color="168,132,74,180"/>
   <Box Anchor="L,T" Offset="460,7" Size="1,402" Color="168,132,74,180"/>
 
-  <!-- Header Band & Brass Rule -->
+  <!-- Header Band & Brass Rule (draggable handle area excluding PageBtn) -->
   <Box Anchor="L,T" Offset="8,8" Size="452,44" Color="19,36,58,248"/>
   <Box Anchor="L,T" Offset="16,52" Size="436,1" Color="168,132,74,210"/>
-  <Label ID="Title" Anchor="L,T" Offset="18,14" Style="FontNormal14" Color="224,181,96,255" FontStyle="Shadow" WrapWidth="328"/>
+  <Box Anchor="L,T" Offset="10,19" Size="2,2" Color="224,181,96,210"/>
+  <Box Anchor="L,T" Offset="10,24" Size="2,2" Color="224,181,96,210"/>
+  <Box Anchor="L,T" Offset="10,29" Size="2,2" Color="224,181,96,210"/>
+  <Label ID="Title" Anchor="L,T" Offset="20,14" Style="FontNormal14" Color="224,181,96,255" FontStyle="Shadow" WrapWidth="326"/>
+  <Container ID="DragArea" Anchor="L,T" Offset="8,8" Size="342,44" ToolTip="按住左键拖动可自由调整面板位置">
+    <Drag ID="PanelDrag" Size="parent,parent" Buttons="L" SnapBackSpeed="0" DragThreshold="0"/>
+  </Container>
   <Button ID="PageBtn" Anchor="L,T" Offset="354,14" Size="98,28">
     <Box Size="98,28" Color="224,181,96,220"/>
     <Box ID="PageBtnBox" Anchor="L,T" Offset="1,1" Size="96,26" Color="112,80,32,252"/>

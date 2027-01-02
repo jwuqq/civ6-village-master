@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="fe087db7-77b6-4577-9b99-3f875fa841d0" version="7">
+<Mod id="fe087db7-77b6-4577-9b99-3f875fa841d0" version="8">
 <Properties><Name>村庄-手到擒来！（VillageLens）</Name><Teaser>部落村庄精确预测与本回合单位组合规划</Teaser><Description>文明6部落村庄精确预测、英雄时代金色星辉徽章与本回合双页单位组合规划 MOD（附 24×16 试验靶场）</Description><Authors>Village Lab</Authors><CompatibleVersions>2.0</CompatibleVersions></Properties>
 <FrontEndActions>
 <UpdateDatabase id="VLRangeConfig"><File>RangeConfig.xml</File></UpdateDatabase>

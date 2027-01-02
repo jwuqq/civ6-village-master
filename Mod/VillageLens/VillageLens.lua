@@ -11,7 +11,91 @@ local dirty,elapsed,age=true,0,0
 local alive=true
 local boundEvents={}
 local lastPreview,prevPreview,activePlanLock={},{},{}
+local panelPosX,panelPosY=24,132
+local panelDragBound=false
+local dragStartMouseX,dragStartMouseY,dragStartPanelX,dragStartPanelY=nil,nil,nil,nil
 local unitType,hut
+
+local function clampPanelPos(x,y)
+  local sw,sh=1920,1080
+  if UIManager and UIManager.GetScreenSizeVal then
+    local ok,w,h=pcall(function() return UIManager:GetScreenSizeVal() end)
+    if ok and type(w)=="number" and w>0 and type(h)=="number" and h>0 then
+      sw,sh=w,h
+    end
+  end
+  local pw,ph=468,416
+  if Controls and Controls.Panel then
+    if Controls.Panel.GetSizeX then
+      local ok,w=pcall(function() return Controls.Panel:GetSizeX() end)
+      if ok and type(w)=="number" and w>0 then pw=w end
+    end
+    if Controls.Panel.GetSizeY then
+      local ok,h=pcall(function() return Controls.Panel:GetSizeY() end)
+      if ok and type(h)=="number" and h>0 then ph=h end
+    end
+  end
+  local minX,maxX=8,math.max(8,sw-pw-8)
+  local minY,maxY=36,math.max(36,sh-ph-8)
+  if x<minX then x=minX elseif x>maxX then x=maxX end
+  if y<minY then y=minY elseif y>maxY then y=maxY end
+  return x,y
+end
+
+local function applyPanelPos()
+  panelPosX,panelPosY=clampPanelPos(panelPosX,panelPosY)
+  if Controls and Controls.Panel and Controls.Panel.SetOffsetVal then
+    pcall(function() Controls.Panel:SetOffsetVal(panelPosX,panelPosY) end)
+  end
+end
+
+local function setupPanelDrag()
+  if panelDragBound then return end
+  if not (Controls and Controls.PanelDrag and Controls.PanelDrag.RegisterCallback and Drag and Drag.eDrag~=nil) then
+    return
+  end
+  if Drag.eDown~=nil then
+    Controls.PanelDrag:RegisterCallback(Drag.eDown,function()
+      if UIManager and UIManager.GetMousePos then
+        local ok,mx,my=pcall(function() return UIManager:GetMousePos() end)
+        if ok and type(mx)=="number" and type(my)=="number" then
+          dragStartMouseX,dragStartMouseY=mx,my
+          dragStartPanelX,dragStartPanelY=panelPosX,panelPosY
+        end
+      end
+    end)
+  end
+  Controls.PanelDrag:RegisterCallback(Drag.eDrag,function()
+    if UIManager and UIManager.GetMousePos then
+      local ok,mx,my=pcall(function() return UIManager:GetMousePos() end)
+      if ok and type(mx)=="number" and type(my)=="number" then
+        if dragStartMouseX==nil or dragStartMouseY==nil then
+          dragStartMouseX,dragStartMouseY=mx,my
+          dragStartPanelX,dragStartPanelY=panelPosX,panelPosY
+        end
+        panelPosX,panelPosY=clampPanelPos(dragStartPanelX+(mx-dragStartMouseX),dragStartPanelY+(my-dragStartMouseY))
+        applyPanelPos()
+        pcall(function()
+          if LuaEvents and LuaEvents.Tutorial_DisableMapDrag then
+            LuaEvents.Tutorial_DisableMapDrag(true)
+          end
+        end)
+      end
+    end
+  end)
+  if Drag.eDrop~=nil then
+    Controls.PanelDrag:RegisterCallback(Drag.eDrop,function()
+      dragStartMouseX,dragStartMouseY=nil,nil
+      dragStartPanelX,dragStartPanelY=nil,nil
+      pcall(function()
+        if LuaEvents and LuaEvents.Tutorial_DisableMapDrag then
+          LuaEvents.Tutorial_DisableMapDrag(false)
+        end
+      end)
+    end)
+  end
+  panelDragBound=true
+end
 
 local function addEvent(evName,fn)
   local wrapped=function(...)
@@ -2143,6 +2227,8 @@ local function show(prefer,keep,keepWant)
     who=choices[1]
   end
 
+  if not panelDragBound then setupPanelDrag() end
+  applyPanelPos()
   Controls.Panel:SetHide(false)
   if who then
     local m=choiceMeta[who:GetID()]
@@ -2794,6 +2880,8 @@ pcall(function()
   Controls.LblSwitch:SetText("切换拾取者")
   Controls.LblClose:SetText("关闭")
 end)
+setupPanelDrag()
+applyPanelPos()
 close()
 local function advanceBench(dt)
   if bench.done then return end

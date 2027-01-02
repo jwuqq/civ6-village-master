@@ -231,8 +231,32 @@ local mockPClassical={
 }
 local cEraMin=F.resolveDetail("GOODYHUT_ONE_CIVIC_BOOST",4092953599,mockPClassical,100)
 assert(cEraMin=="一项鼓舞（神秘主义）", "Classical player with 1 Ancient civic left must ONLY draw Ancient (神秘主义), got "..tostring(cEraMin))
-local cTwoMin=F.resolveDetail("GOODYHUT_TWO_CIVIC_BOOSTS",4092953599,mockPClassical,100)
-assert(cTwoMin=="两项鼓舞（神秘主义）", "Two boosts on 1-item minEra must NOT cross into Classical, got "..tostring(cTwoMin))
+local cTwoMin,cTwoShort,_,cTwoBadge,cTwoRolls=F.resolveDetail("GOODYHUT_TWO_CIVIC_BOOSTS",4092953599,mockPClassical,100)
+assert(cTwoMin=="两项鼓舞（仅实得1项：神秘主义）", "Two boosts on 1-item minEra must honestly report 1 granted, got "..tostring(cTwoMin))
+assert(cTwoShort=="鼓:神秘主义" and cTwoBadge=="" and cTwoRolls==1,
+  "Two boosts on 1-item minEra must use single short/no x2 badge/1 RNG roll, got short="..tostring(cTwoShort).." badge="..tostring(cTwoBadge).." rolls="..tostring(cTwoRolls))
+do
+  local origHuts2B,origSub2B=GameInfo.GoodyHuts,GameInfo.GoodyHutSubTypes
+  GameInfo.GoodyHuts=iter({{GoodyHutType="GOODYHUT_CULTURE",ImprovementType="IMPROVEMENT_GOODY_HUT",Weight=100}})
+  GameInfo.GoodyHutSubTypes=iter({{GoodyHut="GOODYHUT_CULTURE",SubTypeGoodyHut="GOODYHUT_TWO_CIVIC_BOOSTS",Weight=100}})
+  local p2B=F.poolForState({turn=25,speed=100,hasCity=true,history={}})
+  local r2B=F.rollDetailed(p2B,4092953599,false,mockPClassical,100)
+  assert(r2B and r2B.calls==3 and r2B.extra==1 and r2B.detail=="两项鼓舞（仅实得1项：神秘主义）" and r2B.short=="鼓:神秘主义" and r2B.badge=="",
+    "rollDetailed on 1-item minEra TWO_CIVIC_BOOSTS must consume 3 calls (extra=1), got calls="..tostring(r2B and r2B.calls).." extra="..tostring(r2B and r2B.extra))
+  GameInfo.GoodyHuts,GameInfo.GoodyHutSubTypes=origHuts2B,origSub2B
+end
+do
+  local origTechs2B,origBoosts2B=GameInfo.Technologies,GameInfo.Boosts
+  GameInfo.Boosts=iter({{TechnologyType="TECH_SAILING"},{TechnologyType="TECH_IRON_WORKING"}})
+  GameInfo.Technologies=iter({
+    {Index=3,TechnologyType="TECH_SAILING",EraType="ERA_ANCIENT",Name="航海术"},
+    {Index=12,TechnologyType="TECH_IRON_WORKING",EraType="ERA_CLASSICAL",Name="炼铁术"},
+  })
+  local tTwoMin,tTwoShort,_,tTwoBadge,tTwoRolls=F.resolveDetail("GOODYHUT_TWO_TECH_BOOSTS",4092953599,mockPClassical,100)
+  assert(tTwoMin=="两项尤里卡（仅实得1项：航海术）" and tTwoShort=="尤:航海术" and tTwoBadge=="" and tTwoRolls==1,
+    "Two tech boosts on 1-item minEra must honestly report 1 granted, got "..tostring(tTwoMin).." | "..tostring(tTwoShort).." | "..tostring(tTwoBadge).." | "..tostring(tTwoRolls))
+  GameInfo.Technologies,GameInfo.Boosts=origTechs2B,origBoosts2B
+end
 
 -- Regression: mostAdvancedStrategic must rank by PrereqTech Era/Cost, NOT alphabetical Resources table order!
 GameInfo.Technologies=iter({
@@ -1912,6 +1936,45 @@ do
   CityCommandTypes=origCityCmd
   Territories=origTerr
   RiverManager=origRiver
+  Controls.Close.click()
+end
+
+-- Subcase 8: Draggable panel position, screen clamping, and persistence across re-opens.
+do
+  local origDrag,origUIMgr=Drag,UIManager
+  local origSetOffset=Controls.Panel.SetOffsetVal
+  local origGetSX,origGetSY=Controls.Panel.GetSizeX,Controls.Panel.GetSizeY
+  local origReg=Controls.PanelDrag.RegisterCallback
+  local cbs={}
+  local curMX,curMY=0,0
+  local ox,oy=nil,nil
+  Drag={eDown=1,eDrag=2,eDrop=3}
+  UIManager={
+    GetScreenSizeVal=function() return 1920,1080 end,
+    GetMousePos=function() return curMX,curMY end
+  }
+  Controls.Panel.SetOffsetVal=function(_,x,y) ox,oy=x,y end
+  Controls.Panel.GetSizeX=function() return 468 end
+  Controls.Panel.GetSizeY=function() return 416 end
+  Controls.PanelDrag.RegisterCallback=function(_,ev,fn) cbs[ev]=fn end
+  pin.Ask.click()
+  assert(ox==24 and oy==132, "Default panel offset must be (24,132) away from City Production, got "..tostring(ox)..","..tostring(oy))
+  assert(cbs[1] and cbs[2] and cbs[3], "PanelDrag must register eDown/eDrag/eDrop callbacks")
+  curMX,curMY=100,150
+  cbs[1]()
+  curMX,curMY=350,270
+  cbs[2]()
+  assert(ox==274 and oy==252, "Dragged panel offset expected (274,252), got "..tostring(ox)..","..tostring(oy))
+  curMX,curMY=5000,-500
+  cbs[2]()
+  assert(ox==1444 and oy==36, "Clamped panel offset expected (1444,36), got "..tostring(ox)..","..tostring(oy))
+  cbs[3]()
+  pin.Ask.click()
+  assert(ox==1444 and oy==36, "Panel offset must persist across re-opens, got "..tostring(ox)..","..tostring(oy))
+  Drag,UIManager=origDrag,origUIMgr
+  Controls.Panel.SetOffsetVal=origSetOffset
+  Controls.Panel.GetSizeX,Controls.Panel.GetSizeY=origGetSX,origGetSY
+  Controls.PanelDrag.RegisterCallback=origReg
   Controls.Close.click()
 end
 
