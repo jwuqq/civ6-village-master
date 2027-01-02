@@ -371,10 +371,11 @@ do
     if x==6 and y==0 and d==0 then return {GetX=function() return 7 end,GetY=function() return 0 end,GetIndex=function() return 7 end} end
     return nil
   end
-  -- Case 1 (Standard GS, no CombatResults mode): adjacent enemy is civilian + ranged slinger -> ranged +1, NO melee!
+  -- Case 1 (Standard GS, no CombatResults mode): warrior faces civilian at (7,0) (NO melee!); slinger has valid enemy warrior at (4,0) -> ranged +1!
   GameConfiguration.GetValue=function() return false end
   Units.GetUnitsInPlot=function(p)
     if p and p:GetX()==7 and p:GetY()==0 then return {enemyBuilder} end
+    if p and p:GetX()==4 and p:GetY()==0 then return {enemyWarrior} end
     return {}
   end
   UnitManager.CanStartOperation=function(u,op) return u:GetID()==20 and op==101 end
@@ -1208,6 +1209,387 @@ do
   RiverManager=origRiver
   Game.GetRandomSeed=origSeedFn
   Game.GetCurrentGameTurn=origTurnFn
+  Controls.Close.click()
+end
+
+-- Subcase 7l: Extended combat RNG modeling with direct candidate assertions via VL_TEST_CAPTURE
+-- (attack-type classification, ZoC endpoint & river blocking, target~=nil & per-coordinate legality, LOS, siege, city ranged, camp clear +1, picker attack+swap).
+do
+  local origGameUnits=GameInfo.Units
+  local origImps=GameInfo.Improvements
+  local origSS=GameInfo.SecretSocieties
+  local origUnitsInPlot=Units.GetUnitsInPlot
+  local origAdj=Map.GetAdjacentPlot
+  local origGetPlot=Map.GetPlot
+  local origGetPlotByIdx=Map.GetPlotByIndex
+  local origGetDist=Map.GetPlotDistance
+  local origPlotCount=Map.GetPlotCount
+  local origCanStart=UnitManager.CanStartOperation
+  local origGetReach=UnitManager.GetReachableMovement
+  local origUnitOps=UnitOperationTypes
+  local origPlayers0Units=Players[0].GetUnits
+  local origPlayers0Cities=Players[0].GetCities
+  local origPlayers0Gov=Players[0].GetGovernors
+  local origVis0=PlayersVisibility[0]
+  local origSeedFn=Game.GetRandomSeed
+  local origTurnFn=Game.GetCurrentGameTurn
+  local origCfgGet=GameConfiguration.GetValue
+  local origCityMgr=CityManager
+  local origCityCmd=CityCommandTypes
+  local origTerr=Territories
+  local origRiver=RiverManager
+  local origCapture=VL_TEST_CAPTURE
+
+  local lastCap=nil
+  VL_TEST_CAPTURE=function(c) lastCap=c end
+
+  local function findAction(code)
+    if not lastCap or not lastCap.actions then return nil end
+    for _,a in ipairs(lastCap.actions) do
+      if a.code==code then return a end
+    end
+    return nil
+  end
+
+  local function oddRDirs(y)
+    if y%2==0 then
+      return {[0]={0,1},[1]={1,0},[2]={0,-1},[3]={-1,-1},[4]={-1,0},[5]={-1,1}}
+    end
+    return {[0]={1,1},[1]={1,0},[2]={1,-1},[3]={0,-1},[4]={-1,0},[5]={0,1}}
+  end
+  local function hexDist(x1,y1,x2,y2)
+    local q1=x1-math.floor((y1-(y1%2))/2)
+    local q2=x2-math.floor((y2-(y2%2))/2)
+    local s1=-q1-y1
+    local s2=-q2-y2
+    return math.max(math.abs(q1-q2),math.abs(y1-y2),math.abs(s1-s2))
+  end
+  local function stepN(s,n) for _=1,n do s=VLMath.step(s) end return s end
+
+  local function makeStrip(len,mods,riverEdges,hutIdx,campIdx)
+    mods=mods or {}
+    local byIdx,byKey={},{}
+    for x=0,len-1 do
+      local m=mods[x] or {}
+      local idx=x
+      local p={
+        GetIndex=function() return idx end,
+        GetX=function() return x end,
+        GetY=function() return 0 end,
+        GetImprovementType=function()
+          if idx==hutIdx then return 8 end
+          if idx==campIdx then return 9 end
+          return -1
+        end,
+        IsHills=function() return m.hills and true or false end,
+        IsMountain=function() return m.mountain and true or false end,
+        IsImpassable=function() return m.impassable and true or false end,
+        IsWater=function() return m.water and true or false end,
+        IsNaturalWonder=function() return false end,
+        GetFeatureType=function() return -1 end,
+        GetOwner=function() return -1 end,
+        IsRiverCrossingToPlot=function(_,other)
+          if not other then return false end
+          return riverEdges and riverEdges[idx..">"..other:GetIndex()] and true or false
+        end,
+        IsRiverCrossing=function(_,dir)
+          if not riverEdges then return false end
+          local off=oddRDirs(0)[dir]
+          if not off then return false end
+          local np=byKey[(x+off[1])..",0"]
+          return np and riverEdges[idx..">"..np:GetIndex()] and true or false
+        end,
+      }
+      byIdx[idx]=p
+      byKey[x..",0"]=p
+    end
+    Map.GetPlotCount=function() return len end
+    Map.GetPlotByIndex=function(i) return byIdx[i] end
+    Map.GetPlot=function(x,y) return (y==0) and byKey[x..",0"] or nil end
+    Map.GetAdjacentPlot=function(x,y,dir)
+      if y~=0 then return nil end
+      local off=oddRDirs(y)[dir]
+      if not off or off[2]~=0 then return nil end
+      return byKey[(x+off[1])..",0"]
+    end
+    Map.GetPlotDistance=hexDist
+    return byIdx
+  end
+
+  local function mkU(id,ut,x,y,moves)
+    return {
+      GetID=function() return id end,
+      GetUnitType=function() return ut end,
+      GetType=function() return ut end,
+      GetX=function() return x end,
+      GetY=function() return y end,
+      GetMovesRemaining=function() return moves end,
+      GetDamage=function() return 0 end,
+      GetSight=function() return 2 end,
+    }
+  end
+
+  Game.GetCurrentGameTurn=function() return 20 end
+  local pTestL=F.pool(20,true,false,67)
+  local sAll,sRangedOnly,sCampOnly=nil,nil,nil
+  for s=1,6000 do
+    local r0=F.roll(pTestL,s)
+    local r1=F.roll(pTestL,stepN(s,1))
+    local r2=F.roll(pTestL,stepN(s,2))
+    local r4=F.roll(pTestL,stepN(s,4))
+    local r5=F.roll(pTestL,stepN(s,5))
+    local r6=F.roll(pTestL,stepN(s,6))
+    if not sAll and r0 and r1 and r2 and r4 and r5 and r0~=r1 and r0~=r2 and r0~=r4 and r0~=r5 then sAll=s end
+    if not sRangedOnly and r0 and r1 and r2 and r2==r0 and r1~=r0 then sRangedOnly=s end
+    if not sCampOnly and r0 and r5 and r6 and r5==r0 and r6~=r0 then sCampOnly=s end
+    if sAll and sRangedOnly and sCampOnly then break end
+  end
+  assert(sAll and sRangedOnly and sCampOnly, "Expected seeds for extended combat regression 7l")
+
+  GameInfo.Improvements={IMPROVEMENT_GOODY_HUT={Index=8},IMPROVEMENT_BARBARIAN_CAMP={Index=9}}
+  GameInfo.Units={
+    [1]={UnitType="UNIT_WARRIOR",Name="勇士",Combat=20,RangedCombat=0,Domain="DOMAIN_LAND"},
+    [2]={UnitType="UNIT_SLINGER",Name="投石兵",Combat=5,RangedCombat=15,Range=1,Domain="DOMAIN_LAND"},
+    [3]={UnitType="UNIT_ARCHER",Name="弓箭手",Combat=15,RangedCombat=25,Range=2,Domain="DOMAIN_LAND"},
+    [4]={UnitType="UNIT_CATAPULT",Name="投石机",Combat=20,RangedCombat=0,Bombard=35,Range=2,Domain="DOMAIN_LAND"},
+    [5]={UnitType="UNIT_SCOUT",Name="侦察兵",Combat=10,RangedCombat=0,Domain="DOMAIN_LAND"},
+    [6]={UnitType="UNIT_BUILDER",Name="建造者",Combat=0,RangedCombat=0,Domain="DOMAIN_LAND"},
+  }
+  local enemyWarrior={GetOwner=function() return 63 end,GetUnitType=function() return 1 end}
+  local enemySlinger={GetOwner=function() return 63 end,GetUnitType=function() return 2 end}
+  local enemyBuilder={GetOwner=function() return 63 end,GetUnitType=function() return 6 end}
+  PlayersVisibility[0]={IsVisible=function() return true end,IsRevealed=function() return true end}
+  Territories=nil
+  RiverManager=nil
+  UnitManager.CanStartOperation=function() return false end
+  GameConfiguration.GetValue=function() return false end
+
+  local function openP2(uList,reachMap,enemyAtX,enemyObj)
+    lastCap=nil
+    Players[0].GetUnits=function()
+      return {Members=function() local i=0 return function() i=i+1 if uList[i] then return i,uList[i] end end end}
+    end
+    UnitManager.GetReachableMovement=function(u) return reachMap[u:GetID()] or {} end
+    Units.GetUnitsInPlot=function(p)
+      if p and enemyAtX~=nil and p:GetX()==enemyAtX then return {enemyObj or enemyWarrior} end
+      return {}
+    end
+    tick(9)
+    assert(pin, "7l expected village pin")
+    pin.Ask.click()
+    Controls.PageBtn.click()
+    assert(lastCap, "7l expected VL_TEST_CAPTURE snapshot")
+  end
+
+  -- Layout: picker #10 at x=6, village at x=7; attacker #20 at x=0..1.
+  Game.GetRandomSeed=function() return sAll end
+  local pk=mkU(10,5,6,0,2)
+
+  -- 7l-0: Pure ranged/siege units (with Combat > 0 defense!) MUST NEVER generate direct or move melee candidates.
+  makeStrip(9,nil,nil,7,nil)
+  for _,ut in ipairs({2,3,4}) do
+    local adjU=mkU(20,ut,1,0,2)
+    openP2({pk,adjU},{[10]={7},[20]={}},2,enemyWarrior)
+    assert(#lastCap.melee==0, "7l-0 unitType "..ut.." must NEVER emit melee candidate!")
+  end
+  -- Catapult in-place bombardment: CanStartOperation==true with enemy in range -> 0 melee, 1 ranged (targetPlot~=nil).
+  UnitOperationTypes={RANGE_ATTACK=101,FOUND_CITY=102,MOVE_TO=103}
+  UnitManager.CanStartOperation=function(u,op) return u:GetID()==20 and op==101 end
+  local catInPlace=mkU(20,4,1,0,2)
+  openP2({pk,catInPlace},{[10]={7},[20]={}},3,enemyWarrior)
+  assert(#lastCap.melee==0 and #lastCap.ranged==1 and lastCap.ranged[1].targetPlot and lastCap.ranged[1].targetPlot:GetX()==3,
+    "7l-0 Catapult direct bombardment must emit 0 melee and 1 ranged with targetPlot=(3,0)")
+  Controls.PageBtn.click()
+
+  -- 7l-0b: Direct ranged MUST NOT emit when targetPlot==nil or when per-coordinate PARAM_X/PARAM_Y rejects target.
+  local slInPlace=mkU(20,2,1,0,2)
+  openP2({pk,slInPlace},{[10]={7},[20]={}},2,enemyBuilder)
+  assert(#lastCap.ranged==0, "7l-0b Slinger facing only civilian must emit 0 ranged candidates")
+  openP2({pk,slInPlace},{[10]={7},[20]={}},nil,nil)
+  assert(#lastCap.ranged==0, "7l-0b Slinger with no enemy in range must emit 0 ranged candidates")
+  UnitOperationTypes={RANGE_ATTACK=101,FOUND_CITY=102,MOVE_TO=103,PARAM_X=1,PARAM_Y=2}
+  UnitManager.CanStartOperation=function(u,op,_,params)
+    if u:GetID()~=20 or op~=101 then return false end
+    if params==nil then return true end
+    return false -- reject per-coordinate target
+  end
+  openP2({pk,slInPlace},{[10]={7},[20]={}},2,enemyWarrior)
+  assert(#lastCap.ranged==0, "7l-0b Per-coordinate rejection must emit 0 ranged candidates")
+  UnitManager.CanStartOperation=function(u,op,_,params)
+    if u:GetID()~=20 or op~=101 then return false end
+    if params==nil then return true end
+    return params[1]==2 and params[2]==0
+  end
+  openP2({pk,slInPlace},{[10]={7},[20]={}},2,enemyWarrior)
+  assert(#lastCap.ranged==1 and lastCap.ranged[1].targetPlot and lastCap.ranged[1].targetPlot:GetX()==2,
+    "7l-0b Valid per-coordinate target (2,0) must emit 1 ranged candidate")
+  UnitOperationTypes=origUnitOps
+  UnitManager.CanStartOperation=function() return false end
+  Controls.PageBtn.click()
+
+  -- 7l-1a: Move-then-melee accepted when target is enemy Slinger (no ZoC!) at (2,0).
+  makeStrip(9,nil,nil,7,nil)
+  local w0=mkU(20,1,0,0,2)
+  openP2({pk,w0},{[10]={7},[20]={1}},2,enemySlinger)
+  assert(#lastCap.melee==1 and lastCap.melee[1].dir=="右" and #lastCap.melee[1].moveSteps==1 and lastCap.melee[1].moveSteps[1]=="右",
+    "7l-1a expected 1 move-then-melee candidate via 右")
+  assert(Controls.TurnSummary.text:find("走近战+2",1,true), "7l-1a expected 走近战+2, got: "..tostring(Controls.TurnSummary.text))
+  assert(Controls.Step.text:find("向右1格",1,true) and Controls.Step.text:find("近战攻击",1,true), "7l-1a step text mismatch: "..tostring(Controls.Step.text))
+  Controls.PageBtn.click()
+
+  -- 7l-1b: Move-then-melee REJECTED when staging plot (1,0) enters ZoC of enemy Warrior at (2,0) (no river).
+  openP2({pk,w0},{[10]={7},[20]={1}},2,enemyWarrior)
+  assert(#lastCap.melee==0, "7l-1b Entering enemy Warrior ZoC at staging endpoint must reject move-then-melee!")
+  Controls.PageBtn.click()
+
+  -- 7l-1c: Move-then-melee ACCEPTED when river separates staging plot (1,0) and enemy Warrior (2,0) (ZoC does not cross river!).
+  makeStrip(9,nil,{["1>2"]=true,["2>1"]=true},7,nil)
+  openP2({pk,w0},{[10]={7},[20]={1}},2,enemyWarrior)
+  assert(#lastCap.melee==1, "7l-1c River between (1,0) and enemy Warrior (2,0) blocks ZoC, must allow move-then-melee!")
+  Controls.PageBtn.click()
+
+  -- 7l-1d: Move-then-melee rejected when staging plot is Hill (cost 2, 0 MP left) or crosses river!
+  makeStrip(9,{[1]={hills=true}},nil,7,nil)
+  openP2({pk,w0},{[10]={7},[20]={1}},2,enemySlinger)
+  assert(#lastCap.melee==0, "7l-1d Hill staging with 0 MP left must be rejected!")
+  Controls.PageBtn.click()
+  makeStrip(9,nil,{["0>1"]=true,["1>0"]=true},7,nil)
+  openP2({pk,w0},{[10]={7},[20]={1}},2,enemySlinger)
+  assert(#lastCap.melee==0, "7l-1d River staging must be rejected!")
+  Controls.PageBtn.click()
+
+  -- 7l-2a: Slinger (2 MP, Range=1) moving to (1,0) adjacent to enemy Warrior at (2,0) (ZoC!) -> 0 melee AND 0 ranged!
+  makeStrip(9,nil,nil,7,nil)
+  local sl0=mkU(20,2,0,0,2)
+  openP2({pk,sl0},{[10]={7},[20]={1}},2,enemyWarrior)
+  assert(#lastCap.melee==0 and #lastCap.ranged==0, "7l-2a Slinger entering enemy Warrior ZoC must emit 0 melee and 0 ranged!")
+  Controls.PageBtn.click()
+
+  -- 7l-2a2: Slinger (2 MP, Range=1) moving to (1,0) adjacent to enemy Slinger (no ZoC!) -> 0 melee, 1 ranged (走远程+1)!
+  Game.GetRandomSeed=function() return sRangedOnly end
+  openP2({pk,sl0},{[10]={7},[20]={1}},2,enemySlinger)
+  assert(#lastCap.melee==0 and #lastCap.ranged==1 and lastCap.ranged[1].targetPlot and lastCap.ranged[1].targetPlot:GetX()==2,
+    "7l-2a2 Slinger vs enemy Slinger must emit 0 melee and 1 ranged with targetPlot=(2,0)")
+  assert(Controls.TurnSummary.text:find("走远程+1",1,true), "7l-2a2 expected 走远程+1, got: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+  Game.GetRandomSeed=function() return sAll end
+
+  -- 7l-2b: Archer (Range=2) at 0 -> flat 1 -> enemy Warrior at 3 (dist 2, no ZoC): Mountain at 2 blocks LOS; flat at 2 accepted!
+  local ar0=mkU(20,3,0,0,2)
+  makeStrip(9,{[2]={mountain=true}},nil,7,nil)
+  openP2({pk,ar0},{[10]={7},[20]={1}},3,enemyWarrior)
+  assert(#lastCap.melee==0 and #lastCap.ranged==0, "7l-2b Mountain at 2 must block Archer LOS!")
+  Controls.PageBtn.click()
+  makeStrip(9,nil,nil,7,nil)
+  openP2({pk,ar0},{[10]={7},[20]={1}},3,enemyWarrior)
+  assert(#lastCap.melee==0 and #lastCap.ranged==1 and lastCap.ranged[1].targetPlot and lastCap.ranged[1].targetPlot:GetX()==3,
+    "7l-2b Clear LOS Archer must emit 0 melee and 1 ranged with targetPlot=(3,0)")
+  assert(Controls.TurnSummary.text:find("走远程+1",1,true), "7l-2b expected 走远程+1, got: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+
+  -- 7l-2c: Siege unit (Catapult, Bombard=35) must NEVER emit move-then-melee or move-then-ranged!
+  local cat0=mkU(20,4,0,0,2)
+  makeStrip(9,nil,nil,7,nil)
+  openP2({pk,cat0},{[10]={7},[20]={1}},3,enemyWarrior)
+  assert(#lastCap.melee==0 and #lastCap.ranged==0, "7l-2c Siege unit must NOT emit move-then-attack candidates!")
+  Controls.PageBtn.click()
+
+  -- 7l-3: City ranged strike (LOS + per-coordinate check + conditional 待验 wording on Page 2 only!)
+  Players[0].GetCities=function()
+    local c={GetID=function() return 77 end,GetX=function() return 2 end,GetY=function() return 0 end,GetName=function() return "测试首都" end}
+    return {GetCount=function() return 1 end,Members=function() local done=false return function() if not done then done=true return 1,c end end end}
+  end
+  CityCommandTypes={RANGE_ATTACK=201}
+  CityManager={CanStartCommand=function(_,cmd) return cmd==201 end}
+  makeStrip(9,{[3]={mountain=true}},nil,7,nil)
+  openP2({pk},{[10]={7}},4,enemyWarrior)
+  assert(#lastCap.cityRanged==0, "7l-3 Mountain at 3 must block city ranged LOS!")
+  Controls.PageBtn.click()
+  CityCommandTypes={RANGE_ATTACK=201,PARAM_X=1,PARAM_Y=2}
+  CityManager={CanStartCommand=function(_,cmd,params)
+    if cmd~=201 then return false end
+    if params==nil then return true end
+    return false
+  end}
+  makeStrip(9,nil,nil,7,nil)
+  openP2({pk},{[10]={7}},4,enemyWarrior)
+  assert(#lastCap.cityRanged==0, "7l-3 Per-coordinate rejection must block city ranged candidate!")
+  Controls.PageBtn.click()
+  CityManager={CanStartCommand=function(_,cmd,params)
+    if cmd~=201 then return false end
+    if params==nil then return true end
+    return params[1]==4 and params[2]==0
+  end}
+  openP2({pk},{[10]={7}},4,enemyWarrior)
+  assert(#lastCap.cityRanged==1 and lastCap.cityRanged[1].targetPlot and lastCap.cityRanged[1].targetPlot:GetX()==4,
+    "7l-3 Valid target (4,0) must emit 1 cityRanged candidate")
+  assert(Controls.TurnSummary.text:find("城防(待验)+1",1,true), "7l-3 expected 城防(待验)+1 (standard), got: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+  assert(not Controls.TurnSummary.text:find("城防",1,true), "7l-3 city ranged MUST NOT appear on Page 1!")
+  GameConfiguration.GetValue=function(k) return k=="GAMEMODE_SECRETSOCIETIES" end
+  openP2({pk},{[10]={7}},4,enemyWarrior)
+  assert(#lastCap.cityRanged==1 and Controls.TurnSummary.text:find("城防(待验)+4",1,true),
+    "7l-3 expected 城防(待验)+4 (Secret Societies), got: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+  CityManager=origCityMgr
+  CityCommandTypes=origCityCmd
+  Players[0].GetCities=origPlayers0Cities
+
+  -- 7l-4: Barbarian camp clear Secret Societies +1 branch (both M20 cost=5 and MC20 cost=6!)
+  Game.GetRandomSeed=function() return sCampOnly end
+  GameConfiguration.GetValue=function(k) return k=="GAMEMODE_SECRETSOCIETIES" end
+  GameInfo.SecretSocieties={SECRETSOCIETY_SANGUINE_PACT={Hash=888,Index=1}}
+  Players[0].GetGovernors=function() return {IsAwareOfSecretSociety=function() return false end} end
+  makeStrip(9,nil,nil,7,2)
+  local wCamp=mkU(20,1,1,0,2)
+  openP2({pk,wCamp},{[10]={7},[20]={}},2,enemyWarrior)
+  local actM,actMC=findAction("M20"),findAction("MC20")
+  assert(actM and actM.cost==5 and actMC and actMC.cost==6, "7l-4 expected M20(cost=5) and MC20(cost=6) actions!")
+  assert(Controls.TurnSummary.text:find("清营(条件)+6",1,true), "7l-4 expected 清营(条件)+6 branch, got: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+  GameInfo.SecretSocieties=origSS
+  Players[0].GetGovernors=origPlayers0Gov
+  GameConfiguration.GetValue=function() return false end
+
+  -- 7l-5: Picker `who` attacks + reachable `u2` swaps in (offered when u2 reachable; rejected when u2 unreachable!)
+  Game.GetRandomSeed=function() return sAll end
+  makeStrip(9,nil,nil,7,nil)
+  local pkW=mkU(10,1,6,0,2) -- Warrior adjacent to village (7) AND enemy (5)
+  local u2Reach=mkU(20,5,8,0,2) -- Scout also reachable to village (7)
+  openP2({pkW,u2Reach},{[10]={7},[20]={7}},5,enemyWarrior)
+  assert(#lastCap.melee==1 and lastCap.melee[1].actor:GetID()==10, "7l-5 expected picker #10 melee candidate when u2 reachable")
+  assert(Controls.TurnSummary.text:find("近战+2+换",1,true), "7l-5 expected picker attack + u2 swap, got: "..tostring(Controls.TurnSummary.text))
+  Controls.PageBtn.click()
+  local u2Far=mkU(20,5,0,0,2) -- NOT reachable to village (7)
+  openP2({pkW,u2Far},{[10]={7},[20]={}},5,enemyWarrior)
+  assert(#lastCap.melee==0, "7l-5 picker must NOT emit melee candidate when no other unit can enter village!")
+  Controls.PageBtn.click()
+
+  -- Restore globals
+  VL_TEST_CAPTURE=origCapture
+  GameInfo.Units=origGameUnits
+  GameInfo.Improvements=origImps
+  GameInfo.SecretSocieties=origSS
+  Units.GetUnitsInPlot=origUnitsInPlot
+  Map.GetAdjacentPlot=origAdj
+  Map.GetPlot=origGetPlot
+  Map.GetPlotByIndex=origGetPlotByIdx
+  Map.GetPlotDistance=origGetDist
+  Map.GetPlotCount=origPlotCount
+  UnitManager.CanStartOperation=origCanStart
+  UnitManager.GetReachableMovement=origGetReach
+  UnitOperationTypes=origUnitOps
+  Players[0].GetUnits=origPlayers0Units
+  Players[0].GetCities=origPlayers0Cities
+  Players[0].GetGovernors=origPlayers0Gov
+  PlayersVisibility[0]=origVis0
+  Game.GetRandomSeed=origSeedFn
+  Game.GetCurrentGameTurn=origTurnFn
+  GameConfiguration.GetValue=origCfgGet
+  CityManager=origCityMgr
+  CityCommandTypes=origCityCmd
+  Territories=origTerr
+  RiverManager=origRiver
   Controls.Close.click()
 end
 

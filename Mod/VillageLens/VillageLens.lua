@@ -500,84 +500,6 @@ local function isEnemyCombatUnit(player,id,otherUnit)
   return ok and war or false
 end
 
-local function scanCombatOptions(player,id,excludeId)
-  local melee,ranged={},{}
-  local barbCampIdx=GameInfo and GameInfo.Improvements and GameInfo.Improvements.IMPROVEMENT_BARBARIAN_CAMP and GameInfo.Improvements.IMPROVEMENT_BARBARIAN_CAMP.Index
-  pcall(function()
-    for _,u in player:GetUnits():Members() do
-      if u:GetID()~=excludeId and u:GetMovesRemaining()>0 then
-        local canAttack=true
-        if u.GetAttacksRemaining then
-          local okAtk,rem=pcall(function() return u:GetAttacksRemaining() end)
-          if okAtk and type(rem)=="number" and rem<=0 then canAttack=false end
-        end
-        if canAttack then
-          local info=unitType(u)
-          local isMelee=info and (info.Combat or 0)>0
-          local isRanged=info and (info.RangedCombat or 0)>0
-          local uDom=info and info.Domain
-          local ux,uy=u:GetX(),u:GetY()
-          local up=Map and Map.GetPlot and Map.GetPlot(ux,uy)
-          local unitWater=up and up.IsWater and up:IsWater() or false
-          if isMelee and Map and Map.GetAdjacentPlot then
-            for d=0,5 do
-              local np=Map.GetAdjacentPlot(ux,uy,d)
-              if np and visible(np,id) then
-                local badPlot=(np.IsImpassable and np:IsImpassable()) or (np.IsMountain and np:IsMountain())
-                local targetWater=np.IsWater and np:IsWater() or false
-                local domainOk=not badPlot
-                if domainOk and uDom=="DOMAIN_LAND" then
-                  domainOk=(not targetWater) and (not unitWater)
-                elseif domainOk and uDom=="DOMAIN_SEA" then
-                  domainOk=targetWater
-                elseif domainOk and np.IsWater and up and up.IsWater then
-                  domainOk=(targetWater==unitWater)
-                end
-                if domainOk then
-                  local isCamp=barbCampIdx~=nil and np.GetImprovementType and np:GetImprovementType()==barbCampIdx
-                  for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
-                    if isEnemyCombatUnit(player,id,eu) then
-                      melee[#melee+1]={actor=u,p=np,dir=HEX_DIRS[d],isBarbCamp=isCamp}
-                      break
-                    end
-                  end
-                end
-              end
-            end
-          end
-          if isRanged and UnitOperationTypes and UnitOperationTypes.RANGE_ATTACK
-            and UnitManager.CanStartOperation and UnitManager.CanStartOperation(u,UnitOperationTypes.RANGE_ATTACK) then
-            local targetPlot=nil
-            local rng=(info and info.Range and info.Range>0) and info.Range or 2
-            if Map and Map.GetPlot and Map.GetPlotDistance then
-              for dx=-rng,rng do
-                for dy=-rng,rng do
-                  if not targetPlot and (dx~=0 or dy~=0) then
-                    local tp=Map.GetPlot(ux+dx,uy+dy)
-                    if tp and visible(tp,id) then
-                      local okD,dist=pcall(Map.GetPlotDistance,ux,uy,tp:GetX(),tp:GetY())
-                      if okD and dist<=rng then
-                        for _,eu in pairs(Units.GetUnitsInPlot(tp) or {}) do
-                          if isEnemyCombatUnit(player,id,eu) then
-                            targetPlot=tp
-                            break
-                          end
-                        end
-                      end
-                    end
-                  end
-                end
-              end
-            end
-            ranged[#ranged+1]={actor=u,p=up,targetPlot=targetPlot}
-          end
-        end
-      end
-    end
-  end)
-  return melee,ranged
-end
-
 -- Zero-fog-reveal black-box oracle (read-only engine queries; NEVER reveals fog or leaks terrain/landmark names).
 local function hasBlackBoxApi()
   return (Territories~=nil and Territories.GetTerritoryAt~=nil)
@@ -706,6 +628,22 @@ local function isHermeticUnaware(player)
     local herm=GameInfo and GameInfo.SecretSocieties and GameInfo.SecretSocieties["SECRETSOCIETY_HERMETIC_ORDER"]
     if gov and gov.IsAwareOfSecretSociety and herm then
       local key=herm.Hash or herm.Index
+      if key~=nil and gov:IsAwareOfSecretSociety(key) then return false end
+    end
+    return true
+  end)
+  return ok and res or false
+end
+
+local function isSanguineUnaware(player)
+  local ok,res=pcall(function()
+    if not GameConfiguration or not GameConfiguration.GetValue then return false end
+    local v=GameConfiguration.GetValue("GAMEMODE_SECRETSOCIETIES")
+    if not (v==true or v==1 or v=="true" or v=="1") then return false end
+    local gov=player and player.GetGovernors and player:GetGovernors()
+    local sang=GameInfo and GameInfo.SecretSocieties and GameInfo.SecretSocieties["SECRETSOCIETY_SANGUINE_PACT"]
+    if gov and gov.IsAwareOfSecretSociety and sang then
+      local key=sang.Hash or sang.Index
       if key~=nil and gov:IsAwareOfSecretSociety(key) then return false end
     end
     return true
@@ -915,6 +853,345 @@ local function evaluateBlackBoxStep(player,id,u,stepPlot,st,bbCtx,pathPlots)
   return {delta=exactDelta,csCount=csCount,nwSecret=nwSecret,fogCount=#newPlots,events=events,csEvents=csEvents}
 end
 
+-- In Civ 6, Combat > 0 is melee defense strength (ranged/siege units also have Combat > 0).
+-- Only non-ranged, non-siege combat units (or explicit PROMOTION_CLASS_MELEE hybrids) can melee attack.
+local function unitCanMeleeAttack(info)
+  if not info or (info.Combat or 0)<=0 then return false end
+  local isRanged=(info.RangedCombat or 0)>0
+  local isSiege=(info.Bombard or 0)>0
+  return (not isRanged and not isSiege) or info.PromotionClass=="PROMOTION_CLASS_MELEE"
+end
+
+local function hasRangedLOS(fromPlot,toPlot)
+  if not fromPlot or not toPlot then return false end
+  if not Map or not Map.GetPlotDistance or not Map.GetAdjacentPlot then return true end
+  local fx,fy,tx,ty=fromPlot:GetX(),fromPlot:GetY(),toPlot:GetX(),toPlot:GetY()
+  local okD,dist=pcall(Map.GetPlotDistance,fx,fy,tx,ty)
+  if not okD or dist<=1 then return true end
+  if dist>=3 then return false end
+  local h0=(fromPlot.IsHills and fromPlot:IsHills()) and 1 or 0
+  local nFrom={}
+  for d=0,5 do
+    local okA,np=pcall(Map.GetAdjacentPlot,fx,fy,d)
+    if okA and np then nFrom[np:GetIndex()]=np end
+  end
+  for d=0,5 do
+    local okA,np=pcall(Map.GetAdjacentPlot,tx,ty,d)
+    if okA and np then
+      local mid=nFrom[np:GetIndex()]
+      if mid and plotBlockHeight(mid)<=h0 then return true end
+    end
+  end
+  return false
+end
+
+local function plotsInRange(originPlot,rng)
+  local out={}
+  if not originPlot or not Map or not rng or rng<1 then return out end
+  local ox,oy=originPlot:GetX(),originPlot:GetY()
+  local oIdx=originPlot.GetIndex and originPlot:GetIndex() or nil
+  local seen={}
+  if oIdx~=nil then seen[oIdx]=true end
+  if Map.GetAdjacentPlot then
+    local q={{p=originPlot,dist=0}}
+    local qi=1
+    while qi<=#q do
+      local cur=q[qi]
+      qi=qi+1
+      if cur.dist<rng then
+        local cx,cy=cur.p:GetX(),cur.p:GetY()
+        for d=0,5 do
+          local okA,np=pcall(Map.GetAdjacentPlot,cx,cy,d)
+          if okA and np then
+            local nIdx=np.GetIndex and np:GetIndex() or (np:GetX()..","..np:GetY())
+            if not seen[nIdx] then
+              seen[nIdx]=true
+              out[#out+1]=np
+              q[#q+1]={p=np,dist=cur.dist+1}
+            end
+          end
+        end
+      end
+    end
+  end
+  if Map.GetPlot and Map.GetPlotDistance then
+    for dx=-rng,rng do
+      for dy=-rng,rng do
+        if dx~=0 or dy~=0 then
+          local okP,tp=pcall(Map.GetPlot,ox+dx,oy+dy)
+          if okP and tp then
+            local tIdx=tp.GetIndex and tp:GetIndex() or (tp:GetX()..","..tp:GetY())
+            if not seen[tIdx] then
+              local okD,dist=pcall(Map.GetPlotDistance,ox,oy,tp:GetX(),tp:GetY())
+              if okD and dist>=1 and dist<=rng then
+                seen[tIdx]=true
+                out[#out+1]=tp
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  return out
+end
+
+local function exertsZoCOnPlot(player,id,p)
+  if not p or not Map or not Map.GetAdjacentPlot then return false end
+  local px,py=p:GetX(),p:GetY()
+  local pWater=(p.IsWater and p:IsWater()) or (p.IsLake and p:IsLake()) or false
+  for d=0,5 do
+    local okA,np=pcall(Map.GetAdjacentPlot,px,py,d)
+    if okA and np and visible(np,id) then
+      local npWater=(np.IsWater and np:IsWater()) or (np.IsLake and np:IsLake()) or false
+      if pWater==npWater then
+        local blockedByRiver=(not pWater) and (crossesRiverBetween(p,np,d) or crossesRiverBetween(np,p))
+        if not blockedByRiver then
+          for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
+            if isEnemyCombatUnit(player,id,eu) then
+              local eInfo=unitType(eu)
+              -- Pure ranged/siege enemy units do not exert Zone of Control.
+              if (not eInfo) or unitCanMeleeAttack(eInfo) then return true end
+            end
+          end
+        end
+      end
+    end
+  end
+  return false
+end
+
+local function scanCityCombatOptions(player,id)
+  local out={}
+  pcall(function()
+    if not (CityManager and CityManager.CanStartCommand and CityCommandTypes and CityCommandTypes.RANGE_ATTACK) then return end
+    if not (player and player.GetCities) then return end
+    local hasParams=(CityCommandTypes.PARAM_X~=nil and CityCommandTypes.PARAM_Y~=nil)
+    for _,city in player:GetCities():Members() do
+      local okCan,canFire=pcall(CityManager.CanStartCommand,city,CityCommandTypes.RANGE_ATTACK)
+      if okCan and canFire then
+        local cx,cy=city:GetX(),city:GetY()
+        local cp=Map and Map.GetPlot and Map.GetPlot(cx,cy)
+        local targetPlot=nil
+        if cp then
+          for _,tp in ipairs(plotsInRange(cp,2)) do
+            if visible(tp,id) and hasRangedLOS(cp,tp) then
+              local hasEnemy=false
+              for _,eu in pairs(Units.GetUnitsInPlot(tp) or {}) do
+                if isEnemyCombatUnit(player,id,eu) then hasEnemy=true break end
+              end
+              if hasEnemy then
+                local coordOk=true
+                if hasParams then
+                  local params={[CityCommandTypes.PARAM_X]=tp:GetX(),[CityCommandTypes.PARAM_Y]=tp:GetY()}
+                  local okT,canT=pcall(CityManager.CanStartCommand,city,CityCommandTypes.RANGE_ATTACK,params)
+                  coordOk=(okT and canT) and true or false
+                end
+                if coordOk then targetPlot=tp break end
+              end
+            end
+          end
+        end
+        if targetPlot then
+          local cName=nil
+          pcall(function()
+            local raw=city.GetName and city:GetName()
+            cName=(raw and Locale and Locale.Lookup and Locale.Lookup(raw)) or raw
+          end)
+          local cid=city.GetID and city:GetID() or #out+1
+          out[#out+1]={city=city,cityId=cid,cityName=cName or ("城市#"..tostring(cid)),p=cp,targetPlot=targetPlot}
+        end
+      end
+    end
+  end)
+  return out
+end
+
+local function scanCombatOptions(player,id,excludeId,opts)
+  local melee,ranged={},{}
+  opts=opts or {}
+  local allowWho=opts.allowWho and true or false
+  local targetPlot=opts.targetPlot
+  local targetIdx=targetPlot and targetPlot.GetIndex and targetPlot:GetIndex() or nil
+  local trialsByActor=opts.trialsByActor
+  local useBlackBox=opts.useBlackBox and true or false
+  local bbCtx=opts.bbCtx
+  if useBlackBox and not bbCtx then bbCtx=buildBlackBoxContext(id) end
+  local barbCampIdx=GameInfo and GameInfo.Improvements and GameInfo.Improvements.IMPROVEMENT_BARBARIAN_CAMP and GameInfo.Improvements.IMPROVEMENT_BARBARIAN_CAMP.Index
+
+  local function domainAllowed(uDom,fromPlot,toPlot)
+    if not toPlot then return false end
+    local badPlot=(toPlot.IsImpassable and toPlot:IsImpassable()) or (toPlot.IsMountain and toPlot:IsMountain()) or isFeatureImpassable(toPlot)
+    if badPlot then return false end
+    local unitWater=fromPlot and ((fromPlot.IsWater and fromPlot:IsWater()) or (fromPlot.IsLake and fromPlot:IsLake())) or false
+    local targetWater=(toPlot.IsWater and toPlot:IsWater()) or (toPlot.IsLake and toPlot:IsLake()) or false
+    if uDom=="DOMAIN_LAND" then
+      return (not targetWater) and (not unitWater)
+    elseif uDom=="DOMAIN_SEA" then
+      return targetWater
+    elseif (toPlot.IsWater or toPlot.IsLake) and fromPlot and (fromPlot.IsWater or fromPlot.IsLake) then
+      return targetWater==unitWater
+    end
+    return true
+  end
+
+  local function betterMoveCand(cand,cur)
+    if not cur then return true end
+    if (cand.moveDelta==0)~=(cur.moveDelta==0) then return cand.moveDelta==0 end
+    local ca,cb=#(cand.moveSteps or {}),#(cur.moveSteps or {})
+    if ca~=cb then return ca<cb end
+    return (cand.moveCost or 999)<(cur.moveCost or 999)
+  end
+
+  local hasRangeParams=(UnitOperationTypes and UnitOperationTypes.PARAM_X~=nil and UnitOperationTypes.PARAM_Y~=nil)
+
+  pcall(function()
+    for _,u in player:GetUnits():Members() do
+      local uid=u:GetID()
+      local moves=u:GetMovesRemaining()
+      if (allowWho or uid~=excludeId) and moves>0 then
+        local canAttack=true
+        if u.GetAttacksRemaining then
+          local okAtk,rem=pcall(function() return u:GetAttacksRemaining() end)
+          if okAtk and type(rem)=="number" and rem<=0 then canAttack=false end
+        end
+        if canAttack then
+          local info=unitType(u)
+          local canMelee=unitCanMeleeAttack(info)
+          local isRanged=info and (info.RangedCombat or 0)>0
+          local isSiege=info and (info.Bombard or 0)>0
+          local canDirectRanged=isRanged or isSiege
+          local canMoveRanged=isRanged and (not isSiege)
+          local uDom=info and info.Domain
+          local ux,uy=u:GetX(),u:GetY()
+          local up=Map and Map.GetPlot and Map.GetPlot(ux,uy)
+          local hasDirectMelee,hasDirectRanged=false,false
+
+          if canMelee and Map and Map.GetAdjacentPlot then
+            for d=0,5 do
+              local np=Map.GetAdjacentPlot(ux,uy,d)
+              if np and visible(np,id) and domainAllowed(uDom,up,np) then
+                local isCamp=barbCampIdx~=nil and np.GetImprovementType and np:GetImprovementType()==barbCampIdx
+                for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
+                  if isEnemyCombatUnit(player,id,eu) then
+                    melee[#melee+1]={actor=u,p=np,dir=HEX_DIRS[d],isBarbCamp=isCamp}
+                    hasDirectMelee=true
+                    break
+                  end
+                end
+              end
+            end
+          end
+          if canDirectRanged and UnitOperationTypes and UnitOperationTypes.RANGE_ATTACK
+            and UnitManager.CanStartOperation and UnitManager.CanStartOperation(u,UnitOperationTypes.RANGE_ATTACK) then
+            local rTargetPlot=nil
+            local rng=(info and info.Range and info.Range>0) and info.Range or 2
+            if up then
+              for _,tp in ipairs(plotsInRange(up,rng)) do
+                if visible(tp,id) and hasRangedLOS(up,tp) then
+                  local hasEnemy=false
+                  for _,eu in pairs(Units.GetUnitsInPlot(tp) or {}) do
+                    if isEnemyCombatUnit(player,id,eu) then hasEnemy=true break end
+                  end
+                  if hasEnemy then
+                    local coordOk=true
+                    if hasRangeParams then
+                      local params={[UnitOperationTypes.PARAM_X]=tp:GetX(),[UnitOperationTypes.PARAM_Y]=tp:GetY()}
+                      local okT,canT=pcall(UnitManager.CanStartOperation,u,UnitOperationTypes.RANGE_ATTACK,nil,params)
+                      coordOk=(okT and canT) and true or false
+                    end
+                    if coordOk then rTargetPlot=tp break end
+                  end
+                end
+              end
+            end
+            if rTargetPlot then
+              ranged[#ranged+1]={actor=u,p=up,targetPlot=rTargetPlot}
+              hasDirectRanged=true
+            end
+          end
+
+          -- Move-then-attack (requires >= 2 MP, not starting in enemy ZoC, not entering enemy ZoC along path OR endpoint, and >= 1 MP left after moving).
+          if moves>=2 and up and Map and Map.GetAdjacentPlot and trialsByActor and trialsByActor[uid]
+            and (not exertsZoCOnPlot(player,id,up))
+            and ((canMelee and not hasDirectMelee) or (canMoveRanged and not hasDirectRanged)) then
+            local bestMoveMelee,bestMoveRanged=nil,nil
+            local upIdx=up:GetIndex()
+            for _,sp in ipairs(trialsByActor[uid]) do
+              local spIdx=sp and sp.GetIndex and sp:GetIndex() or nil
+              if sp and spIdx~=upIdx and (targetIdx==nil or spIdx~=targetIdx)
+                and (not hut(sp,id)) and next(Units.GetUnitsInPlot(sp) or {})==nil then
+                local path=findHexPath(up,sp,{unit=u,avoidHutsId=id,forbidPlotIdx=targetIdx,maxSteps=5,maxCost=moves-1,allowRiver=false})
+                if path and #path.plots>0 and path.cost<=moves-1 then
+                  -- Entering enemy ZoC at an intermediate plot OR the staging endpoint exhausts remaining MP.
+                  local zocBlocked=false
+                  for i=1,#path.plots do
+                    if exertsZoCOnPlot(player,id,path.plots[i]) then zocBlocked=true break end
+                  end
+                  if not zocBlocked then
+                    local moveDelta,moveEvents,csBlocked=0,{},false
+                    if useBlackBox then
+                      local ev=evaluateBlackBoxStep(player,id,u,sp,opts.st,bbCtx,path.plots)
+                      if ev and ev.csCount>0 then
+                        csBlocked=true
+                      elseif ev then
+                        moveDelta=(ev.delta or 0)+(ev.nwSecret or 0)
+                        moveEvents=ev.events or {}
+                      end
+                    end
+                    if not csBlocked then
+                      if canMelee and not hasDirectMelee then
+                        local sx,sy=sp:GetX(),sp:GetY()
+                        for d=0,5 do
+                          local np=Map.GetAdjacentPlot(sx,sy,d)
+                          if np and visible(np,id) and domainAllowed(uDom,sp,np) then
+                            local isCamp=barbCampIdx~=nil and np.GetImprovementType and np:GetImprovementType()==barbCampIdx
+                            for _,eu in pairs(Units.GetUnitsInPlot(np) or {}) do
+                              if isEnemyCombatUnit(player,id,eu) then
+                                local cand={actor=u,p=np,stagePlot=sp,moveSteps=path.steps,moveCost=path.cost,
+                                  moveDelta=moveDelta,moveEvents=moveEvents,dir=HEX_DIRS[d],isBarbCamp=isCamp}
+                                if betterMoveCand(cand,bestMoveMelee) then bestMoveMelee=cand end
+                                break
+                              end
+                            end
+                          end
+                        end
+                      end
+                      if canMoveRanged and not hasDirectRanged then
+                        local rng=math.min((info and info.Range and info.Range>0) and info.Range or 2,2)
+                        local rtp=nil
+                        for _,tp in ipairs(plotsInRange(sp,rng)) do
+                          if visible(tp,id) and hasRangedLOS(sp,tp) then
+                            for _,eu in pairs(Units.GetUnitsInPlot(tp) or {}) do
+                              if isEnemyCombatUnit(player,id,eu) then
+                                rtp=tp
+                                break
+                              end
+                            end
+                            if rtp then break end
+                          end
+                        end
+                        if rtp then
+                          local cand={actor=u,p=sp,stagePlot=sp,moveSteps=path.steps,moveCost=path.cost,
+                            moveDelta=moveDelta,moveEvents=moveEvents,targetPlot=rtp}
+                          if betterMoveCand(cand,bestMoveRanged) then bestMoveRanged=cand end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+            if bestMoveMelee then melee[#melee+1]=bestMoveMelee end
+            if bestMoveRanged then ranged[#ranged+1]=bestMoveRanged end
+          end
+        end
+      end
+    end
+  end)
+  return melee,ranged
+end
+
 -- Scan reachable moves using the zero-fog-reveal black-box oracle (keeps ONLY safe, obstacle-free, event-triggering moves!).
 local function scanBlackBoxFogMoves(player,id,allTrials,st)
   local bestBySig={}
@@ -1065,7 +1342,7 @@ local function scanFogMoves(id,allTrials)
 end
 
 -- BFS solver for ALL rewards obtainable THIS TURN via real unit combinations!
-local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox)
+local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox,cityRangedTargets)
   local certainByReward={} -- rewardId -> list of {tag, shortTag, step1, step2, p, code, res, depth}
   local fogByReward={}     -- rewardId -> list of {tag, shortTag, step1, step2, p, code, res, k}
   local function addPlan(bucket,rid,plan)
@@ -1093,7 +1370,7 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
         desc=shortName(su).."在"..xy(sp).."原地建首都（无扩界格+0且解锁1城池）",short="建首都+0",code="F0_"..su:GetID()}
     else
       for _,su in ipairs(settlers) do
-        if #actions<9 and not seenAct["FC"..su:GetID()] then
+        if #actions<12 and not seenAct["FC"..su:GetID()] then
           seenAct["FC"..su:GetID()]=true
           local sp=Map.GetPlot(su:GetX(),su:GetY())
           actions[#actions+1]={kind="found_branch",actor=su,actorId=su:GetID(),p=sp,delta=2,
@@ -1103,7 +1380,7 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
     end
   end
   for _,oh in ipairs(otherHuts) do
-    if #actions<9 and not seenAct["H"..oh.p:GetIndex()] then
+    if #actions<12 and not seenAct["H"..oh.p:GetIndex()] then
       seenAct["H"..oh.p:GetIndex()]=true
       actions[#actions+1]={kind="hut",actor=oh.actor,actorId=oh.actor:GetID(),p=oh.p,
         st=inspectScenario(player,oh.actor),
@@ -1112,27 +1389,75 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
     end
   end
   local meleeCost,rangedCost=getCombatRngCosts()
+  local checkSanguine=isSanguineUnaware(player)
   for _,mt in ipairs(meleeTargets) do
-    if #actions<9 and not seenAct["M"..mt.actor:GetID()] then
-      seenAct["M"..mt.actor:GetID()]=true
+    local aid=mt.actor:GetID()
+    if #actions<16 and not seenAct["M"..aid] then
+      seenAct["M"..aid]=true
+      local mEv=mt.moveEvents or {}
+      local evD=#mEv
+      local baseCost=meleeCost+evD
+      local evNote=evD>0 and ("；途中探索+"..evD) or ""
       local campNote=mt.isBarbCamp and ("；清营地结社模式可能+"..(meleeCost+1)) or ""
-      actions[#actions+1]={kind="melee",actor=mt.actor,actorId=mt.actor:GetID(),p=mt.p,dir=mt.dir,cost=meleeCost,
-        desc=shortName(mt.actor).."向"..mt.dir.."1格近战攻击（RNG+"..meleeCost..campNote.."）",short="近战+"..meleeCost,code="M"..mt.actor:GetID()}
+      local isMoveAtk=(mt.moveSteps and #mt.moveSteps>0)
+      local desc=isMoveAtk
+        and (shortName(mt.actor)..formatStepByStep(mt.moveSteps).."到"..xy(mt.stagePlot).."再向"..mt.dir.."1格近战攻击（RNG+"..baseCost..evNote..campNote.."）")
+        or (shortName(mt.actor).."向"..mt.dir.."1格近战攻击（RNG+"..meleeCost..campNote.."）")
+      actions[#actions+1]={kind="melee",actor=mt.actor,actorId=aid,p=isMoveAtk and mt.stagePlot or mt.p,dir=mt.dir,
+        cost=meleeCost,events=mEv,
+        desc=desc,short=(isMoveAtk and "走近战+" or "近战+")..baseCost,code=(isMoveAtk and "MM" or "M")..aid}
+    end
+    if mt.isBarbCamp and checkSanguine and #actions<16 and not seenAct["MC"..aid] then
+      seenAct["MC"..aid]=true
+      local mEv=mt.moveEvents or {}
+      local evD=#mEv
+      local cCost=meleeCost+1
+      local totalC=cCost+evD
+      local evNote=evD>0 and ("；途中探索+"..evD) or ""
+      local isMoveAtk=(mt.moveSteps and #mt.moveSteps>0)
+      local desc=isMoveAtk
+        and (shortName(mt.actor)..formatStepByStep(mt.moveSteps).."到"..xy(mt.stagePlot).."再向"..mt.dir.."1格若击杀清营（含血盟结社判定，RNG+"..totalC..evNote.."）")
+        or (shortName(mt.actor).."向"..mt.dir.."1格若击杀清营（含血盟结社判定，RNG+"..cCost.."）")
+      actions[#actions+1]={kind="melee",actor=mt.actor,actorId=aid,p=isMoveAtk and mt.stagePlot or mt.p,dir=mt.dir,
+        cost=cCost,events=mEv,
+        desc=desc,short="清营(条件)+"..totalC,code="MC"..aid}
     end
   end
   for _,rt in ipairs(rangedTargets) do
-    if #actions<9 and not seenAct["R"..rt.actor:GetID()] then
-      seenAct["R"..rt.actor:GetID()]=true
+    local aid=rt.actor:GetID()
+    if #actions<16 and not seenAct["R"..aid] then
+      seenAct["R"..aid]=true
       local tgtHint=rt.targetPlot and xy(rt.targetPlot) or ""
-      actions[#actions+1]={kind="ranged",actor=rt.actor,actorId=rt.actor:GetID(),p=rt.p,cost=rangedCost,
-        desc=shortName(rt.actor).."远程攻击"..tgtHint.."敌方单位（RNG+"..rangedCost.."）",short="远程+"..rangedCost,code="R"..rt.actor:GetID()}
+      local mEv=rt.moveEvents or {}
+      local evD=#mEv
+      local baseCost=rangedCost+evD
+      local evNote=evD>0 and ("；途中探索+"..evD) or ""
+      local isMoveAtk=(rt.moveSteps and #rt.moveSteps>0)
+      local desc=isMoveAtk
+        and (shortName(rt.actor)..formatStepByStep(rt.moveSteps).."到"..xy(rt.stagePlot).."再远程攻击"..tgtHint.."（RNG+"..baseCost..evNote.."）")
+        or (shortName(rt.actor).."远程攻击"..tgtHint.."敌方单位（RNG+"..rangedCost.."）")
+      actions[#actions+1]={kind="ranged",actor=rt.actor,actorId=aid,p=isMoveAtk and rt.stagePlot or rt.p,
+        cost=rangedCost,events=mEv,
+        desc=desc,short=(isMoveAtk and "走远程+" or "远程+")..baseCost,code=(isMoveAtk and "MR" or "R")..aid}
+    end
+  end
+  for _,ct in ipairs(cityRangedTargets or {}) do
+    local cKey="CR"..tostring(ct.cityId)
+    if #actions<16 and not seenAct[cKey] then
+      seenAct[cKey]=true
+      local tgtHint=ct.targetPlot and xy(ct.targetPlot) or ""
+      -- City ranged strike RNG offset has NOT been independently verified across all game modes;
+      -- tentatively modeled as rangedCost and labeled strictly as conditional preview on Page 2.
+      actions[#actions+1]={kind="city_ranged",actorId="CITY:"..tostring(ct.cityId),p=ct.p,cost=rangedCost,events={},
+        desc=ct.cityName.."城市远程炮击"..tgtHint.."（条件假定按远程 RNG+"..rangedCost.."，城防偏移尚未实机独立验证，请以炮击后顶部刷新为准）",
+        short="城防(待验)+"..rangedCost,code=cKey}
     end
   end
   -- Feed zero-fog-reveal black-box moves (other units) directly into BFS for single & multi-unit combos!
   if useBlackBox and blackBoxMoves then
     local bbAdded,bbPerActor=0,{}
     for _,bm in ipairs(blackBoxMoves) do
-      if bbAdded>=6 or #actions>=13 then break end
+      if bbAdded>=6 or #actions>=16 then break end
       if not bm.isWho and bm.csCount==0 then
         local evKey=table.concat(bm.events or {},",")
         local totalD=bm.delta+(bm.nwSecret or 0)
@@ -1153,33 +1478,39 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
       end
     end
   end
+  if type(VL_TEST_CAPTURE)=="function" then
+    VL_TEST_CAPTURE({melee=meleeTargets,ranged=rangedTargets,cityRanged=cityRangedTargets or {},actions=actions})
+  end
 
-  -- BFS over action combinations (depth 0..3, max 64 states) with cross-unit event-identity dedup.
+  -- BFS over action combinations (depth 0..3, max 96 states) with cross-unit event-identity dedup.
   local q={{seed=s,st=st,used={},triggeredEvents={},steps={},shorts={},codes={},firstPlot=nil,depth=0,lastNonHut=0}}
   local qi=1
   local visited={}
-  while qi<=#q and qi<=64 do
+  while qi<=#q and qi<=96 do
     local cur=q[qi]
     qi=qi+1
 
-    -- Evaluate picker `who` at this state.
-    local rWho=VLForecast.rollDetailed(VLForecast.poolForState(cur.st),cur.seed,cur.st.secretSocieties,player,cur.st.speed)
-    if rWho then
-      if cur.depth==0 then
-        addPlan(certainByReward,rWho.id,{
-          tag="当前状态预测",shortTag="直踩",
-          step1="按当前状态预测，若途中无额外事件可得「"..rWho.detail.."」",
-          step2="让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix,
-          p=target,code="DIRECT@"..rWho.id,res=rWho,depth=0
-        })
-      else
-        local comboShort=table.concat(cur.shorts,"+")
-        addPlan(fogByReward,rWho.id,{
-          tag="条件推演 · "..comboShort,shortTag=comboShort,
-          step1="1. "..table.concat(cur.steps," → "),
-          step2="2. 执行前置动作后刷新；若预测仍一致，再让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix.." → 得「"..rWho.detail.."」",
-          p=cur.firstPlot or target,code="COMBO@"..table.concat(cur.codes,"_"),res=rWho,depth=cur.depth
-        })
+    -- Evaluate picker `who` at this state ONLY if `who` has NOT already acted (e.g. attacked) on this branch.
+    local rWho=nil
+    if not cur.used[who:GetID()] then
+      rWho=VLForecast.rollDetailed(VLForecast.poolForState(cur.st),cur.seed,cur.st.secretSocieties,player,cur.st.speed)
+      if rWho then
+        if cur.depth==0 then
+          addPlan(certainByReward,rWho.id,{
+            tag="当前状态预测",shortTag="直踩",
+            step1="按当前状态预测，若途中无额外事件可得「"..rWho.detail.."」",
+            step2="让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix,
+            p=target,code="DIRECT@"..rWho.id,res=rWho,depth=0
+          })
+        else
+          local comboShort=table.concat(cur.shorts,"+")
+          addPlan(fogByReward,rWho.id,{
+            tag="条件推演 · "..comboShort,shortTag=comboShort,
+            step1="1. "..table.concat(cur.steps," → "),
+            step2="2. 执行前置动作后刷新；若预测仍一致，再让 "..name(who).." "..enterDir.." 进村 "..xy(target)..enterSuffix.." → 得「"..rWho.detail.."」",
+            p=cur.firstPlot or target,code="COMBO@"..table.concat(cur.codes,"_"),res=rWho,depth=cur.depth
+          })
+        end
       end
     end
 
@@ -1232,12 +1563,20 @@ local function solveThisTurn(player,id,s,st,directRes,otherHuts,meleeTargets,ran
               nSt=cloneState(cur.st,nil,r1.group)
               stepDesc=act.desc.."（先得"..r1.short.."，RNG+"..r1.calls.."）"
             end
-          elseif act.kind=="melee" then
-            -- Standard GS: 2x Unit Combat Damage (+2); with global CombatResults modifier modes (e.g. Secret Societies/Clans): +5.
-            nSeed=advanceSeed(cur.seed,act.cost or meleeCost)
-          elseif act.kind=="ranged" then
-            -- Standard GS: 1x Unit Combat Damage (+1); with global CombatResults modifier modes: +4.
-            nSeed=advanceSeed(cur.seed,act.cost or rangedCost)
+          elseif act.kind=="melee" or act.kind=="ranged" or act.kind=="city_ranged" then
+            -- Standard GS: melee +2, ranged/city +1; with global CombatResults modifier modes: +5 / +4.
+            local baseC=act.cost or ((act.kind=="melee") and meleeCost or rangedCost)
+            local effEvDelta=0
+            if act.events and #act.events>0 then
+              newEv={}
+              for _,ek in ipairs(act.events) do
+                if not cur.triggeredEvents[ek] then
+                  effEvDelta=effEvDelta+1
+                  newEv[#newEv+1]=ek
+                end
+              end
+            end
+            nSeed=advanceSeed(cur.seed,baseC+effEvDelta)
           elseif act.kind=="blackbox" then
             local effDelta=0
             newEv={}
@@ -1659,12 +1998,33 @@ local function show(prefer,keep,keepWant)
     Controls.Status:SetText("RNG "..tostring(s).." (偏"..tostring(delta or "-")..") | "..VLForecast.stateSummary(st).." | "..historyCoverage())
     setCard1Icon(directRes)
 
-    local meleeTargets,rangedTargets=scanCombatOptions(player,id,who:GetID())
+    local trialsByActor={}
+    for _,ft in ipairs(fogTrials) do
+      local fid=ft.actor:GetID()
+      trialsByActor[fid]=trialsByActor[fid] or {}
+      local list=trialsByActor[fid]
+      list[#list+1]=ft.p
+    end
+    local reachableCount=0
+    for _,cu in ipairs(choices) do
+      local cm=choiceMeta[cu:GetID()]
+      if cm and cm.reachable then reachableCount=reachableCount+1 end
+    end
+    local bbCtx=useBlackBox and buildBlackBoxContext(id) or nil
+    local meleeTargets,rangedTargets=scanCombatOptions(player,id,who:GetID(),{
+      allowWho=(reachableCount>=2),
+      targetPlot=target,
+      trialsByActor=trialsByActor,
+      useBlackBox=useBlackBox,
+      bbCtx=bbCtx,
+      st=st
+    })
+    local cityRangedTargets=scanCityCombatOptions(player,id)
     fogList=scanFogMoves(id,all)
     if useBlackBox then
       blackBoxMoves=scanBlackBoxFogMoves(player,id,fogTrials,st)
     end
-    certainByReward,fogByReward=solveThisTurn(player,id,s,st,directRes,usableOtherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox)
+    certainByReward,fogByReward=solveThisTurn(player,id,s,st,directRes,usableOtherHuts,meleeTargets,rangedTargets,settlers,fogList,blackBoxMoves,useBlackBox,cityRangedTargets)
     allCand=VLForecast.candidateRewards(st,{canFound=(#settlers>0),canToggleHurt=true,canMeetCS=(not st.hasMetCityState)})
 
     local summaryParts,addedSum={},{}

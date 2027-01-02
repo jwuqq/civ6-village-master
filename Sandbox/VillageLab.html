@@ -36,13 +36,13 @@ body{
     linear-gradient(180deg,#0f1e30 0%,var(--ink) 72%);
   background-attachment:fixed;
 }
-main{max-width:1280px;margin:0 auto;padding:24px 22px 36px}
+main{max-width:1280px;margin:0 auto;padding:22px 22px 36px}
 
 /* Masthead */
 header{
   position:relative;
   display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  padding:16px 20px 18px;margin-bottom:20px;
+  padding:15px 20px 16px;margin-bottom:18px;
   background:linear-gradient(180deg,rgba(19,36,58,.94),rgba(11,22,34,.96));
   border:1px solid var(--brass);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 0 0 4px rgba(168,132,74,.14),0 10px 28px rgba(0,0,0,.5);
@@ -58,12 +58,10 @@ header::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
   color:var(--brass);margin-bottom:4px;
 }
 .brand strong{
-  font:700 26px/1.2 var(--serif);letter-spacing:2px;color:var(--ivory);
+  font:700 25px/1.2 var(--serif);letter-spacing:2px;color:var(--ivory);
   text-shadow:0 1px 0 #000,0 0 18px rgba(224,181,96,.18);
 }
-.brand small{
-  margin-left:10px;color:var(--parch);font-size:12.5px;letter-spacing:.4px;
-}
+.brand small{margin-left:10px;color:var(--parch);font-size:12.5px;letter-spacing:.4px}
 
 /* Layout */
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -103,10 +101,70 @@ p{margin:7px 0;color:var(--parch)}
 b{color:var(--gold-hi)}
 a{color:var(--jade-hi);text-decoration:none;border-bottom:1px solid rgba(143,209,194,.35)}
 a:hover{color:var(--gold-hi);border-bottom-color:var(--gold)}
+kbd{
+  display:inline-block;padding:1px 5px;margin:0 2px;
+  font:600 11px/1.3 var(--mono);color:var(--gold-hi);
+  background:rgba(11,22,34,.9);border:1px solid var(--bronze);border-radius:2px;
+}
+
+/* Mode Switcher Bar (Command vs Terrain Editor) */
+.mode-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-bottom:11px;margin-bottom:11px;
+  border-bottom:1px solid rgba(168,132,74,.34);
+}
+.mode-tabs{
+  display:inline-flex;gap:0;
+  border:1px solid var(--brass);border-radius:2px;overflow:hidden;
+  background:rgba(7,15,24,.78);
+}
+.mode-tabs button{
+  border:0;border-radius:0;box-shadow:none;margin:0;padding:7px 15px;
+  background:transparent;color:var(--parch);font-family:var(--serif);letter-spacing:1px;
+}
+.mode-tabs button+button{border-left:1px solid rgba(168,132,74,.45)}
+.mode-tabs button:hover{filter:none;background:rgba(224,181,96,.12);color:var(--ivory)}
+.mode-tabs button.active-play{
+  background:linear-gradient(180deg,#2c546e,#183449);
+  color:var(--gold-hi);box-shadow:inset 0 -2px 0 var(--gold);
+}
+.mode-tabs button.active-edit{
+  background:linear-gradient(180deg,#5a3e1a,#33220d);
+  color:var(--gold-hi);box-shadow:inset 0 -2px 0 var(--gold);
+}
+
+/* Editor Palette Drawer */
+.editor-bar{
+  display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;margin-bottom:10px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(90,62,26,.34),rgba(19,36,58,.65));
+  border:1px solid rgba(224,181,96,.55);
+}
+.editor-bar.open{display:flex}
+.brush-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.brush-btn{
+  padding:5px 11px;font-size:12px;
+  background:rgba(11,22,34,.82);border:1px solid var(--bronze);color:var(--parch);
+}
+.brush-btn.picked{
+  color:#231607;font-weight:700;border-color:var(--gold-hi);
+  background:linear-gradient(180deg,#f0d486,#c99d4a 60%,#8d692c);
+}
+.editor-tip{font-size:12px;color:var(--gold-hi)}
+
+/* Command Toolbar */
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cmd-bar.hidden{display:none}
+#actors button{display:inline-flex;align-items:center;gap:6px}
+#actors button .mp-tag{
+  font:700 11px/1 var(--mono);padding:2px 5px;border-radius:2px;
+  background:rgba(0,0,0,.32);color:inherit;
+}
+#actors button.exhausted{opacity:.62}
 
 /* Buttons */
 button{
-  font:600 12.5px/1.2 var(--sans);letter-spacing:.6px;cursor:pointer;
+  font:600 12.5px/1.2 var(--sans);letter-spacing:.5px;cursor:pointer;
   color:var(--ivory);padding:7px 13px;border-radius:2px;
   background:linear-gradient(180deg,#21415c,#13283d);
   border:1px solid #4c6f89;
@@ -117,14 +175,15 @@ button:hover{filter:brightness(1.16);border-color:var(--gold);box-shadow:0 0 10p
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
 
-button.hot,#turn{
+button.hot,#turn.ready{
   color:#231607;font-weight:700;
   text-shadow:0 1px 0 rgba(255,244,210,.55);
   background:linear-gradient(180deg,#f0d486,#c99d4a 58%,#8d692c);
   border:1px solid #e6c473;
-  box-shadow:inset 0 1px 0 rgba(255,250,224,.75),inset 0 -1px 0 rgba(70,48,16,.55),0 2px 10px rgba(224,181,96,.24);
+  box-shadow:inset 0 1px 0 rgba(255,250,224,.75),inset 0 -1px 0 rgba(70,48,16,.55),0 2px 12px rgba(224,181,96,.32);
 }
-button.hot:hover,#turn:hover{filter:brightness(1.08);box-shadow:0 0 14px rgba(224,181,96,.42)}
+button.hot:hover,#turn.ready:hover{filter:brightness(1.08);box-shadow:0 0 16px rgba(224,181,96,.5)}
+#turn{border-color:var(--brass)}
 
 button.on{
   color:#0c221b;font-weight:700;
@@ -152,17 +211,35 @@ input[type=checkbox]{width:auto;accent-color:var(--gold);cursor:pointer}
 input[type=file]{width:100%;font-family:var(--sans);font-size:12px;padding:7px 9px;color:var(--parch)}
 label{display:inline-flex;gap:6px;align-items:center;color:var(--parch);font-size:12.5px}
 
-/* Map Table */
+/* Map Stage */
+.map-wrap{position:relative;user-select:none}
 svg#map{
-  width:100%;display:block;margin:12px 0 10px;border-radius:3px;
+  width:100%;display:block;margin:10px 0 8px;border-radius:3px;
   background:radial-gradient(ellipse at center,#14314a 0%,#0a1826 84%);
   border:1px solid var(--brass);
   box-shadow:inset 0 0 0 1px #000,inset 0 0 38px rgba(0,0,0,.72),0 6px 20px rgba(0,0,0,.5);
 }
+svg#map.editing{
+  border-color:var(--gold-hi);
+  box-shadow:inset 0 0 0 1px #000,0 0 0 2px rgba(224,181,96,.25),inset 0 0 38px rgba(0,0,0,.72);
+  cursor:crosshair;
+}
 g.cell{cursor:pointer}
-g.cell polygon{transition:filter .14s}
-g.cell:hover polygon.tile{filter:brightness(1.2)}
+svg#map.editing g.cell{cursor:crosshair}
+g.cell polygon.tile{transition:filter .12s}
+g.cell:hover polygon.tile{filter:brightness(1.22)}
 svg#map text{text-anchor:middle;pointer-events:none;font-weight:700}
+
+/* Plot Info Strip (Civ VI style bottom hover readout) */
+.plot-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:6px 10px;margin-bottom:8px;border-radius:2px;
+  background:rgba(7,15,24,.72);border:1px solid rgba(168,132,74,.28);
+  font:12px/1.4 var(--mono);color:var(--parch);
+}
+#plotinfo{color:var(--ivory)}
+#plotinfo .tag-gold{color:var(--gold-hi);font-weight:700}
+#plotinfo .tag-jade{color:var(--jade-hi);font-weight:700}
 
 /* Readouts & Logs */
 #state,#draws,#stats,#base,#baseline,#counts,#mixout,#report,#city{font-family:var(--mono);font-size:12.5px}
@@ -176,7 +253,7 @@ svg#map text{text-anchor:middle;pointer-events:none;font-weight:700}
 }
 #draws{color:var(--jade-hi)}
 #msg{
-  min-height:24px;margin:8px 0;padding:4px 10px;
+  min-height:24px;margin:6px 0 8px;padding:4px 10px;
   color:var(--gold-hi);font:13px/1.5 var(--serif);
   border-left:2px solid rgba(224,181,96,.45);
   background:rgba(8,16,26,.45);
@@ -222,6 +299,79 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:4px 0}
 ::-webkit-scrollbar-thumb:hover{background:var(--gold)}
 *{scrollbar-color:var(--bronze) #08121d;scrollbar-width:thin}
 
+/* Live Two-Page Reward Forecast Panel */
+#forecastSummary{
+  margin:9px 0 7px;padding:6px 9px;border-radius:2px;
+  font:12px/1.45 var(--mono);color:var(--ivory);
+  background:rgba(7,15,24,.68);
+  border:1px solid rgba(168,132,74,.36);
+}
+#forecastTabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  margin-bottom:8px;border:1px solid var(--brass);border-radius:2px;overflow:hidden;
+  background:rgba(7,15,24,.8);
+}
+#forecastTabs button{
+  border:0;border-radius:0;box-shadow:none;padding:6px 6px;
+  background:transparent;color:var(--parch);font:600 11.5px/1.3 var(--serif);letter-spacing:.3px;
+}
+#forecastTabs button+button{border-left:1px solid rgba(168,132,74,.45)}
+#forecastTabs button:hover{filter:none;background:rgba(224,181,96,.12);color:var(--ivory)}
+#forecastTabs button.active{
+  background:linear-gradient(180deg,#2c546e,#183449);
+  color:var(--gold-hi);box-shadow:inset 0 -2px 0 var(--gold);
+}
+#forecastList{
+  display:flex;flex-direction:column;gap:6px;
+  max-height:310px;overflow:auto;padding-right:2px;
+}
+.pred-item{
+  position:relative;
+  padding:7px 9px 7px 11px;border-radius:2px;
+  background:rgba(9,20,32,.84);
+  border:1px solid rgba(120,91,48,.52);
+  border-left:3px solid var(--brass);
+}
+.pred-item.is-direct{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(224,181,96,.14),rgba(9,20,32,.88))}
+.pred-item.is-new{border-left-color:var(--jade-hi)}
+.pred-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pred-reward{font:700 13.5px/1.3 var(--serif);color:var(--ivory)}
+.pred-item.is-new .pred-reward,.pred-item.is-direct .pred-reward{color:var(--gold-hi)}
+.pred-tag{
+  display:inline-block;padding:1px 6px;border-radius:2px;
+  font:600 10.5px/1.35 var(--mono);color:var(--jade-hi);
+  background:rgba(94,156,143,.16);border:1px solid rgba(94,156,143,.45);
+}
+.pred-item.is-direct .pred-tag{
+  color:#231607;background:var(--gold);border-color:var(--gold-hi);
+}
+.pred-meta{
+  margin-top:3px;font:11.5px/1.4 var(--mono);color:var(--parch);
+}
+.pred-hint{
+  margin-top:2px;font:11.5px/1.4 var(--sans);color:var(--dim);
+}
+.pred-act{
+  margin-top:5px;padding:3px 9px;font:600 11.5px/1.25 var(--sans);
+  border-color:var(--brass);background:linear-gradient(180deg,#23425c,#14283c);
+}
+.pred-empty{
+  padding:10px;text-align:center;color:var(--dim);font-size:12px;
+  border:1px dashed rgba(168,132,74,.32);border-radius:2px;
+}
+.pred-ref{
+  padding:7px 9px 7px 11px;border-radius:2px;
+  background:rgba(12,22,34,.72);
+  border:1px dashed rgba(145,164,178,.5);
+  border-left:3px solid var(--dim);
+  color:var(--dim);
+}
+.pred-ref .pred-reward{color:var(--parch)}
+.pred-ref .pred-tag{
+  color:var(--dim);background:rgba(145,164,178,.12);border-color:rgba(145,164,178,.38);
+}
+.route-opt{margin:6px 0 2px;font-size:12px}
+
 @media(max-width:920px){
   .grid{display:block}
   main{padding:12px}
@@ -235,7 +385,7 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:4px 0}
     <strong>河谷试验场</strong><small>离线模拟 · 三套规则集 · 非实机预测</small>
   </div>
   <div class="row">
-    <button id="undo">撤销</button>
+    <button id="undo" title="快捷键 Ctrl+Z">撤销</button>
     <button id="save">保存快照</button>
     <button id="load">恢复快照</button>
     <button id="reset">重置</button>
@@ -245,29 +395,63 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:4px 0}
 <div class="grid">
   <div>
     <section>
-      <div class="row split">
+      <!-- Top Mode Switcher: Cleanly separates Gameplay Command vs Map Terrain Editor -->
+      <div class="mode-bar">
+        <div class="mode-tabs" role="tablist">
+          <button id="modePlay" class="active-play" role="tab">指挥单位</button>
+          <button id="modeEdit" role="tab">地形工坊</button>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" style="width:auto" id="fog" checked>迷雾</label>
+          <span id="city"></span>
+        </div>
+      </div>
+
+      <!-- Command Mode Toolbar (Civ VI Native Controls) -->
+      <div id="cmdBar" class="cmd-bar">
         <div class="row" id="actors"></div>
-        <button id="turn">下一回合 →</button>
+        <div class="row">
+          <button id="found" class="hot" title="快捷键 B">建立城市 [B]</button>
+          <button id="turn" title="快捷键 Enter">下一回合 →</button>
+        </div>
       </div>
-      <svg viewBox="-3 -2 744 465" id="map"></svg>
-      <div class="row split">
-        <small>英雄时代暖金圆章为村庄 · 青金虚线框为可达格 · 林地与丘陵消耗 2 点</small>
-        <label><input type="checkbox" style="width:auto" id="fog" checked>迷雾</label>
+
+      <!-- Map Editor Mode Toolbar (Only visible in Terrain Editor Mode) -->
+      <div id="editorBar" class="editor-bar">
+        <div class="brush-group" id="brushBtns">
+          <button class="brush-btn picked" data-brush="1">平原 (1)</button>
+          <button class="brush-btn" data-brush="2">树林 (2)</button>
+          <button class="brush-btn" data-brush="3">丘陵 (2)</button>
+          <button class="brush-btn" data-brush="4">水域 (禁行)</button>
+          <button class="brush-btn" data-brush="5">增删村庄</button>
+          <button class="brush-btn" data-brush="6">迁移城邦</button>
+        </div>
+        <span class="editor-tip">按住左键拖动可连续绘制地形 · <kbd>Esc</kbd> 返回指挥</span>
       </div>
+
+      <!-- Hidden compatibility select synced with editor mode/brush -->
+      <select id="brush" hidden>
+        <option>移动单位</option>
+        <option>平原</option>
+        <option>树林</option>
+        <option>丘陵</option>
+        <option>水域</option>
+        <option>增删村庄</option>
+        <option>迁移城邦</option>
+      </select>
+
+      <!-- Hex Map -->
+      <div class="map-wrap">
+        <svg viewBox="-3 -2 744 465" id="map"></svg>
+      </div>
+
+      <!-- Civ VI Style Plot Info & Control Hint Strip -->
+      <div class="plot-strip">
+        <span id="plotinfo">左键选中单位 · 右键（或左键可达格）按最短路径移动 · <kbd>Tab</kbd> 切换单位 · <kbd>Enter</kbd> 下一回合</span>
+        <small id="controlModeHint">原版操控模式</small>
+      </div>
+
       <p id="msg"></p>
-      <div class="row">
-        <button id="found" class="hot">开拓者建城</button>
-        <span id="city"></span>
-        <select id="brush">
-          <option>移动单位</option>
-          <option>平原</option>
-          <option>树林</option>
-          <option>丘陵</option>
-          <option>水域</option>
-          <option>增删村庄</option>
-          <option>迁移城邦</option>
-        </select>
-      </div>
     </section>
 
     <section>
@@ -297,10 +481,16 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:4px 0}
         <em>SIMULATION</em>
       </div>
       <div id="state"></div>
-      <p>当前状态下直接抽取</p>
+      <p>当前种子基准抽取（不含路径移动/事件消耗）</p>
       <strong id="next"></strong>
       <p id="draws"></p>
-      <small>不含到达村庄前的事件。建城后奖励池和事件消耗均待实机验证。</small>
+      <div id="forecastSummary">正在计算本回合可能奖励…</div>
+      <div id="forecastTabs" role="tablist">
+        <button id="tabPredNow" class="active" role="tab">1/2 地图可执行</button>
+        <button id="tabPredEvent" role="tab">2/2 条件假设</button>
+      </div>
+      <div id="forecastList"></div>
+      <small>「地图可执行」仅列经 play() 逐步核对的本回合真实路径；「条件假设」为非保证的假设推演（含揭雾、城邦、伤势与下回合）。</small>
     </section>
 
     <section id="pool">
@@ -341,9 +531,12 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:4px 0}
         <select id="target"></select>
         <button id="go" class="hot">搜索路径</button>
       </div>
+      <div class="route-opt">
+        <label><input type="checkbox" id="allowOtherHut" checked>允许先踩其他村庄</label>
+      </div>
       <p id="stats"></p>
       <div id="routes"></div>
-      <small>枚举本回合最多 4 步，允许不同单位配合。点击结果执行，可撤销。</small>
+      <small>枚举本回合最多 4 步，允许不同单位配合。勾选「允许先踩其他村庄」可计算连续踩村改命路线。</small>
     </section>
 
     <section>
@@ -496,6 +689,410 @@ function mixed(input,offset=0){
 }
 if(typeof module!=='undefined')module.exports={mixed,audit,settings,draw,roll,start,search,actions,play,dist,advance,names};
 
+
+'use strict';
+(function(root){
+ const _isNode=(typeof module!=='undefined'&&module.exports&&typeof require==='function');
+ const _E=_isNode?require('./engine.js'):null;
+ const _W=11,_H=8;
+ const _cells=_isNode?Array.from({length:_W*_H},(_,i)=>i):null;
+ const _near=_isNode?_cells.map(i=>_cells.filter(j=>_E.dist(i,j)===1)):null;
+ const _units=_isNode?['侦察兵','战士','开拓者']:null;
+ const _pos=_isNode?(i=>'('+i%_W+','+Math.floor(i/_W)+')'):null;
+
+ function _api(){
+  return _isNode?{
+   roll:_E.roll,
+   advance:_E.advance,
+   actions:_E.actions,
+   play:_E.play,
+   names:_E.names,
+   units:_units,
+   pos:_pos,
+   near:_near
+  }:{
+   roll:roll,
+   advance:advance,
+   actions:actions,
+   play:play,
+   names:names,
+   units:units,
+   pos:pos,
+   near:near
+  };
+ }
+
+ const SHORT_NAMES={
+  tech:'尤里卡',civic:'鼓舞',gold:'小金',SMALL_GOLD:'小金',MEDIUM_GOLD:'中金',LARGE_GOLD:'大金',
+  relic:'圣遗物',xp:'经验',population:'人口',builder:'建造者',scout:'侦察兵',HEAL:'治疗',
+  GRANT_UPGRADE:'升级',ONE_TECH:'科技',TWO_TECH_BOOSTS:'双科',TWO_CIVIC_BOOSTS:'双政',
+  SMALL_FAITH:'信仰',MEDIUM_FAITH:'中信仰',LARGE_FAITH:'大信仰',
+  GRANT_TRADER:'商人',GRANT_SETTLER:'开拓者',GOVERNOR_TITLE:'总督',
+  ENVOY:'使者',FAVOR:'外交',RESOURCES:'资源'
+ };
+
+ function shortRewardName(code){
+  const {names:N}=_api();
+  return SHORT_NAMES[code]||String(N[code]||code).slice(0,3);
+ }
+
+ function fmtPath(path){
+  const {units:U,pos:P}=_api();
+  return path.map(([i,j])=>i==='found'?'建城':U[i][0]+P(j)).join(' → ');
+ }
+
+ // Civ VI-style Dijkstra full-turn legal pathfinder matching engine.js step legality.
+ function computeReachable(state,unitIdx,fogOn=true){
+  const {near:NR}=_api();
+  const res=new Map();
+  const u=state&&state.u?state.u[unitIdx]:null;
+  if(!u||u.p<0||u.mp<=0)return res;
+  const occupied=new Set(state.u.filter((v,k)=>k!==unitIdx&&v.p>=0).map(v=>v.p));
+  const best=new Map([[u.p,0]]);
+  const queue=[{cell:u.p,cost:0,path:[]}];
+  while(queue.length){
+   queue.sort((a,b)=>a.cost-b.cost);
+   const cur=queue.shift();
+   if(cur.cost>(best.get(cur.cell)??1e9))continue;
+   // Do not walk *through* a village to reach tiles beyond it (entering a village triggers it immediately).
+   if(cur.cell!==u.p&&state.huts.includes(cur.cell))continue;
+   for(const nxt of NR[cur.cell]){
+    if(nxt===state.minor||state.land[nxt]===3||occupied.has(nxt))continue;
+    if(fogOn&&!state.seen.includes(nxt))continue;
+    const stepCost=state.land[nxt]?2:1;
+    const nextCost=cur.cost+stepCost;
+    if(nextCost>u.mp)continue;
+    if(nextCost<(best.get(nxt)??1e9)){
+     best.set(nxt,nextCost);
+     const entry={cost:nextCost,path:cur.path.concat(nxt)};
+     res.set(nxt,entry);
+     queue.push({cell:nxt,cost:nextCost,path:entry.path});
+    }
+   }
+  }
+  return res;
+ }
+
+ // Step through engine.js play() along a path (move, fog reveal, CS contact, village pickup).
+ function simulatePath(state,unitIdx,path){
+  const {play:PL}=_api();
+  let cur=state,result=null,stepsExecuted=0,revealedCount=0,metCS=false,stoppedEarly=false;
+  const preSeenCount=Array.isArray(state.seen)?state.seen.length:0;
+  const preMet=!!state.met;
+  for(const step of path){
+   const stepRes=PL(cur,[unitIdx,step],true);
+   if(!stepRes||!stepRes.s){
+    return {valid:false,finalState:cur,result:null,stepsExecuted,revealedCount,metCS,stoppedEarly:true};
+   }
+   cur=stepRes.s;
+   stepsExecuted++;
+   if(!preMet&&cur.met)metCS=true;
+   if(stepRes.result){
+    result=stepRes.result;
+    if(stepsExecuted<path.length)stoppedEarly=true;
+    break;
+   }
+  }
+  revealedCount=Math.max(0,(Array.isArray(cur.seen)?cur.seen.length:0)-preSeenCount);
+  return {valid:true,finalState:cur,result,stepsExecuted,revealedCount,metCS,stoppedEarly};
+ }
+
+ // Evaluate a village for a specific unit: strictly play()-verified when reachable, reference-only otherwise.
+ function evaluateVillageForUnit(state,hutIdx,unitIdx,fogOn=true,precomputedReachable=null){
+  const {roll:RL}=_api();
+  if(!Number.isInteger(hutIdx)||!state.huts.includes(hutIdx)){
+   return {reachable:false,kind:'missing',hut:hutIdx,unitIdx,path:null,cost:null,result:null,metCS:false,revealed:0,badgeText:'无',badgeIsRef:true};
+  }
+  const hiddenByFog=fogOn&&!state.seen.includes(hutIdx);
+  const reachMap=(precomputedReachable instanceof Map)?precomputedReachable:computeReachable(state,unitIdx,fogOn);
+  const info=!hiddenByFog?reachMap.get(hutIdx):null;
+  if(info){
+   const sim=simulatePath(state,unitIdx,info.path);
+   if(sim.valid){
+    return {
+     reachable:true,
+     kind:'direct',
+     hut:hutIdx,
+     unitIdx,
+     path:info.path.slice(),
+     cost:info.cost,
+     result:sim.result,
+     metCS:sim.metCS,
+     revealed:sim.revealedCount,
+     badgeText:sim.result?shortRewardName(sim.result.reward):'无',
+     badgeIsRef:false
+    };
+   }
+  }
+  const refRoll=RL(state.seed,state.city>=0,state.h,state);
+  return {
+   reachable:false,
+   kind:'reference',
+   hut:hutIdx,
+   unitIdx,
+   path:null,
+   cost:null,
+   result:refRoll,
+   metCS:false,
+   revealed:0,
+   badgeText:refRoll?('参·'+shortRewardName(refRoll.reward)):'不可达',
+   badgeIsRef:true
+  };
+ }
+
+ // BFS route search strictly enforcing fog-of-war reachability when fogOn is true.
+ function searchRoutes(state,target,opts={}){
+  const {actions:ACT,play:PL}=_api();
+  const allowOtherHut=opts.allowOtherHut!==undefined?opts.allowOtherHut:true;
+  const fogOn=opts.fogOn!==undefined?opts.fogOn:true;
+  const depth=opts.depth!==undefined?opts.depth:4;
+  const limit=opts.limit!==undefined?opts.limit:3500;
+  if(!Number.isInteger(target)||!state.huts.includes(target))return {found:{},k:0,cut:false};
+  if(fogOn&&!state.seen.includes(target))return {found:{},k:0,cut:false};
+
+  const seen=new Set(),found={},q=[[state,[]]];
+  let k=0;
+  while(k<q.length&&k<limit){
+   const [b,path]=q[k++];
+   for(const a of ACT(b)){
+    const isMove=a[0]!=='found';
+    if(isMove&&fogOn&&!b.seen.includes(a[1]))continue;
+    const isOtherHut=isMove&&b.huts.includes(a[1])&&a[1]!==target;
+    if(isOtherHut&&!allowOtherHut)continue;
+    const stepRes=PL(b,a,true);
+    const c=stepRes.s,r=stepRes.result,p=path.concat([a]);
+    if(!c)continue;
+    if(r&&isMove&&a[1]===target){
+     if(!found[r.reward]){
+      const preHuts=path.filter((st,idx)=>{
+       if(st[0]==='found')return false;
+       return state.huts.includes(st[1])&&st[1]!==target;
+      }).length;
+      const founded=p.some(st=>st[0]==='found');
+      const metCS=!state.met&&!!c.met;
+      found[r.reward]={path:p,result:r,preHuts,founded,metCS};
+     }
+     continue;
+    }
+    if(p.length>=depth)continue;
+    const id=[
+     c.seed,
+     c.city,
+     c.cities?c.cities.length:(c.city>=0?1:0),
+     c.h,
+     c.huts.join(','),
+     c.met,
+     c.hurt,
+     c.relic,
+     c.trade,
+     ...c.u.flatMap(v=>[v.p,v.mp]),
+     ...c.seen.slice().sort((x,y)=>x-y)
+    ].join('|');
+    if(!seen.has(id)){seen.add(id);q.push([c,p]);}
+   }
+  }
+  return {found,k,cut:k<q.length};
+ }
+
+ function _classifyRouteTag(info,actor){
+  const {units:U}=_api();
+  const lastMove=info.path[info.path.length-1];
+  const picker=lastMove&&lastMove[0]!=='found'?lastMove[0]:actor;
+  const parts=[];
+  if(info.founded)parts.push('先建城');
+  if(info.preHuts>0)parts.push('先踩他村');
+  if(info.metCS)parts.push('先遇城邦');
+  if(parts.length)return parts.join('+')+' + 行军';
+  if(picker!==actor)return '换'+U[picker]+'行军';
+  return '本回合走位';
+ }
+
+ function computeForecasts(state,opts={}){
+  const {roll:RL,advance:ADV,play:PL,names:N,units:U}=_api();
+  const targetHut=Number.isInteger(opts.targetHut)?opts.targetHut:-1;
+  const actor=opts.actor!==undefined?opts.actor:0;
+  const fogOn=opts.fogOn!==undefined?opts.fogOn:true;
+  const allowOtherHut=opts.allowOtherHut!==undefined?opts.allowOtherHut:true;
+  const searchDepth=opts.searchDepth!==undefined?opts.searchDepth:4;
+  const searchLimit=opts.searchLimit!==undefined?opts.searchLimit:2000;
+
+  const seedRef=RL(state.seed,state.city>=0,state.h,state);
+  const hasTarget=Number.isInteger(targetHut)&&state.huts.includes(targetHut);
+  const directEval=hasTarget?evaluateVillageForUnit(state,targetHut,actor,fogOn,opts.reachable):null;
+
+  const execMap=new Map();
+  const condMap=new Map();
+  const addExec=(res,meta)=>{
+   if(!res)return;
+   const key=res.reward+'|'+res.id;
+   if(!execMap.has(key))execMap.set(key,{res,...meta});
+  };
+  const addCond=(res,meta)=>{
+   if(!res)return;
+   const key=res.reward+'|'+res.id+'|'+meta.actionType+'|'+(meta.shift??'');
+   if(!condMap.has(key))condMap.set(key,{res,...meta});
+  };
+
+  // Tab 1: STRICTLY map-executable, play()-verified paths in the current turn.
+  let unreachableReference=null;
+  if(directEval){
+   if(directEval.reachable&&directEval.result){
+    const extras=[];
+    if(directEval.revealed>0)extras.push('揭雾'+directEval.revealed+'格');
+    if(directEval.metCS)extras.push('沿途接触城邦');
+    const pathActions=directEval.path.map(p=>[actor,p]);
+    addExec(directEval.result,{
+     kind:'direct',
+     tag:'直接行军 ('+U[actor]+')',
+     isDirect:true,
+     verifiedByPlay:true,
+     path:pathActions,
+     cost:directEval.cost,
+     metCS:directEval.metCS,
+     revealed:directEval.revealed,
+     hint:'逐步实走核对（耗 '+directEval.cost+' MP'+(extras.length?' · '+extras.join(' · '):'')+'）：'+fmtPath(pathActions),
+     actionType:'path'
+    });
+   }else{
+    unreachableReference=directEval;
+   }
+  }
+
+  if(hasTarget&&!(fogOn&&!state.seen.includes(targetHut))){
+   const sr=searchRoutes(state,targetHut,{allowOtherHut,fogOn,depth:searchDepth,limit:searchLimit});
+   for(const info of Object.values(sr.found)){
+    if(!info.path.length)continue;
+    addExec(info.result,{
+     kind:'route',
+     tag:_classifyRouteTag(info,actor),
+     isDirect:false,
+     verifiedByPlay:true,
+     path:info.path,
+     preHuts:info.preHuts,
+     founded:info.founded,
+     metCS:info.metCS,
+     hint:'逐步实走路线：'+fmtPath(info.path),
+     actionType:'path'
+    });
+   }
+  }
+
+  // Tab 2: Conditional / hypothetical scenarios (explicitly non-guaranteed).
+  function evalConditional(modState){
+   if(directEval&&directEval.reachable){
+    const sim=simulatePath(modState,actor,directEval.path);
+    if(sim.valid&&sim.result)return {res:sim.result,viaPath:true,metCS:sim.metCS};
+   }
+   return {res:RL(modState.seed,modState.city>=0,modState.h,modState),viaPath:false,metCS:false};
+  }
+
+  // 1. Landmark / Lake / Wonder reveal (+1)
+  {
+   const ev=evalConditional({...state,seed:ADV(state.seed,1)});
+   addCond(ev.res,{
+    tag:'揭雾地标假设 (+1)',
+    actionType:'shift',
+    shift:1,
+    viaPath:ev.viaPath,
+    hint:(ev.viaPath?'假设沿当前路径前触发 1 次地标/湖泊/奇观揭雾（RNG+1）':'当前不可达，仅作 RNG+1 种子参考')+' · 非本回合确定可得'
+   });
+  }
+
+  // 2. First CS meet (+cost.meet, unlocking diplomacy pool)
+  if(!state.met&&state.contact!==true){
+   const meetCost=(state.cost&&Number.isInteger(state.cost.meet))?state.cost.meet:2;
+   const csState={...state,met:true,seed:ADV(state.seed,meetCost)};
+   const ev=evalConditional(csState);
+   addCond(ev.res,{
+    tag:'首遇城邦假设 (+'+meetCost+' · 开外交池)',
+    actionType:'meetCS',
+    shift:meetCost,
+    viaPath:ev.viaPath,
+    hint:(ev.viaPath?'假设进村前另处首遇城邦（RNG+'+meetCost+' 并开外交池）':'当前不可达，仅作首遇城邦后种子参考')+' · 非本回合确定可得'
+   });
+  }
+
+  // 3. Multi-event shifts (+2, +3) — no combat RNG+4/+5 here to avoid colliding with combat collaboration.
+  for(const shift of [2,3]){
+   const ev=evalConditional({...state,seed:ADV(state.seed,shift)});
+   addCond(ev.res,{
+    tag:'条件事件假设 (+'+shift+')',
+    actionType:'shift',
+    shift,
+    viaPath:ev.viaPath,
+    hint:(ev.viaPath?'假设沿当前路径前另有 '+shift+' 次随机消耗':'当前不可达，仅作 RNG+'+shift+' 种子参考')+' · 非本回合确定可得'
+   });
+  }
+
+  // 4. Manual hurt toggle (conditional — sandbox does not simulate injury)
+  {
+   const ev=evalConditional({...state,hurt:!state.hurt});
+   addCond(ev.res,{
+    tag:'条件假设 · '+(state.hurt?'改派满血':'改派受伤'),
+    actionType:'toggleHurt',
+    viaPath:ev.viaPath,
+    hint:(state.hurt?'假设切换满血单位进村（移除治疗候选）':'假设切换受伤单位进村（加入治疗候选）')+(ev.viaPath?'':' · 当前不可达仅参考')
+   });
+  }
+
+  // 5. Next turn via real play(state, ['turn'], true) so production completion (e.g. monument) is included.
+  {
+   const nt=PL(state,['turn'],true).s;
+   const buildCompleted=state.prod===1;
+   const buildCost=buildCompleted?((state.cost&&state.cost.build)||0):0;
+   let ntEval=null;
+   if(hasTarget&&nt.huts.includes(targetHut)){
+    ntEval=evaluateVillageForUnit(nt,targetHut,actor,fogOn);
+   }
+   const ntReachable=!!(ntEval&&ntEval.reachable&&ntEval.result);
+   const ntRes=ntReachable?ntEval.result:RL(nt.seed,nt.city>=0,nt.h,nt);
+   const buildNote=buildCompleted?(' · 含纪念碑完工 RNG+'+buildCost):'';
+   addCond(ntRes,{
+    tag:'条件假设 · 下回合 T'+nt.turn+(ntReachable?'':'（参考）'),
+    actionType:'nextTurn',
+    nextTurnReachable:ntReachable,
+    nextTurnBuildCompleted:buildCompleted,
+    nextTurnBuildCost:buildCost,
+    nextTurnSeed:nt.seed,
+    viaPath:ntReachable,
+    hint:(ntReachable?'经 play(turn) 实走下回合可达路径':'经 play(turn) 推进下回合后仅作种子参考')+buildNote+'（不含回合间 AI 事件）'
+   });
+  }
+
+  const executable=[...execMap.values()];
+  const conditional=[...condMap.values()];
+  const execDistinct=new Set(executable.map(x=>x.res.reward)).size;
+  const condDistinct=new Set(conditional.map(x=>x.res.reward)).size;
+  const totalDistinct=new Set([...executable,...conditional].map(x=>x.res.reward)).size;
+
+  return {
+   directEval,
+   unreachableReference,
+   seedRef,
+   executable,
+   conditional,
+   execDistinct,
+   condDistinct,
+   totalDistinct
+  };
+ }
+
+ const exportsObj={
+  SHORT_NAMES,
+  shortRewardName,
+  fmtPath,
+  computeReachable,
+  simulatePath,
+  evaluateVillageForUnit,
+  searchRoutes,
+  computeForecasts
+ };
+ if(_isNode){
+  module.exports=exportsObj;
+ }else{
+  Object.assign(root,exportsObj);
+ }
+})(typeof globalThis!=='undefined'?globalThis:this);
 
 const verify=(()=>{
 const conditions=['no_city','no_city','city','city','after_warrior','after_warrior'];
@@ -701,6 +1298,17 @@ if(typeof module!=='undefined')module.exports={traceAudit,describeTrace};
 const archive={"sync":652,"invalid":0,"pairs":6,"events":[],"rewards":[{"turn":1,"after":376278064,"hash":"51039867","before":1098262189,"line":638,"range":[2400,1705,55,18],"extra":["Choosing random tech boost to grant based on era"],"gap":null,"status":"已对齐"},{"turn":1,"after":58684974,"hash":"-897059678","before":376278064,"line":641,"range":[2000,1081,20,0],"extra":[],"gap":0,"status":"已对齐"},{"turn":1,"after":1868725861,"hash":"-1593446804","before":58684974,"line":643,"range":[1600,655,55,32],"extra":["Choosing random civic boost to grant based on era"],"gap":0,"status":"已对齐"},{"turn":1,"after":4090147144,"hash":"51039867","before":1868725861,"line":646,"range":[1200,1005,55,15],"extra":["Choosing random tech boost to grant based on era"],"gap":0,"status":"已对齐"},{"turn":1,"after":1873567687,"hash":"51039867","before":4090147144,"line":649,"range":[1000,957,55,27],"extra":["Choosing random tech boost to grant based on era"],"gap":0,"status":"已对齐"},{"turn":1,"after":3172668701,"hash":"-897059678","before":1873567687,"line":652,"range":[900,606,20,14],"extra":[],"gap":0,"status":"已对齐"}]};
 const $=id=>document.getElementById(id);
 let s=start(),actor=0,stack=[],snap=null;
+let mode='play';      // 'play' (Civ VI command) | 'edit' (Terrain editor)
+let editBrush=1;      // 1=平原 2=树林 3=丘陵 4=水域 5=增删村庄 6=迁移城邦
+let hoverCell=-1;     // currently hovered hex for path preview & tooltip
+let reachable=new Map(); // cellIdx -> {cost, path:[step1,...]}
+let dragging=false,dragSaved=false;
+let forecastPage='now';
+let lastForecast={directEval:null,unreachableReference:null,seedRef:null,executable:[],conditional:[],execDistinct:0,condDistinct:0,totalDistinct:0};
+let predActions=[];
+
+const landNames=['平原','林地','丘陵','水域'];
+const maxMP=i=>i===0?3:2;
 const coords=i=>[35+62*(i%W)+31*(Math.floor(i/W)%2),37+54*Math.floor(i/W)];
 const flags={hurt:'拾取者受伤',trade:'空闲商路',relic:'遗物槽',resource:'资源资格',techOK:'可用科技鼓舞',freeTech:'可用完整科技',civicOK:'可用市政',canXP:'可获经验'};
 for(const [k,title] of Object.entries(flags)){
@@ -718,6 +1326,242 @@ $('mix').onclick=()=>{
  $('mixout').innerHTML='<p>村庄　　消耗 0 次　 /　 消耗 1 次</p>'+a.map((r,i)=>'<div title="'+r.id+' / '+b[i].id+'">'+['无城','无城','建城','建城','移动','移动'][i]+(i+1)+'　'+names[r.reward]+' / '+names[b[i].reward]+(r.id!==b[i].id?' ◇':'')+'</div>').join('');
  }catch(e){$('mixout').textContent=e.message}
 };
+
+// Mode switching (strictly separated Command vs Map Editor)
+function setMode(next){
+ mode=next;
+ hoverCell=-1;
+ dragging=false;dragSaved=false;
+ $('modePlay').className=mode==='play'?'active-play':'';
+ $('modeEdit').className=mode==='edit'?'active-edit':'';
+ $('cmdBar').classList.toggle('hidden',mode!=='play');
+ $('editorBar').classList.toggle('open',mode==='edit');
+ $('map').classList.toggle('editing',mode==='edit');
+ $('brush').selectedIndex=mode==='play'?0:editBrush;
+ $('controlModeHint').textContent=mode==='play'?'原版操控模式':'地形工坊模式';
+ $('msg').textContent=mode==='edit'?'已进入地形工坊：左键点击或拖动即可重塑地形，按 Esc 返回指挥单位。':'已返回指挥模式：左键选单位，右键或左键可达格直接行军。';
+ render();
+}
+$('modePlay').onclick=()=>setMode('play');
+$('modeEdit').onclick=()=>setMode('edit');
+$('brushBtns').querySelectorAll('button').forEach(btn=>{
+ btn.onclick=()=>{
+  editBrush=+btn.dataset.brush;
+  $('brush').selectedIndex=editBrush;
+  $('brushBtns').querySelectorAll('button').forEach(b=>b.classList.toggle('picked',+b.dataset.brush===editBrush));
+ };
+});
+$('brush').onchange=()=>{
+ const idx=$('brush').selectedIndex;
+ if(idx===0)setMode('play');
+ else{
+  editBrush=idx;
+  $('brushBtns').querySelectorAll('button').forEach(b=>b.classList.toggle('picked',+b.dataset.brush===editBrush));
+  if(mode!=='edit')setMode('edit');
+ }
+};
+
+// Auto-select next alive unit with remaining MP (Civ VI turn-flow feel)
+function pickNextReadyUnit(state,fromIdx){
+ for(let step=1;step<=state.u.length;step++){
+  const idx=(fromIdx+step)%state.u.length;
+  if(state.u[idx].p>=0&&state.u[idx].mp>0)return idx;
+ }
+ if(state.u[fromIdx]&&state.u[fromIdx].p>=0)return fromIdx;
+ const alive=state.u.findIndex(v=>v.p>=0);
+ return alive>=0?alive:0;
+}
+
+function updatePlotInfo(i){
+ const box=$('plotinfo');
+ if(i<0){
+  if(mode==='edit'){
+   const bName=['','平原','树林','丘陵','水域','增删村庄','迁移城邦'][editBrush];
+   box.innerHTML='地形工坊 · 当前画笔 <span class="tag-gold">'+bName+'</span> · 按住左键拖动可连续绘制地形';
+  }else{
+   const u=s.u[actor];
+   const uDesc=(u&&u.p>=0)?('<span class="tag-gold">'+units[actor]+'</span> (移动力 '+u.mp+'/'+maxMP(actor)+')'):'暂无可用单位';
+   box.innerHTML='当前选中：'+uDesc+' · 左键选单位 / 右键或左键可达格行军 · <kbd>Tab</kbd> 切换 · <kbd>Enter</kbd> 下回合';
+  }
+  return;
+ }
+ const hide=$('fog').checked&&!s.seen.includes(i);
+ if(hide){
+  box.innerHTML='地块 '+pos(i)+' · 未探索迷雾';
+  return;
+ }
+ const land=s.land[i];
+ const costTxt=land===3?'不可通行':('消耗 '+(land?2:1)+' MP');
+ const tags=[pos(i),landNames[land]+'（'+costTxt+'）'];
+ const v=s.u.findIndex(u=>u.p===i);
+ if(v>=0)tags.push('<span class="tag-gold">'+units[v]+' ('+s.u[v].mp+'/'+maxMP(v)+' MP)</span>');
+ if(i===s.city)tags.push('<span class="tag-gold">首都</span>');
+ if(i===s.minor)tags.push('城邦');
+ if(s.huts.includes(i)){
+  const ev=evaluateVillageForUnit(s,i,actor,$('fog').checked,reachable);
+  tags.push('<span class="tag-gold">部落村庄</span>');
+  if(ev.reachable&&ev.result){
+   const extras=[];
+   if(ev.revealed>0)extras.push('揭雾'+ev.revealed+'格');
+   if(ev.metCS)extras.push('接触城邦');
+   tags.push('<span class="tag-jade">实走预测：'+names[ev.result.reward]+'（'+ev.cost+' MP'+(extras.length?' · '+extras.join(' · '):'')+'）</span>');
+  }else{
+   const refLabel=ev.result?names[ev.result.reward]:'无候选';
+   tags.push('<span>当前单位不可达 · 种子参考：'+refLabel+'</span>');
+  }
+ }
+ if(mode==='play'&&reachable.has(i)){
+  const r=reachable.get(i);
+  const rem=s.u[actor].mp-r.cost;
+  tags.push('<span class="tag-jade">可达：'+r.path.length+' 步 · 耗 '+r.cost+' MP（剩 '+rem+'）</span>');
+ }
+ box.innerHTML=tags.join(' · ');
+}
+
+function updatePathPreview(){
+ const layer=$('pathLayer');
+ if(!layer)return;
+ if(mode!=='play'||hoverCell<0||!reachable.has(hoverCell)){
+  layer.innerHTML='';
+  return;
+ }
+ const info=reachable.get(hoverCell);
+ const startCell=s.u[actor].p;
+ const ptsList=[startCell,...info.path].map(c=>coords(c));
+ const d=ptsList.map(([x,y],k)=>(k?'L':'M')+x+','+y).join(' ');
+ const [tx,ty]=ptsList[ptsList.length-1];
+ const isHut=s.huts.includes(hoverCell);
+ const strokeCol=isHut?'#f2d68b':'#8fd1c2';
+ const dots=ptsList.slice(1,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#0b1622" stroke="'+strokeCol+'" stroke-width="2"/>').join('');
+ layer.innerHTML='<path d="'+d+'" fill="none" stroke="rgba(0,0,0,.65)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+  +'<path d="'+d+'" fill="none" stroke="'+strokeCol+'" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>'
+  +dots
+  +'<circle cx="'+tx+'" cy="'+ty+'" r="13" fill="none" stroke="'+strokeCol+'" stroke-width="2.4"/>'
+  +'<circle cx="'+tx+'" cy="'+ty+'" r="7" fill="'+strokeCol+'" opacity=".88"/>'
+  +'<text x="'+tx+'" y="'+(ty+4)+'" font-size="10.5" fill="#0b1622">'+info.cost+'</text>';
+}
+
+function runPredAction(idx){
+ const fn=predActions[idx];
+ if(typeof fn==='function')fn();
+}
+
+function makePredAction(item){
+ if(item.actionType==='path'&&Array.isArray(item.path)){
+  return {
+   label:item.kind==='direct'?'按此路径进村':'执行路线',
+   fn:()=>change(item.path.reduce((st,a)=>play(st,a).s,s),'已执行 · '+names[item.res.reward],true)
+  };
+ }
+ if(item.actionType==='shift'){
+  const k=item.shift;
+  return {
+   label:'模拟 RNG+'+k,
+   fn:()=>change({...s,seed:advance(s.seed,k),log:s.log.slice(-98).concat('条件假设：RNG+'+k)},'已模拟条件偏移 RNG+'+k)
+  };
+ }
+ if(item.actionType==='meetCS'){
+  const k=item.shift;
+  return {
+   label:'模拟首遇城邦',
+   fn:()=>change({...s,met:true,seed:advance(s.seed,k),log:s.log.slice(-98).concat('条件假设：首遇城邦（RNG+'+k+' · 开外交池）')},'已模拟首遇城邦（RNG+'+k+'）')
+  };
+ }
+ if(item.actionType==='toggleHurt'){
+  return {
+   label:'切换伤势状态',
+   fn:()=>change({...s,hurt:!s.hurt},s.hurt?'已切换为满血单位视角':'已切换为受伤单位视角')
+  };
+ }
+ if(item.actionType==='nextTurn'){
+  return {
+   label:'进入下一回合',
+   fn:()=>$('turn').click()
+  };
+ }
+ return null;
+}
+
+function renderForecast(){
+ const sumEl=$('forecastSummary'),listEl=$('forecastList');
+ if(!sumEl||!listEl)return;
+ $('tabPredNow').classList.toggle('active',forecastPage==='now');
+ $('tabPredEvent').classList.toggle('active',forecastPage==='events');
+ $('tabPredNow').textContent='1/2 地图可执行 · '+lastForecast.execDistinct+'种';
+ $('tabPredEvent').textContent='2/2 条件假设 · '+lastForecast.condDistinct+'种';
+ const unreachNote=lastForecast.unreachableReference?'（当前单位不可达目标村）':'';
+ sumEl.textContent='地图可执行 '+lastForecast.execDistinct+' 种 · 条件假设 '+lastForecast.condDistinct+' 种'+unreachNote;
+
+ predActions=[];
+ if(forecastPage==='now'){
+  const blocks=[];
+  const ur=lastForecast.unreachableReference;
+  if(ur){
+   const rr=ur.result;
+   const refTitle=rr?names[rr.reward]:'无候选';
+   const refMeta=rr?('大类 '+rr.x+'/'+rr.n+' · 子类 '+rr.y+'/'+rr.m):'当前池无可用候选';
+   blocks.push('<div class="pred-ref">'
+    +'<div class="pred-head"><span class="pred-reward">参考：'+refTitle+'</span><span class="pred-tag">当前单位不可达</span></div>'
+    +'<div class="pred-meta">'+refMeta+'</div>'
+    +'<div class="pred-hint">当前选中单位本回合无法踏入该村，仅列当前种子参考，不计入可执行奖励。</div>'
+    +'</div>');
+  }
+  const items=lastForecast.executable;
+  if(!items.length){
+   blocks.push('<div class="pred-empty">当前目标村本回合无地图可执行拾取路径。</div>');
+  }else{
+   const directReward=(lastForecast.directEval&&lastForecast.directEval.reachable&&lastForecast.directEval.result)?lastForecast.directEval.result.reward:null;
+   for(const item of items){
+    const r=item.res;
+    const isNew=directReward&&r.reward!==directReward;
+    const cls=['pred-item',item.isDirect?'is-direct':'',!item.isDirect&&isNew?'is-new':''].filter(Boolean).join(' ');
+    const prefix=item.isDirect?'★ ':'';
+    const act=makePredAction(item);
+    let btn='';
+    if(act){
+     const idx=predActions.push(act.fn)-1;
+     btn='<button class="pred-act" onclick="runPredAction('+idx+')">'+act.label+'</button>';
+    }
+    blocks.push('<div class="'+cls+'">'
+     +'<div class="pred-head"><span class="pred-reward">'+prefix+names[r.reward]+'</span><span class="pred-tag">'+item.tag+'</span></div>'
+     +'<div class="pred-meta">大类 '+r.x+'/'+r.n+' · 子类 '+r.y+'/'+r.m+'</div>'
+     +'<div class="pred-hint">'+item.hint+'</div>'
+     +btn
+     +'</div>');
+   }
+  }
+  listEl.innerHTML=blocks.join('');
+  return;
+ }
+
+ const items=lastForecast.conditional;
+ if(!items.length){
+  listEl.innerHTML='<div class="pred-empty">当前筛选条件下无可用条件假设候选，请检查下方「奖励池」资格开关。</div>';
+  return;
+ }
+ const directReward=(lastForecast.directEval&&lastForecast.directEval.reachable&&lastForecast.directEval.result)?lastForecast.directEval.result.reward:null;
+ listEl.innerHTML=items.map(item=>{
+  const r=item.res;
+  const isNew=directReward&&r.reward!==directReward;
+  const cls=['pred-item',isNew?'is-new':''].filter(Boolean).join(' ');
+  const act=makePredAction(item);
+  let btn='';
+  if(act){
+   const idx=predActions.push(act.fn)-1;
+   btn='<button class="pred-act" onclick="runPredAction('+idx+')">'+act.label+'</button>';
+  }
+  return '<div class="'+cls+'">'
+   +'<div class="pred-head"><span class="pred-reward">'+names[r.reward]+'</span><span class="pred-tag">'+item.tag+'</span></div>'
+   +'<div class="pred-meta">大类 '+r.x+'/'+r.n+' · 子类 '+r.y+'/'+r.m+'</div>'
+   +'<div class="pred-hint">'+item.hint+'</div>'
+   +btn
+   +'</div>';
+ }).join('');
+}
+
+$('tabPredNow').onclick=()=>{forecastPage='now';renderForecast()};
+$('tabPredEvent').onclick=()=>{forecastPage='events';renderForecast()};
+
 function render(){
  $('mixout').textContent='';
  for(const k in flags)$('flag_'+k).checked=s[k];
@@ -726,8 +1570,36 @@ function render(){
  $('counts').textContent=ok.length+' / '+rows.length+' 项候选 · '+new Set(ok.map(r=>r.group)).size+' 个大类';
  $('entries').innerHTML=rows.map(r=>'<tr class="'+(r.why.length?'off':'ok')+'" title="'+r.id+'"><td>'+names[r.reward]+'</td><td>'+r.weight+'</td><td>'+(r.why.join('、')||'候选')+'</td></tr>').join('');
 
- const vis=visible(s),legal=actions(s),target=+$('target').value;
- $('actors').innerHTML=units.map((u,i)=>'<button '+(s.u[i].p<0?'disabled':'')+' class="'+(actor===i?'on':'')+'" onclick="actor='+i+';render()">'+u+' · '+s.u[i].mp+'</button>').join('');
+ const fogOn=$('fog').checked;
+ // Update target village dropdown first so live forecasts & badges share the active target
+ const prevTarget=+$('target').value;
+ const list=s.huts.filter(i=>!fogOn||s.seen.includes(i));
+ $('target').innerHTML=list.map(i=>'<option value="'+i+'">村庄 '+pos(i)+'</option>').join('');
+ const activeTarget=list.includes(prevTarget)?prevTarget:(list.length?list[0]:-1);
+ if(activeTarget>=0)$('target').value=activeTarget;
+
+ const vis=visible(s),legal=actions(s);
+ reachable=mode==='play'?computeReachable(s,actor,fogOn):new Map();
+ const allowOther=$('allowOtherHut')?$('allowOtherHut').checked:true;
+ lastForecast=computeForecasts(s,{
+  targetHut:activeTarget,
+  actor,
+  fogOn,
+  allowOtherHut:allowOther,
+  searchDepth:4,
+  searchLimit:2000,
+  reachable
+ });
+
+ $('actors').innerHTML=units.map((u,i)=>{
+  const dead=s.u[i].p<0,mp=s.u[i].mp,cls=[actor===i?'on':'',!dead&&mp===0?'exhausted':''].filter(Boolean).join(' ');
+  return '<button '+(dead?'disabled':'')+' class="'+cls+'" onclick="selectUnit('+i+')">'+u+'<span class="mp-tag">'+(dead?'已建城':mp+'/'+maxMP(i))+'</span></button>';
+ }).join('');
+
+ const anyReady=s.u.some(u=>u.p>=0&&u.mp>0);
+ $('turn').classList.toggle('ready',!anyReady);
+ $('turn').textContent=anyReady?'下一回合 →':'结束回合 →';
+
  const defs='<defs>'
   +'<linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d835c"/><stop offset="1" stop-color="#5d573b"/></linearGradient>'
   +'<linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c5e49"/><stop offset="1" stop-color="#22382b"/></linearGradient>'
@@ -740,8 +1612,9 @@ function render(){
   +'</defs>';
  const fills=['url(#gP)','url(#gF)','url(#gH)','url(#gW)'];
  const pts='0,-35 30,-17 30,17 0,35 -30,17 -30,-17';
+
  $('map').innerHTML=defs+cells.map(i=>{
-  let [x,y]=coords(i),hide=$('fog').checked&&!s.seen.includes(i),v=s.u.findIndex(u=>u.p===i),land=s.land[i],can=legal.some(a=>a[0]===actor&&a[1]===i),cur=v===actor;
+  let [x,y]=coords(i),hide=$('fog').checked&&!s.seen.includes(i),v=s.u.findIndex(u=>u.p===i),land=s.land[i],can=mode==='play'&&reachable.has(i),cur=mode==='play'&&v===actor;
   let fill=hide?'url(#pFog)':fills[land];
   let edge=cur?'#f2d68b':can?'#8fd1c2':hide?'#1e3346':'#3d3320';
   let art=[
@@ -752,46 +1625,245 @@ function render(){
   ][land];
   let icon='';
   if(v>=0){
-   icon='<g filter="url(#fS)"><circle r="19" fill="'+(cur?'url(#gBrass)':'#13243a')+'" stroke="'+(cur?'#fff0c2':'#c9a45c')+'" stroke-width="2"/><circle r="15.5" fill="none" stroke="'+(cur?'#5a421e':'rgba(224,181,96,.42)')+'" stroke-width="1"/><text y="6" font-size="16" font-family="Noto Serif SC,Songti SC,serif" fill="'+(cur?'#241606':'#f2e8d0')+'">'+['侦','战','拓'][v]+'</text></g>';
+   const uObj=s.u[v];
+   const mpDot=uObj.mp>0?'#8fd1c2':'#7a8a96';
+   icon='<g filter="url(#fS)">'
+    +(cur?'<circle r="24" fill="none" stroke="#f2d68b" stroke-width="1.8" stroke-dasharray="4 3" opacity=".9"/>':'')
+    +'<circle r="19" fill="'+(cur?'url(#gBrass)':'#13243a')+'" stroke="'+(cur?'#fff0c2':'#c9a45c')+'" stroke-width="2"/>'
+    +'<circle r="15.5" fill="none" stroke="'+(cur?'#5a421e':'rgba(224,181,96,.42)')+'" stroke-width="1"/>'
+    +'<text y="6" font-size="16" font-family="Noto Serif SC,Songti SC,serif" fill="'+(cur?'#241606':'#f2e8d0')+'">'+['侦','战','拓'][v]+'</text>'
+    +'<circle cx="14" cy="-14" r="4.5" fill="'+mpDot+'" stroke="#0b1622" stroke-width="1.4"/>'
+    +'</g>';
   }else if(i===s.city||i===s.minor){
    let c=i===s.city?'#8d2f23':'#2c4e75';
    icon='<g filter="url(#fS)" transform="translate(0,-2)"><path d="M-21,-13 h42 v20 l-21,9 l-21,-9 z" fill="'+c+'" stroke="#e0b560" stroke-width="1.5"/><path d="M-18,-10 h36 v15 l-18,7 l-18,-7 z" fill="none" stroke="rgba(255,240,200,.38)" stroke-width=".8"/><text y="4" font-size="12.5" font-family="Noto Serif SC,Songti SC,serif" fill="#f7edd6">'+(i===s.city?'首都':'城邦')+'</text></g>';
   }else if(s.huts.includes(i)){
-   icon='<g filter="url(#fS)"><circle r="19" fill="url(#gBrass)" stroke="#3a2810" stroke-width="1.2"/><circle r="15.5" fill="url(#gDisc)" stroke="#f2d68b" stroke-width=".9"/><path d="M-10,6 L-8,-1 L-11,-1 L0,-10 L11,-1 L8,-1 L10,6 Z" fill="#e0b560" opacity=".28" stroke="#f2d68b" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.5,6 L-3.5,1 Q0,-1.5 3.5,1 L3.5,6" fill="#181006" stroke="#e0b560" stroke-width=".9"/><circle cx="0" cy="-12.5" r="1.4" fill="#fff5d4"/></g>';
+   const hutEv=evaluateVillageForUnit(s,i,actor,fogOn,reachable);
+   const badgeStroke=hutEv.badgeIsRef?'#7a8e9c':'#e0b560';
+   const badgeFill=hutEv.badgeIsRef?'#c6d0d6':'#f2d68b';
+   const bw=hutEv.badgeText.length>=4?48:40;
+   icon='<g filter="url(#fS)">'
+    +'<circle r="19" fill="url(#gBrass)" stroke="#3a2810" stroke-width="1.2"/>'
+    +'<circle r="15.5" fill="url(#gDisc)" stroke="#f2d68b" stroke-width=".9"/>'
+    +'<path d="M-10,6 L-8,-1 L-11,-1 L0,-10 L11,-1 L8,-1 L10,6 Z" fill="#e0b560" opacity=".28" stroke="#f2d68b" stroke-width="1.2" stroke-linejoin="round"/>'
+    +'<path d="M-3.5,6 L-3.5,1 Q0,-1.5 3.5,1 L3.5,6" fill="#181006" stroke="#e0b560" stroke-width=".9"/>'
+    +'<circle cx="0" cy="-12.5" r="1.4" fill="#fff5d4"/>'
+    +'<rect x="'+(-bw/2)+'" y="13" width="'+bw+'" height="14" rx="3" fill="#0b1622" fill-opacity=".94" stroke="'+badgeStroke+'" stroke-width="1"/>'
+    +'<text y="23.5" font-size="9.5" font-family="Microsoft YaHei,Noto Serif SC,sans-serif" fill="'+badgeFill+'">'+hutEv.badgeText+'</text>'
+    +'</g>';
   }
   let innerBevel=hide?'':'<polygon points="'+pts+'" fill="none" stroke="rgba(224,181,96,.22)" stroke-width=".9" transform="scale(.9)"/>';
-  let reach=can?'<polygon points="'+pts+'" fill="rgba(94,156,143,.16)" stroke="#8fd1c2" stroke-width="2.2" stroke-dasharray="6 4" transform="scale(.88)"/>':'';
-  return '<g class="cell" transform="translate('+x+' '+y+')" onclick="tap('+i+')" opacity="'+($('fog').checked&&!vis.has(i)&&!hide?.56:1)+'"><title>'+pos(i)+(hide?' 未探索':[' 平原',' 林地',' 丘陵',' 水域'][land])+'</title><polygon class="tile" points="'+pts+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+(cur?2.8:can?2.2:1.2)+'"/>'+innerBevel+(hide?'':art+icon)+reach+'</g>';
+  let reach=can?'<polygon points="'+pts+'" fill="rgba(94,156,143,.15)" stroke="'+(s.huts.includes(i)?'#f2d68b':'#8fd1c2')+'" stroke-width="2" stroke-dasharray="5 4" transform="scale(.88)"/>':'';
+  return '<g class="cell" data-i="'+i+'" transform="translate('+x+' '+y+')" opacity="'+($('fog').checked&&!vis.has(i)&&!hide?.56:1)+'"><polygon class="tile" points="'+pts+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+(cur?2.8:can?2:1.2)+'"/>'+innerBevel+(hide?'':art+icon)+reach+'</g>';
  }).join('')
- +'<g transform="translate(708,430)" opacity=".45" stroke="#c9a45c" fill="none" pointer-events="none"><circle r="18" stroke-width=".8"/><circle r="12.5" stroke-width=".6" stroke-dasharray="2 3"/><path d="M0,-22 L3,0 L0,22 L-3,0 Z" fill="#c9a45c"/><path d="M-22,0 L0,2.5 L22,0 L0,-2.5 Z" stroke-width=".8"/></g>';
+ +'<g id="pathLayer" pointer-events="none"></g>'
+ +'<g transform="translate(708,430)" opacity=".42" stroke="#c9a45c" fill="none" pointer-events="none"><circle r="18" stroke-width=".8"/><circle r="12.5" stroke-width=".6" stroke-dasharray="2 3"/><path d="M0,-22 L3,0 L0,22 L-3,0 Z" fill="#c9a45c"/><path d="M-22,0 L0,2.5 L22,0 L0,-2.5 Z" stroke-width=".8"/></g>';
 
- $('found').disabled=!legal.some(a=>a[0]==='found');$('undo').disabled=!stack.length;$('load').disabled=!snap;
+ const canFound=legal.some(a=>a[0]==='found');
+ $('found').disabled=!canFound;
+ $('found').style.display=(s.u[2].p>=0)?'':'none';
+ $('undo').disabled=!stack.length;$('load').disabled=!snap;
  $('round').textContent='第 '+s.turn+' 回合';$('city').textContent=s.city<0?'尚未建城':s.prod?'纪念碑还需 '+s.prod+' 回合':'纪念碑已完工';
  $('state').textContent='RNG '+s.seed+' · '+(s.met?'已接触城邦':'未接触城邦')+' · '+s.h.length+' 次拾取';
- let r=roll(s.seed,s.city>=0,s.h,s);$('next').textContent=r?names[r.reward]:'无候选';$('draws').textContent=!r?'请调整实验条件':'大类 '+r.x+' / '+r.n+'　子类 '+r.y+' / '+r.m;
- $('events').innerHTML=s.log.slice().reverse().map(t=>'<p>'+t+'</p>').join('')||'选择单位，再点亮边相邻格。也可以直接搜索村庄路径。';
- const list=s.huts.filter(i=>!$('fog').checked||s.seen.includes(i));$('target').innerHTML=list.map(i=>'<option value="'+i+'">村庄 '+pos(i)+'</option>').join('');if(list.includes(target))$('target').value=target;
+ let r=lastForecast.seedRef;$('next').textContent=r?names[r.reward]:'无候选';$('draws').textContent=!r?'请调整实验条件':'大类 '+r.x+' / '+r.n+'　子类 '+r.y+' / '+r.m;
+ renderForecast();
+ $('events').innerHTML=s.log.slice().reverse().map(t=>'<p>'+t+'</p>').join('')||'左键选中单位，右键（或左键点击可达格）直接行军；也可点击下方搜索村庄路径。';
  $('go').disabled=!list.length;$('routes').innerHTML='';$('stats').textContent=list.length?'选择可见村庄，比较行动顺序。':'未发现可选村庄';
  for(let k in costs)$('cost_'+k).value=s.cost[k];
+ updatePlotInfo(hoverCell);
+ updatePathPreview();
 }
-function change(t,msg=''){stack.push(s);s=t;if(s.u[actor].p<0)actor=0;render();$('msg').textContent=msg}
-function tap(i){try{moveOrEdit(i)}catch(e){$('msg').textContent=e.message}}
-function moveOrEdit(i){
- let b=$('brush').selectedIndex;
- if(b){if(s.u.some(u=>u.p===i)||i===s.city||i===s.minor||b!==5&&s.huts.includes(i)||b>=5&&s.land[i]===3)return $('msg').textContent='请先选择空地或移除村庄';
- let t=structuredClone(s);if(b<5)t.land[i]=b-1;else if(b===5)t.huts=t.huts.includes(i)?t.huts.filter(p=>p!==i):t.huts.concat(i);else{t.minor=i;t.met=false}return change(t,'地图已修改')}
- let v=s.u.findIndex(u=>u.p===i);if(v>=0){actor=v;render();return}
- if(actions(s).some(a=>a[0]===actor&&a[1]===i))change(play(s,[actor,i]).s);else $('msg').textContent='只能移动至亮边相邻格。'
+
+function selectUnit(idx){
+ if(s.u[idx]&&s.u[idx].p>=0){
+  actor=idx;
+  hoverCell=-1;
+  render();
+  $('msg').textContent='已选中 '+units[idx]+'（剩余移动力 '+s.u[idx].mp+'/'+maxMP(idx)+'）';
+ }
 }
-$('go').onclick=()=>{let {found,k,cut}=search(s,+$('target').value);$('routes').innerHTML='';$('stats').textContent='展开 '+k+' 个状态 · '+Object.keys(found).length+' 种奖励'+(cut?'（达到上限）':'');
- for(let [r,path] of Object.entries(found)){let b=document.createElement('button');b.textContent=names[r]+'  ·  '+path.map(([i,j])=>i==='found'?'建城':units[i][0]+pos(j)).join(' → ');b.onclick=()=>change(path.reduce((t,a)=>play(t,a).s,s),'已执行 · '+names[r]);$('routes').append(b)}};
-$('target').onchange=()=>{$('routes').innerHTML='';$('stats').textContent='重新搜索目标村庄'};$('fog').onchange=render;
-$('found').onclick=()=>change(play(s,['found']).s);$('turn').onclick=()=>change(play(s,['turn']).s);
-$('undo').onclick=()=>{s=stack.pop();actor=0;render();$('msg').textContent='已撤销'};
+
+function change(t,msg='',autoAdvanceUnit=false){
+ stack.push(s);
+ s=t;
+ if(s.u[actor].p<0||(autoAdvanceUnit&&s.u[actor].mp<=0)){
+  actor=pickNextReadyUnit(s,actor);
+ }
+ hoverCell=-1;
+ render();
+ if(msg!==undefined)$('msg').textContent=msg;
+}
+
+// Execute Civ VI multi-step move along shortest legal path
+function moveUnitAlong(targetIdx){
+ const info=reachable.get(targetIdx);
+ if(!info){
+  const u=s.u[actor];
+  if(!u||u.p<0)return $('msg').textContent='当前没有可行动的单位。';
+  if(u.mp<=0)return $('msg').textContent=units[actor]+' 本回合移动力已耗尽，请切换单位或点击下一回合。';
+  if(s.land[targetIdx]===3)return $('msg').textContent='水域不可通行。';
+  return $('msg').textContent=units[actor]+' 本回合无法到达 '+pos(targetIdx)+'（移动力不足或被阻挡）。';
+ }
+ let cur=s,rewardMsg='';
+ try{
+  for(const step of info.path){
+   const res=play(cur,[actor,step]);
+   cur=res.s;
+   if(res.result){
+    rewardMsg='踩村获得：'+names[res.result.reward];
+    break;
+   }
+  }
+  const movedName=units[actor];
+  const note=rewardMsg||(movedName+' 移动至 '+pos(targetIdx)+'（耗 '+info.cost+' MP）');
+  change(cur,note,true);
+ }catch(e){
+  $('msg').textContent=e.message;
+ }
+}
+
+// Apply terrain/entity brush in Map Editor Mode (supports continuous drag painting for terrain)
+function applyEdit(i,isDrag=false){
+ const b=editBrush;
+ // Prevent dragging toggle brushes (huts/city-state)
+ if(isDrag&&b>=5)return;
+ if(s.u.some(u=>u.p===i)||i===s.city||i===s.minor||(b!==5&&s.huts.includes(i))||(b>=5&&s.land[i]===3)){
+  if(!isDrag)$('msg').textContent='该格已有单位/城邦/水域限制，请先选择合适空地。';
+  return;
+ }
+ // Skip no-op terrain repaints while dragging
+ if(b<5&&s.land[i]===b-1)return;
+ const t=structuredClone(s);
+ if(b<5)t.land[i]=b-1;
+ else if(b===5)t.huts=t.huts.includes(i)?t.huts.filter(p=>p!==i):t.huts.concat(i);
+ else{t.minor=i;t.met=false}
+ if(isDrag){
+  if(!dragSaved){stack.push(s);dragSaved=true}
+  s=t;
+  render();
+  $('msg').textContent='地形已绘制：'+pos(i)+' → '+landNames[b-1];
+ }else{
+  const desc=b<5?('已将 '+pos(i)+' 改为'+landNames[b-1]):b===5?(t.huts.includes(i)?'已在 '+pos(i)+' 放置部落村庄':'已移除 '+pos(i)+' 部落村庄'):('已将城邦迁移至 '+pos(i));
+  change(t,desc);
+ }
+}
+
+// Direct map pointer/right-click handlers (Civ VI native feel!)
+function cellFromEvent(e){
+ const g=e.target.closest('g.cell');
+ return g?+g.dataset.i:-1;
+}
+const mapEl=$('map');
+mapEl.oncontextmenu=e=>{
+ e.preventDefault();
+ const i=cellFromEvent(e);
+ if(i<0)return;
+ if(mode==='edit'){
+  setMode('play');
+  return;
+ }
+ moveUnitAlong(i);
+};
+mapEl.onmousedown=e=>{
+ if(e.button!==0)return;
+ const i=cellFromEvent(e);
+ if(i<0)return;
+ if(mode==='edit'){
+  dragging=true;dragSaved=false;
+  applyEdit(i,false);
+  dragSaved=true;
+  return;
+ }
+ // Command mode left-click: click unit = select unit; click reachable tile = move there
+ const v=s.u.findIndex(u=>u.p===i);
+ if(v>=0){
+  selectUnit(v);
+  return;
+ }
+ if(reachable.has(i)){
+  moveUnitAlong(i);
+ }else{
+  const land=s.land[i];
+  if($('fog').checked&&!s.seen.includes(i))$('msg').textContent='未探索迷雾区域无法直接指定远距离落点。';
+  else if(land===3)$('msg').textContent='水域不可通行。';
+  else if(s.u[actor]&&s.u[actor].mp<=0)$('msg').textContent=units[actor]+' 本回合移动力已耗尽（按 Tab 切换单位，按 Enter 下一回合）。';
+  else $('msg').textContent=pos(i)+' 超出 '+units[actor]+' 本回合可达范围。';
+ }
+};
+mapEl.onmousemove=e=>{
+ const i=cellFromEvent(e);
+ if(i!==hoverCell){
+  hoverCell=i;
+  updatePlotInfo(i);
+  if(mode==='play')updatePathPreview();
+  if(mode==='edit'&&dragging&&i>=0)applyEdit(i,true);
+ }
+};
+mapEl.onmouseleave=()=>{
+ hoverCell=-1;
+ updatePlotInfo(-1);
+ updatePathPreview();
+};
+window.addEventListener('mouseup',()=>{dragging=false;dragSaved=false});
+
+// Civ VI keyboard shortcuts: Tab (next unit), B (found city), Enter (next turn), Esc (exit edit), Ctrl+Z (undo)
+window.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+  e.preventDefault();if(!$('undo').disabled)$('undo').click();return;
+ }
+ if(e.key==='Escape'&&mode==='edit'){e.preventDefault();setMode('play');return}
+ if(mode!=='play')return;
+ if(e.key==='Tab'){
+  e.preventDefault();
+  const nxt=pickNextReadyUnit(s,actor);
+  selectUnit(nxt);
+ }else if(e.key.toLowerCase()==='b'){
+  if(!$('found').disabled){e.preventDefault();$('found').click()}
+ }else if(e.key==='Enter'){
+  e.preventDefault();$('turn').click();
+ }
+});
+
+// Keep legacy tap(i) entry point for compatibility
+function tap(i){
+ if(mode==='edit')applyEdit(i,false);
+ else{
+  const v=s.u.findIndex(u=>u.p===i);
+  if(v>=0)selectUnit(v);else moveUnitAlong(i);
+ }
+}
+
+function runRouteSearch(){
+ const t=+$('target').value;
+ const allowOther=$('allowOtherHut')?$('allowOtherHut').checked:true;
+ const fogOn=$('fog').checked;
+ const {found,k,cut}=searchRoutes(s,t,{allowOtherHut:allowOther,fogOn,depth:4,limit:4000});
+ $('routes').innerHTML='';
+ $('stats').textContent='展开 '+k+' 个状态 · '+Object.keys(found).length+' 种奖励'+(allowOther?'（含先踩他村）':'')+(cut?'（达到上限）':'');
+ for(const [r,info] of Object.entries(found)){
+  const b=document.createElement('button');
+  b.textContent=names[r]+'  ·  '+fmtPath(info.path);
+  b.onclick=()=>change(info.path.reduce((st,a)=>play(st,a).s,s),'已执行 · '+names[r],true);
+  $('routes').append(b);
+ }
+}
+$('go').onclick=runRouteSearch;
+$('target').onchange=()=>{render();if(!$('go').disabled)runRouteSearch()};
+if($('allowOtherHut'))$('allowOtherHut').onchange=()=>{render();if(!$('go').disabled)runRouteSearch()};
+$('fog').onchange=render;
+$('found').onclick=()=>change(play(s,['found']).s,'开拓者已建立首都（解锁城内奖励与圣遗物槽）',true);
+$('turn').onclick=()=>{
+ const next=play(s,['turn']).s;
+ actor=next.u.findIndex(u=>u.p>=0);if(actor<0)actor=0;
+ change(next,'已进入第 '+next.turn+' 回合，全部单位恢复移动力');
+};
+$('undo').onclick=()=>{if(!stack.length)return;s=stack.pop();if(s.u[actor].p<0)actor=pickNextReadyUnit(s,0);hoverCell=-1;render();$('msg').textContent='已撤销上一步操作'};
 $('save').onclick=()=>{snap=s;$('load').disabled=false;$('msg').textContent='已保存本页快照'};$('load').onclick=()=>change(snap,'快照已恢复');
-$('reset').onclick=()=>{change(start());$('seed').value=s.seed;$('brush').selectedIndex=0};
-$('new').onclick=()=>{let n=$('seed').valueAsNumber;if(!Number.isInteger(n)||n<0||n>4294967295)return $('msg').textContent='请输入 0 至 4294967295 的整数';change({...start(n),...Object.fromEntries(Object.keys(settings).map(k=>[k,s[k]])),turn:s.turn,cost:s.cost})};
-Object.keys(costs).forEach((k,i)=>{let l=document.createElement('label');l.textContent=['移动','建城','接触','完工','揭雾'][i];let x=document.createElement('input');x.type='number';x.min=0;x.max=32;x.className='n';x.id='cost_'+k;x.onchange=()=>change({...s,cost:{...s.cost,[k]:Math.max(0,Math.min(32,Math.floor(+x.value)))}});l.append(x);$('params').append(l)});
+$('reset').onclick=()=>{change(start(),'已重置试验场');$('seed').value=s.seed;if(mode!=='play')setMode('play')};
+$('new').onclick=()=>{let n=$('seed').valueAsNumber;if(!Number.isInteger(n)||n<0||n>4294967295)return $('msg').textContent='请输入 0 至 4294967295 的整数';change({...start(n),...Object.fromEntries(Object.keys(settings).map(k=>[k,s[k]])),turn:s.turn,cost:s.cost},'已按新种子开局')};
+const costLabels={move:'移动',found:'建首都',foundBranch:'建分城',meet:'接触',build:'完工',reveal:'揭雾'};
+Object.keys(costs).forEach(k=>{let l=document.createElement('label');l.textContent=costLabels[k]||k;let x=document.createElement('input');x.type='number';x.min=0;x.max=32;x.className='n';x.id='cost_'+k;x.onchange=()=>change({...s,cost:{...s.cost,[k]:Math.max(0,Math.min(32,Math.floor(+x.value)))}});l.append(x);$('params').append(l)});
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)]));a.download='village-'+s.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
 const hashes={'51039867':'tech','-897059678':'xp','-1593446804':'civic'};
 let seed=archive.rewards[0].before,h='',hits=0,seq=[];
